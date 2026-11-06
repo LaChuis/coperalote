@@ -387,33 +387,28 @@
       `;
     },
 
-    // A02: Elegir Espacio de Trabajo (Glassmorphism con fondo Maya difuminado + Tarjetas Verde Premium #0F3D30 + Acentos Miel y Relieve Táctil)
+    // A02: Elegir Espacio de Trabajo (Diseño Ejecutivo Peninsular Fiel al Mockup Original)
     'A02': function (variant) {
       return `
-        <div class="a02-glass-backdrop">
+        <div class="a02-page-canvas">
           <div class="space-selector-master-card">
             <!-- Barra Superior del Panel -->
             <div class="space-master-topbar">
               <div class="space-master-brand">
                 <div class="space-master-logo-icon">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2.2" stroke-linejoin="round">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round">
                     <polygon points="12,2 22,7.5 22,17.5 12,23 2,17.5 2,7.5"/>
-                    <circle cx="12" cy="12.5" r="3" fill="#F59E0B"/>
+                    <circle cx="12" cy="12.5" r="3" fill="#C59B27"/>
                   </svg>
                 </div>
-                <div class="space-master-brand-name">CooperaLote</div>
+                <div class="space-master-brand-name">CooperaLote v2</div>
               </div>
 
-              <div style="display: flex; align-items: center; gap: 12px;">
-                <button class="space-invite-btn" onclick="window.CooperaLote.navigateTo('A01');" style="padding: 7px 15px; font-size: 13px; height: 38px;">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="19" y1="12" x2="5" y2="12"></line>
-                    <polyline points="12 19 5 12 12 5"></polyline>
-                  </svg>
-                  <span>Cambiar de cuenta</span>
-                </button>
+              <div class="space-master-top-meta">
+                <span>Demostración · Datos ficticios</span>
+                <span style="opacity: 0.3;">|</span>
                 <div class="space-master-date-pill">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
                     <line x1="16" y1="2" x2="16" y2="6"></line>
                     <line x1="8" y1="2" x2="8" y2="6"></line>
@@ -430,74 +425,69 @@
               <p class="space-master-subtitle">Accede a tus espacios en CooperaLote para registrar tu producción, recibir productos y llevar tu inventario.</p>
             </div>
 
-            <!-- Sección: Espacios Activos con acento Miel -->
+            <!-- Sección: Espacios Activos -->
             <div class="space-section-label">Espacios activos</div>
+            <div class="space-section-subtext">Selecciona un espacio para continuar.</div>
 
-            <!-- Tarjeta 1: Mi Producción (Verde Premium #0F3D30 + Acento Miel) -->
+            <!-- Tarjeta 1: Mi Producción -->
             <div class="space-row-card">
               <div class="space-row-left">
                 <div class="space-row-icon">
-                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M12 22v-9"></path>
                     <path d="M12 13a5 5 0 0 0 5-5c0-4-5-6-5-6s-5 2-5 6a5 5 0 0 0 5 5z"></path>
                     <path d="M12 17c2 0 4-1 5-3"></path>
                   </svg>
                 </div>
                 <div class="space-row-details">
-                  <h3>Mi producción · Mateo Pech</h3>
-                  <p>Producción y ventas propias en apiarios de Hopelchén.</p>
+                  <h3>Mi producción · Productor Demo 01</h3>
+                  <p>Producción y ventas propias.</p>
                   <div class="space-row-tags">
-                    <span class="space-row-tag tag-honey">
-                      <span class="space-row-tag tag-honey-dot"></span>
-                      100.00 kg disponibles en apiario
-                    </span>
-                    <span class="space-row-tag tag-honey-subtle">Cuenta personal</span>
+                    <span class="space-row-tag">100.00 kg disponibles en apiario</span>
+                    <span class="space-row-tag">Cuenta personal</span>
                   </div>
                 </div>
               </div>
               <button class="space-open-btn" onclick="window.CooperaLote.setRole('productor'); window.CooperaLote.navigateTo('P01');">
                 <span>Abrir espacio</span>
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                   <line x1="5" y1="12" x2="19" y2="12"></line>
                   <polyline points="12 5 19 12 12 19"></polyline>
                 </svg>
               </button>
             </div>
 
-            <!-- Tarjeta 2: Organización Demo del Mayab (Verde Premium #0F3D30 + Acento Miel) -->
+            <!-- Tarjeta 2: Organización Demo del Mayab -->
             <div class="space-row-card">
               <div class="space-row-left">
                 <div class="space-row-icon">
-                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
                     <polyline points="9 22 9 12 15 12 15 22"></polyline>
                   </svg>
                 </div>
                 <div class="space-row-details">
                   <h3>Organización Demo del Mayab</h3>
-                  <p>Centro de acopio en báscula, formación de lotes e inventario general.</p>
+                  <p>Recepción e inventario general.</p>
                   <div class="space-row-tags">
-                    <span class="space-row-tag tag-honey">
-                      <span class="space-row-tag tag-honey-dot"></span>
-                      80.00 kg en bodega para venta
-                    </span>
-                    <span class="space-row-tag tag-honey-subtle">24 apicultores vinculados</span>
+                    <span class="space-row-tag">80.00 kg en bodega para venta</span>
+                    <span class="space-row-tag">24 apicultores vinculados</span>
                   </div>
                 </div>
               </div>
               <button class="space-open-btn" onclick="window.CooperaLote.setRole('organizacion'); window.CooperaLote.navigateTo('O01');">
                 <span>Abrir espacio</span>
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                   <line x1="5" y1="12" x2="19" y2="12"></line>
                   <polyline points="12 5 19 12 12 19"></polyline>
                 </svg>
               </button>
             </div>
 
-            <!-- Botones Inferiores de Acción con Relieve Táctil -->
+            <!-- Botones Inferiores de Acción -->
             <div class="space-bottom-actions">
               <button class="space-create-btn" onclick="alert('Asistente para crear nuevo espacio independiente...');">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                   <line x1="12" y1="5" x2="12" y2="19"></line>
                   <line x1="5" y1="12" x2="19" y2="12"></line>
                 </svg>
@@ -505,12 +495,16 @@
               </button>
 
               <button class="space-invite-btn" onclick="prompt('Ingresa el código de invitación de tu cooperativa:');">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
                   <polyline points="22,6 12,13 2,6"></polyline>
                 </svg>
                 <span>Revisar invitación</span>
               </button>
+            </div>
+
+            <div class="space-master-footer">
+              Propuesta visual v2
             </div>
           </div>
         </div>

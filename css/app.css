@@ -1154,53 +1154,47 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 }
 
 /* ===================================================
-   Estilos Especiales: Selector de Espacios (A02)
-   1. Efecto de Cristal (Glassmorphism con fondo Maya difuminado)
-   2. Inversión a Verde Premium (#0F3D30 con shadow-2xl)
-   3. Acentos Miel y Ámbar Vibrante del Panal 3D
-   4. Controles con Relieve y Volumen Táctil
+   Selector de Espacios (A02): Diseño Ejecutivo Peninsular (Fiel al Mockup Original)
+   Limpio, profesional, blanco marfil, verde jade y micro-marca de agua
    =================================================== */
 
-/* Fondo general de la pantalla con patrón maya geométrico */
-.a02-glass-backdrop {
-  position: relative;
+/* Fondo general de la página con marca de agua maya sutil */
+.a02-page-canvas {
   width: 100%;
-  padding: 30px 16px;
+  min-height: calc(100vh - 140px);
+  padding: 24px 16px 40px;
   display: flex;
   justify-content: center;
-  align-items: center;
-  min-height: 620px;
+  align-items: flex-start;
+  position: relative;
 }
 
-.a02-glass-backdrop::before {
+.a02-page-canvas::before {
   content: "";
   position: absolute;
-  inset: -60px;
+  inset: 0;
   background-image: url('../mockups/imgs/mayan-glyphs.jpg');
   background-size: 360px auto;
   background-repeat: repeat;
-  opacity: 0.16;
+  opacity: 0.045;
   mix-blend-mode: multiply;
   pointer-events: none;
   z-index: 0;
 }
 
-/* 1. Contenedor Maestro Translúcido de Cristal Esmerilado (Glassmorphism) */
+/* Contenedor central: Solid White, Shadow-XL, Sin opacidad/transparencia para tapar el fondo maya */
 .space-selector-master-card {
   width: 100%;
-  max-width: 930px;
-  margin: 0 auto;
-  background: rgba(255, 255, 255, 0.65) !important;
-  backdrop-filter: blur(24px) saturate(170%);
-  -webkit-backdrop-filter: blur(24px) saturate(170%);
-  border: 1.5px solid rgba(255, 255, 255, 0.8) !important;
-  border-radius: 24px;
-  padding: 40px 44px;
-  box-shadow: 0 30px 65px -15px rgba(15, 61, 48, 0.18), 0 0 0 1px rgba(255, 255, 255, 0.6) inset !important;
+  max-width: 860px;
+  margin: 10px auto 30px;
+  background: #FFFFFF !important;
+  border: 1px solid #E2E8F0;
+  border-radius: 16px;
+  padding: 36px 42px;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
   position: relative;
   z-index: 1;
-  overflow: hidden;
-  color: #0F2E25;
+  color: #163C35;
 }
 
 .space-selector-master-card::before {
@@ -1216,327 +1210,282 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid rgba(15, 61, 48, 0.1);
-  padding-bottom: 20px;
-  margin-bottom: 28px;
+  border-bottom: 1px solid #F1F5F9;
+  padding-bottom: 16px;
+  margin-bottom: 24px;
 }
 
 .space-master-brand {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
 }
 
-/* Icono Hexagonal con Acento Miel Dorado */
 .space-master-logo-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  background: linear-gradient(135deg, #FFF7ED 0%, #FFEDD5 100%);
-  border: 1.5px solid #F59E0B;
+  width: 26px;
+  height: 26px;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #D97706;
-  box-shadow: 0 3px 8px rgba(217, 119, 6, 0.22), inset 0 1px 0 #FFFFFF;
-}
-
-.space-master-logo-icon svg {
-  width: 20px;
-  height: 20px;
+  color: #C59B27;
 }
 
 .space-master-brand-name {
-  font-size: 20px;
-  font-weight: 850;
-  letter-spacing: -0.4px;
-  color: #0D3B32;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.3px;
+  color: #163C35;
 }
 
-/* Pastilla de Fecha con Relieve de Cristal */
-.space-master-date-pill {
-  font-size: 13px;
-  font-weight: 700;
-  color: #38564D;
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.95);
-  padding: 6px 14px;
-  border-radius: 9999px;
+.space-master-top-meta {
   display: flex;
   align-items: center;
-  gap: 7px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05), inset 0 1px 0 #FFFFFF;
+  gap: 16px;
+  font-size: 13px;
+  color: #64748B;
+}
+
+.space-master-date-pill {
+  font-size: 13px;
+  font-weight: 600;
+  color: #475569;
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .space-master-header {
-  margin-bottom: 28px;
+  margin-bottom: 24px;
 }
 
 .space-master-title {
-  font-size: clamp(28px, 3.4vw, 34px);
+  font-size: clamp(24px, 3vw, 30px);
   font-weight: 850;
-  color: #092620;
-  letter-spacing: -0.7px;
-  line-height: 1.15;
+  color: #163C35;
+  letter-spacing: -0.5px;
+  line-height: 1.2;
 }
 
 .space-master-subtitle {
-  font-size: 15px;
-  color: #4A6B60;
-  margin-top: 8px;
-  max-width: 700px;
-  line-height: 1.5;
+  font-size: 14.5px;
+  color: #64748B;
+  margin-top: 6px;
+  max-width: 680px;
+  line-height: 1.45;
 }
 
 .space-section-label {
-  font-size: 12px;
-  font-weight: 850;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  color: #D97706; /* Acento Ámbar Miel */
+  font-size: 14px;
+  font-weight: 800;
+  color: #163C35;
+  margin-bottom: 2px;
+}
+
+.space-section-subtext {
+  font-size: 13.5px;
+  color: #64748B;
   margin-bottom: 16px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
 }
 
-.space-section-label::before {
-  content: "";
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #F59E0B;
-  box-shadow: 0 0 8px #F59E0B;
-}
-
-/* 2. Inversión a Verde Premium (#0F3D30) para las Tarjetas con shadow-2xl */
+/* Tarjetas de Espacio: Borde sutil border-slate-200, hover:bg-slate-50, sin bordes dorados */
 .space-row-card {
-  background: linear-gradient(145deg, #134B3C 0%, #0F3D30 55%, #0B2C22 100%) !important;
-  border: 1.5px solid rgba(255, 255, 255, 0.14) !important;
-  border-radius: 18px;
-  padding: 24px 28px;
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 12px;
+  padding: 18px 22px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 22px;
-  margin-bottom: 18px;
-  box-shadow: 0 22px 42px -12px rgba(11, 44, 34, 0.4), 0 8px 18px -4px rgba(11, 44, 34, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.16) !important; /* shadow-2xl */
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-  color: #FFFFFF;
-  position: relative;
-  overflow: hidden;
-}
-
-.space-row-card::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: linear-gradient(90deg, transparent 0%, rgba(245, 158, 11, 0.6) 30%, rgba(255, 255, 255, 0.4) 60%, transparent 100%);
-  pointer-events: none;
+  gap: 20px;
+  margin-bottom: 14px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+  transition: all 0.18s ease;
+  color: #163C35;
 }
 
 .space-row-card:hover {
-  background: linear-gradient(145deg, #165645 0%, #124537 55%, #0D3529 100%) !important;
-  border-color: rgba(245, 158, 11, 0.5) !important;
-  box-shadow: 0 28px 56px -12px rgba(11, 44, 34, 0.5), 0 0 0 1px rgba(245, 158, 11, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
-  transform: translateY(-2px);
+  border-color: #CBD5E1;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+  background: #F8FAFC;
 }
 
 .space-row-left {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 16px;
   flex: 1;
 }
 
-/* 3. Iconos con Relieve y Acentos Miel */
 .space-row-icon {
-  width: 54px;
-  height: 54px;
-  border-radius: 14px;
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  background: linear-gradient(145deg, rgba(245, 158, 11, 0.22) 0%, rgba(217, 119, 6, 0.12) 100%) !important;
-  border: 1.5px solid rgba(245, 158, 11, 0.45) !important;
-  color: #FBBF24 !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 6px 14px rgba(0, 0, 0, 0.25);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.space-row-card:hover .space-row-icon {
-  transform: scale(1.05);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 8px 18px rgba(217, 119, 6, 0.3);
+  background: #EAF2ED;
+  color: #163C35;
+  border: 1px solid #D1E0D7;
 }
 
 .space-row-icon svg {
-  width: 26px;
-  height: 26px;
-  stroke: #FBBF24 !important;
-  stroke-width: 2.2;
+  width: 24px;
+  height: 24px;
+  stroke: currentColor;
+  stroke-width: 2;
   fill: none;
 }
 
 .space-row-details h3 {
-  font-size: 19px;
-  font-weight: 850;
-  color: #FFFFFF !important;
-  letter-spacing: -0.3px;
-  margin-bottom: 4px;
+  font-size: 16.5px;
+  font-weight: 800;
+  color: #0F172A;
+  letter-spacing: -0.2px;
+  margin-bottom: 3px;
 }
 
 .space-row-details p {
-  font-size: 14px;
-  color: #BDD8D0 !important;
-  margin-bottom: 10px;
-  line-height: 1.4;
+  font-size: 13.5px;
+  color: #64748B;
+  margin-bottom: 8px;
 }
 
 .space-row-tags {
   display: flex;
-  gap: 9px;
+  gap: 8px;
   flex-wrap: wrap;
 }
 
-/* Etiquetas color Miel Vibrante y Mist */
-.space-row-tag.tag-honey {
-  background: rgba(245, 158, 11, 0.18) !important;
-  color: #FDE68A !important;
-  border: 1px solid rgba(245, 158, 11, 0.42) !important;
-  border-radius: 7px;
-  padding: 4px 11px;
-  font-size: 12.5px;
-  font-weight: 750;
+/* Etiquetas Informativas: bg-slate-100 text-slate-600 border-none rounded-md px-2 py-1 text-sm */
+.space-row-tag {
+  background: #F1F5F9;
+  color: #475569;
+  border: none;
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 13px;
+  font-weight: 500;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+  line-height: 1.25;
 }
 
-.space-row-tag.tag-honey-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #F59E0B;
-  box-shadow: 0 0 6px #F59E0B;
-}
-
-.space-row-tag.tag-honey-subtle {
-  background: rgba(255, 255, 255, 0.09) !important;
-  color: #E2ECE8 !important;
-  border: 1px solid rgba(255, 255, 255, 0.16) !important;
-  border-radius: 7px;
-  padding: 4px 11px;
-  font-size: 12.5px;
-  font-weight: 600;
-  backdrop-filter: blur(4px);
-}
-
-/* 4. Botón "Abrir espacio": Acento Miel con Relieve 3D Táctil */
+/* Botón "Abrir espacio" en Verde Jade con icono SVG */
 .space-open-btn {
-  padding: 12px 24px;
-  height: 48px;
-  border-radius: 11px;
-  background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%) !important;
-  color: #1A0E00 !important;
-  border: 1px solid rgba(251, 191, 36, 0.75) !important;
-  font-size: 14.5px;
-  font-weight: 850;
-  letter-spacing: -0.2px;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  cursor: pointer;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  flex-shrink: 0;
-  box-shadow: 0 6px 18px rgba(217, 119, 6, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 -1.5px 0 rgba(0, 0, 0, 0.2) !important; /* Relieve con volumen */
-}
-
-.space-open-btn:hover {
-  background: linear-gradient(135deg, #FBBF24 0%, #EA580C 100%) !important;
-  box-shadow: 0 8px 24px rgba(217, 119, 6, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.65) !important;
-  transform: translateY(-1.5px);
-  color: #1A0E00 !important;
-}
-
-.space-open-btn svg {
-  width: 17px;
-  height: 17px;
-  stroke: #1A0E00 !important;
-  stroke-width: 2.5;
-  transition: transform 0.15s ease;
-}
-
-.space-open-btn:hover svg {
-  transform: translateX(2px);
-}
-
-/* Botones Inferiores de Acción con Relieve */
-.space-bottom-actions {
-  display: flex;
-  gap: 14px;
-  margin-top: 28px;
-  padding-top: 22px;
-  border-top: 1px solid rgba(15, 61, 48, 0.1);
-  flex-wrap: wrap;
-}
-
-.space-create-btn {
-  padding: 12px 22px;
-  border-radius: 11px;
-  background: linear-gradient(180deg, #FFFFFF 0%, #F5F8F6 100%) !important;
-  border: 1.5px solid #0D3B32 !important;
-  color: #0D3B32 !important;
+  padding: 10px 18px;
+  height: 42px;
+  border-radius: 8px;
+  background: #163C35;
+  color: #FFFFFF;
+  border: 1px solid #163C35;
   font-size: 14px;
-  font-weight: 850;
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  cursor: pointer;
-  box-shadow: 0 3px 10px rgba(13, 59, 50, 0.12), inset 0 1px 0 #FFFFFF;
-  transition: all 0.2s ease;
-}
-
-.space-create-btn:hover {
-  background: linear-gradient(180deg, #EDF5F1 0%, #DFECE5 100%) !important;
-  box-shadow: 0 5px 14px rgba(13, 59, 50, 0.18);
-  transform: translateY(-1px);
-}
-
-.space-invite-btn {
-  padding: 12px 20px;
-  border-radius: 11px;
-  background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%) !important;
-  border: 1px solid #CBD5E1 !important;
-  color: #334155 !important;
-  font-size: 14px;
-  font-weight: 750;
+  font-weight: 600;
   display: inline-flex;
   align-items: center;
   gap: 8px;
   cursor: pointer;
-  box-shadow: 0 2px 7px rgba(0, 0, 0, 0.05), inset 0 1px 0 #FFFFFF;
-  transition: all 0.2s ease;
+  transition: all 0.15s ease;
+  flex-shrink: 0;
+}
+
+.space-open-btn:hover {
+  background: #0E2924;
+  border-color: #0E2924;
+  box-shadow: 0 4px 12px rgba(22, 60, 53, 0.2);
+}
+
+.space-open-btn svg {
+  width: 16px;
+  height: 16px;
+  stroke: #FFFFFF;
+  stroke-width: 2.2;
+}
+
+/* Botones Inferiores */
+.space-bottom-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid #F1F5F9;
+  flex-wrap: wrap;
+}
+
+.space-create-btn {
+  padding: 10px 20px;
+  border-radius: 8px;
+  background: #163C35;
+  border: 1px solid #163C35;
+  color: #FFFFFF;
+  font-size: 14px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.space-create-btn:hover {
+  background: #0E2924;
+  border-color: #0E2924;
+  box-shadow: 0 4px 12px rgba(22, 60, 53, 0.2);
+}
+
+.space-create-btn svg {
+  width: 16px;
+  height: 16px;
+  stroke: #FFFFFF;
+  stroke-width: 2.2;
+}
+
+.space-invite-btn {
+  padding: 10px 18px;
+  border-radius: 8px;
+  background: #FFFFFF;
+  border: 1px solid #CBD5E1;
+  color: #334155;
+  font-size: 14px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: all 0.15s ease;
 }
 
 .space-invite-btn:hover {
-  background: #F1F5F9 !important;
-  border-color: #94A3B8 !important;
-  color: #0F172A !important;
-  transform: translateY(-1px);
+  background: #F8FAFC;
+  border-color: #94A3B8;
+  color: #0F172A;
+}
+
+.space-invite-btn svg {
+  width: 16px;
+  height: 16px;
+  stroke: #334155;
+  stroke-width: 2.2;
+}
+
+.space-master-footer {
+  margin-top: 24px;
+  font-size: 12px;
+  color: #94A3B8;
+  font-weight: 500;
+}
+  transition: all 0.15s ease;
+}
+
+.space-invite-btn:hover {
+  background: #E9F2EB;
 }
 
 .space-create-btn svg, .space-invite-btn svg {
-  width: 17px;
-  height: 17px;
+  width: 16px;
+  height: 16px;
   stroke: currentColor;
-  stroke-width: 2.2;
+  stroke-width: 2;
   fill: none;
 }
 
@@ -2111,6 +2060,12 @@ body.is-embedded .mobile-inner-screen {
 body.is-embedded .mobile-inner-screen > div {
   padding: 0 !important;
 }
+
+body.is-embedded .a02-page-canvas {
+  min-height: auto !important;
+  padding: 10px 0 !important;
+}
+
 
 
 
