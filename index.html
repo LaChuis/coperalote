@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CooperaLote · Prototipo Interactivo de Diseño v2</title>
+  
+  <!-- Tipografía Inter y Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;850&family=Plus+Jakarta+Sans:wght@500;600;750;800&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+  <!-- Layout Principal -->
+  <div class="app-container">
+
+    <!-- 1. Cabecera Global Superior -->
+    <header class="global-header">
+      <div class="brand-section">
+        <button class="sidebar-toggle-btn" id="btnToggleSidebar" aria-label="Abrir menú">☰</button>
+        <div class="brand-logo">
+          <span class="brand-hexagon">⬡</span>
+          <span>CooperaLote</span>
+          <span class="brand-badge">Prototipo v2</span>
+        </div>
+
+        <!-- Selector de Espacio / Rol Rápido -->
+        <div class="workspace-selector-wrapper" style="margin-left: 12px;">
+          <select id="globalRoleSelector" class="form-control" style="min-height: 40px; padding: 6px 12px; font-weight: 700; font-size: 13.5px; border-radius: var(--radius); background: var(--surface-alt);">
+            <option value="productor">🧑‍🌾 Espacio Productor (Mateo Pech)</option>
+            <option value="organizacion">🏢 Operación Organización (Mayab)</option>
+            <option value="comercial">💼 Comercial / Ventas (Mayab)</option>
+            <option value="gestion">⚙️ Gestión y Permisos</option>
+            <option value="publico">🔍 Vista Pública QR (Consumidor)</option>
+            <option value="acceso">🔐 Pantallas de Acceso / Login</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Acciones de Cabecera -->
+      <div class="header-actions">
+        <!-- Selector de Modo de Dispositivo -->
+        <div class="device-switcher" title="Cambiar modo de vista">
+          <button id="btnDeviceDesktop" class="device-btn active" type="button">
+            <span>💻</span> <span>Escritorio</span>
+          </button>
+          <button id="btnDeviceMobile" class="device-btn" type="button">
+            <span>📱</span> <span>Móvil</span>
+          </button>
+        </div>
+
+        <!-- Botón Comparar con Mockup Original -->
+        <button id="btnViewMockup" class="mockup-ref-btn" type="button" title="Ver imagen de mockup PNG correspondiente">
+          <span>📸</span> <span>Ver Mockup PNG</span>
+        </button>
+
+        <!-- Botón Destacado: Personalizador de Colores y Estilos -->
+        <button id="btnToggleThemeCustomizer" class="theme-toggle-btn" type="button">
+          <span>🎨</span> <span>Personalizar Colores</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 2. Menú Lateral (Sidebar) -->
+    <aside class="app-sidebar" id="appSidebar">
+      <div>
+        <!-- Indicador de Contexto Activo -->
+        <div class="nav-role-badge" id="sidebarRoleBadge">
+          <span>🌿</span> <span>Espacio Productor</span>
+        </div>
+
+        <div style="font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-bottom: 8px; padding-left: 6px;">
+          Espacio Activo
+        </div>
+        <div style="font-size: 13.5px; font-weight: 800; color: var(--ink); margin-bottom: 18px; padding-left: 6px;" id="currentWorkspaceName">
+          Mi producción · Mateo Pech
+        </div>
+
+        <div class="nav-section-title">Navegación de Pantallas</div>
+        
+        <!-- Lista de Vistas del Rol -->
+        <ul class="nav-list" id="sidebarNavList">
+          <!-- Inyectado dinámicamente según rol -->
+        </ul>
+      </div>
+
+      <!-- Selector de Variante / Estado del Mockup -->
+      <div class="sidebar-footer-box">
+        <div style="font-weight: 750; color: var(--ink); margin-bottom: 4px; display: flex; align-items: center; justify-content: space-between;">
+          <span>Estado de la Pantalla</span>
+          <span style="font-size: 14px;">🎛️</span>
+        </div>
+        <p>Prueba variantes del mockup:</p>
+        <div class="state-selector-wrapper">
+          <select class="state-select" id="screenStateSelector">
+            <option value="principal">Vista Principal (Normal)</option>
+            <option value="vacio">Primera vez (Vacío)</option>
+            <option value="conflicto">Alerta / Diferencia / Conflicto</option>
+            <option value="offline">Sin Conexión (Offline)</option>
+          </select>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 3. Escenario de Contenido Principal -->
+    <main class="main-stage">
+      <div class="viewport-wrapper" id="viewportWrapper">
+        
+        <!-- Marco de Simulador Móvil (Activo solo en modo mobile) -->
+        <div class="phone-notch">
+          <div class="phone-notch-camera"></div>
+        </div>
+
+        <div class="mobile-inner-screen">
+          <!-- Barra de Estado de Teléfono -->
+          <div class="mobile-status-bar">
+            <span>09:41</span>
+            <div style="display: flex; gap: 5px;">
+              <span>📶</span>
+              <span>🔋 100%</span>
+            </div>
+          </div>
+
+          <div style="padding: 24px;">
+            <!-- Encabezado de la Pantalla Activa -->
+            <div class="view-header-bar">
+              <div class="view-title-group">
+                <span class="view-code-tag" id="currentScreenCode">P01</span>
+                <h1 id="currentScreenTitle">Mi resumen</h1>
+                <p class="view-purpose" id="currentScreenPurpose">Consultar la producción propia antes de entregarla.</p>
+              </div>
+
+              <div class="view-actions-group">
+                <a href="mockups/galeria.html" target="_blank" class="btn-secondary btn-sm" style="text-decoration: none;">
+                  <span>🖼️</span> Galería Completa
+                </a>
+                <a href="mockups/sistema.md" target="_blank" class="btn-secondary btn-sm" style="text-decoration: none;">
+                  <span>📖</span> Plan Visual
+                </a>
+              </div>
+            </div>
+
+            <!-- Contenedor Dinámico de la Vista Renderizada -->
+            <div id="viewContainer">
+              <!-- Renderizado dinámico vía js/app.js -->
+            </div>
+          </div>
+
+          <!-- Barra de Navegación Inferior Móvil Fiel -->
+          <nav class="mobile-bottom-nav" id="mobileBottomNav">
+            <!-- Inyectado dinámicamente -->
+          </nav>
+        </div>
+      </div>
+    </main>
+
+  </div>
+
+  <!-- 4. Drawer Lateral: Personalizador Cómodo de Colores y Estilos -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  
+  <aside class="theme-drawer" id="themeDrawer" aria-label="Personalizador de Colores">
+    <div class="drawer-header">
+      <div class="drawer-title">
+        <span>🎨</span>
+        <span>Personalizador de Colores</span>
+      </div>
+      <button class="drawer-close-btn" id="btnCloseDrawer" type="button" aria-label="Cerrar personalizador">✕</button>
+    </div>
+
+    <div class="drawer-body">
+      <!-- Sección 1: Presets de Paleta Listos -->
+      <div class="customizer-section">
+        <div class="customizer-section-title">Paletas de Colores Predefinidas</div>
+        <p style="font-size: 13px; color: var(--muted); margin-bottom: 12px;">
+          Haz clic en cualquier paleta para ver cómo transforma todas las vistas al instante:
+        </p>
+        <div class="preset-grid">
+          <button type="button" class="preset-card active" data-preset="tren_maya">
+            <div class="preset-swatches">
+              <span class="preset-swatch" style="background: #F7F5EE;"></span>
+              <span class="preset-swatch" style="background: #0D3B32;"></span>
+              <span class="preset-swatch" style="background: #C59B27;"></span>
+            </div>
+            <span class="preset-name">Jade & Oro Peninsular</span>
+          </button>
+
+          <button type="button" class="preset-card" data-preset="mayab">
+            <div class="preset-swatches">
+              <span class="preset-swatch" style="background: #F8F6EF;"></span>
+              <span class="preset-swatch" style="background: #163C35;"></span>
+              <span class="preset-swatch" style="background: #B47C24;"></span>
+            </div>
+            <span class="preset-name">Mayab Clásico (Mockup)</span>
+          </button>
+
+          <button type="button" class="preset-card" data-preset="ambar">
+            <div class="preset-swatches">
+              <span class="preset-swatch" style="background: #FCF9F2;"></span>
+              <span class="preset-swatch" style="background: #B45309;"></span>
+              <span class="preset-swatch" style="background: #F59E0B;"></span>
+            </div>
+            <span class="preset-name">Ámbar & Miel Pura</span>
+          </button>
+
+          <button type="button" class="preset-card" data-preset="selva">
+            <div class="preset-swatches">
+              <span class="preset-swatch" style="background: #F1F7F4;"></span>
+              <span class="preset-swatch" style="background: #065F46;"></span>
+              <span class="preset-swatch" style="background: #10B981;"></span>
+            </div>
+            <span class="preset-name">Selva & Botánica</span>
+          </button>
+
+          <button type="button" class="preset-card" data-preset="tierra">
+            <div class="preset-swatches">
+              <span class="preset-swatch" style="background: #FAF5F0;"></span>
+              <span class="preset-swatch" style="background: #853216;"></span>
+              <span class="preset-swatch" style="background: #D97706;"></span>
+            </div>
+            <span class="preset-name">Tierra & Terracota</span>
+          </button>
+
+          <button type="button" class="preset-card" data-preset="pizarra">
+            <div class="preset-swatches">
+              <span class="preset-swatch" style="background: #F8FAFC;"></span>
+              <span class="preset-swatch" style="background: #1E3A8A;"></span>
+              <span class="preset-swatch" style="background: #2563EB;"></span>
+            </div>
+            <span class="preset-name">Azul Pizarra Moderno</span>
+          </button>
+
+          <button type="button" class="preset-card" data-preset="noche">
+            <div class="preset-swatches">
+              <span class="preset-swatch" style="background: #0F1A17;"></span>
+              <span class="preset-swatch" style="background: #2DD4BF;"></span>
+              <span class="preset-swatch" style="background: #FBBF24;"></span>
+            </div>
+            <span class="preset-name">Modo Noche (Dark)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Sección 2: Ajuste Fino de Colores en Vivo -->
+      <div class="customizer-section">
+        <div class="customizer-section-title">Ajustes Individuales de Color</div>
+        <p style="font-size: 13px; color: var(--muted); margin-bottom: 12px;">
+          Modifica cada tono exacto. Se actualiza en tiempo real en todos los componentes:
+        </p>
+
+        <!-- Fondo -->
+        <div class="color-picker-row">
+          <span class="color-picker-label">Color de Fondo (--bg)</span>
+          <div class="color-picker-input-group">
+            <input type="color" data-var="--bg" value="#F8F6EF">
+            <input type="text" class="color-hex-text" data-var="--bg" value="#F8F6EF">
+          </div>
+        </div>
+
+        <!-- Superficie / Tarjetas -->
+        <div class="color-picker-row">
+          <span class="color-picker-label">Tarjetas y Superficie (--surface)</span>
+          <div class="color-picker-input-group">
+            <input type="color" data-var="--surface" value="#FFFFFF">
+            <input type="text" class="color-hex-text" data-var="--surface" value="#FFFFFF">
+          </div>
+        </div>
+
+        <!-- Primario / Botones -->
+        <div class="color-picker-row">
+          <span class="color-picker-label">Primario / Botones (--primary)</span>
+          <div class="color-picker-input-group">
+            <input type="color" data-var="--primary" value="#163C35">
+            <input type="text" class="color-hex-text" data-var="--primary" value="#163C35">
+          </div>
+        </div>
+
+        <!-- Texto Principal -->
+        <div class="color-picker-row">
+          <span class="color-picker-label">Texto Principal (--ink)</span>
+          <div class="color-picker-input-group">
+            <input type="color" data-var="--ink" value="#163C35">
+            <input type="text" class="color-hex-text" data-var="--ink" value="#163C35">
+          </div>
+        </div>
+
+        <!-- Texto Secundario / Muted -->
+        <div class="color-picker-row">
+          <span class="color-picker-label">Texto Secundario (--muted)</span>
+          <div class="color-picker-input-group">
+            <input type="color" data-var="--muted" value="#52635D">
+            <input type="text" class="color-hex-text" data-var="--muted" value="#52635D">
+          </div>
+        </div>
+
+        <!-- Acento Miel -->
+        <div class="color-picker-row">
+          <span class="color-picker-label">Acento Decorativo (--accent)</span>
+          <div class="color-picker-input-group">
+            <input type="color" data-var="--accent" value="#B47C24">
+            <input type="text" class="color-hex-text" data-var="--accent" value="#B47C24">
+          </div>
+        </div>
+
+        <!-- Bordes y Separadores -->
+        <div class="color-picker-row">
+          <span class="color-picker-label">Bordes y Líneas (--line)</span>
+          <div class="color-picker-input-group">
+            <input type="color" data-var="--line" value="#D9DED8">
+            <input type="text" class="color-hex-text" data-var="--line" value="#D9DED8">
+          </div>
+        </div>
+
+        <!-- Borde de Controles -->
+        <div class="color-picker-row">
+          <span class="color-picker-label">Borde de Inputs (--border-control)</span>
+          <div class="color-picker-input-group">
+            <input type="color" data-var="--border-control" value="#6B7C73">
+            <input type="text" class="color-hex-text" data-var="--border-control" value="#6B7C73">
+          </div>
+        </div>
+
+        <!-- Indicador de Accesibilidad y Contraste WCAG -->
+        <div style="margin-top: 14px; padding: 12px; background: var(--surface-alt); border-radius: var(--radius); display: flex; justify-content: space-between; align-items: center;">
+          <span style="font-size: 12px; font-weight: 700; color: var(--muted);">Contraste Texto/Fondo:</span>
+          <span id="wcagRatioBadge" class="badge badge-success">Calculando...</span>
+        </div>
+      </div>
+
+      <!-- Sección 3: Geometría y Tipografía -->
+      <div class="customizer-section">
+        <div class="customizer-section-title">Geometría y Tipografía</div>
+        <div class="style-control-group">
+          <div>
+            <div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 6px;">
+              <span>Redondeo de Esquinas:</span>
+              <span id="customRadiusVal" style="font-family: var(--font-mono); font-weight: 700;">10px</span>
+            </div>
+            <input type="range" id="customRadius" min="0" max="24" value="10" step="2" style="width: 100%;">
+          </div>
+
+          <div>
+            <label class="form-label" style="margin-bottom: 6px;">Familia Tipográfica</label>
+            <select id="customFont" class="form-control" style="font-size: 13px;">
+              <option value="'Inter', -apple-system, sans-serif">Inter (Estándar de Sistema)</option>
+              <option value="'Plus Jakarta Sans', 'Inter', sans-serif">Plus Jakarta Sans (Moderna / Amigable)</option>
+              <option value="'Segoe UI', Roboto, sans-serif">Segoe UI / Clásica Windows</option>
+              <option value="system-ui, sans-serif">System Native Sans</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Acciones de Exportación del Tema -->
+    <div class="drawer-footer">
+      <button id="btnCopyCssVars" class="btn-primary" type="button" style="justify-content: center;">
+        📋 Copiar Variables CSS del Tema
+      </button>
+      <button id="btnResetTheme" class="btn-secondary" type="button" style="justify-content: center;">
+        🔄 Restaurar Colores Originales
+      </button>
+    </div>
+  </aside>
+
+  <!-- 5. Modal de Comparación con Mockup Original PNG -->
+  <div class="mockup-modal-backdrop" id="mockupModal">
+    <div class="mockup-modal-window">
+      <div class="mockup-modal-header">
+        <h3 id="mockupModalTitle" style="font-size: 16px; font-weight: 750; color: var(--ink);">Mockup Original</h3>
+        <button id="btnCloseMockupModal" class="btn-secondary btn-sm" type="button">Cerrar ✕</button>
+      </div>
+      <div class="mockup-modal-body">
+        <img id="mockupModalImg" src="" alt="Mockup Original">
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. Toast Flotante de Notificaciones -->
+  <div class="toast-notice" id="appToast">
+    Notificación
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
+
