@@ -387,7 +387,7 @@
       `;
     },
 
-    // A02: Elegir Espacio de Trabajo (Estética Maya Premium: Fondo Jade con Glifos + Tarjetas Horizontales)
+    // A02: Elegir Espacio de Trabajo (Estética Peninsular Jade & Oro: Fondo Blanco Luminoso con Glifos Mayas)
     'A02': function (variant) {
       return `
         <div class="space-selector-master-card">
@@ -396,15 +396,16 @@
             <div class="space-master-brand">
               <div class="space-master-logo-icon">
                 <svg viewBox="0 0 24 24">
-                  <polygon points="12,2 22,7.5 22,17.5 12,23 2,17.5 2,7.5" fill="none" stroke="#E5C365" stroke-width="2" stroke-linejoin="round"/>
-                  <circle cx="12" cy="12.5" r="3" fill="#E5C365"/>
+                  <polygon points="12,2 22,7.5 22,17.5 12,23 2,17.5 2,7.5" fill="none" stroke="#0D3B32" stroke-width="2" stroke-linejoin="round"/>
+                  <circle cx="12" cy="12.5" r="3" fill="#C59B27"/>
                 </svg>
               </div>
               <div class="space-master-brand-name">CooperaLote</div>
+              <span class="pill" style="font-size: 11px; padding: 2px 8px; background: #F2EFE6; color: #856417; border-color: #D8CBB2; font-weight: 750;">Espacios</span>
             </div>
 
             <div style="display: flex; align-items: center; gap: 12px;">
-              <button class="space-invite-btn" onclick="window.CooperaLote.navigateTo('A01');" style="padding: 6px 14px; font-size: 12px; height: 34px;">
+              <button class="space-invite-btn" onclick="window.CooperaLote.navigateTo('A01');" style="padding: 6px 14px; font-size: 12.5px; height: 34px;">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <line x1="19" y1="12" x2="5" y2="12"></line>
                   <polyline points="12 19 5 12 12 5"></polyline>
@@ -432,13 +433,14 @@
           <!-- Sección: Espacios Activos -->
           <div class="space-section-label">Espacios activos</div>
 
-          <!-- Tarjeta 1: Mi Producción -->
-          <div class="space-row-card">
+          <!-- Tarjeta 1: Mi Producción (Personal) -->
+          <div class="space-row-card card-personal">
             <div class="space-row-left">
               <div class="space-row-icon icon-plant">
                 <svg viewBox="0 0 24 24">
-                  <path d="M12 2a10 10 0 0 1 10 10c0 5.5-4.5 10-10 10S2 17.5 2 12A10 10 0 0 1 12 2z"></path>
-                  <path d="M12 6v6l4 2"></path>
+                  <path d="M12 22v-9"></path>
+                  <path d="M12 13a5 5 0 0 0 5-5c0-4-5-6-5-6s-5 2-5 6a5 5 0 0 0 5 5z"></path>
+                  <path d="M12 17c2 0 4-1 5-3"></path>
                 </svg>
               </div>
               <div class="space-row-details">
@@ -446,7 +448,7 @@
                 <p>Producción y ventas propias en apiarios de Hopelchén.</p>
                 <div class="space-row-tags">
                   <span class="space-row-tag">100.00 kg disponibles en apiario</span>
-                  <span class="space-row-tag">Cuenta personal</span>
+                  <span class="space-row-tag tag-subtle">Cuenta personal</span>
                 </div>
               </div>
             </div>
@@ -459,18 +461,13 @@
             </button>
           </div>
 
-          <!-- Tarjeta 2: Organización Demo del Mayab -->
-          <div class="space-row-card">
+          <!-- Tarjeta 2: Organización Demo del Mayab (Colectivo) -->
+          <div class="space-row-card card-coop">
             <div class="space-row-left">
               <div class="space-row-icon icon-coop">
                 <svg viewBox="0 0 24 24">
-                  <rect x="4" y="2" width="16" height="20" rx="2" ry="2"></rect>
-                  <line x1="9" y1="22" x2="9" y2="22.01"></line>
-                  <line x1="15" y1="22" x2="15" y2="22.01"></line>
-                  <line x1="9" y1="6" x2="9" y2="6.01"></line>
-                  <line x1="15" y1="6" x2="15" y2="6.01"></line>
-                  <line x1="9" y1="10" x2="9" y2="10.01"></line>
-                  <line x1="15" y1="10" x2="15" y2="10.01"></line>
+                  <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                  <polyline points="9 22 9 12 15 12 15 22"></polyline>
                 </svg>
               </div>
               <div class="space-row-details">
@@ -478,7 +475,7 @@
                 <p>Centro de acopio en báscula, formación de lotes e inventario general.</p>
                 <div class="space-row-tags">
                   <span class="space-row-tag">80.00 kg en bodega para venta</span>
-                  <span class="space-row-tag">24 apicultores vinculados</span>
+                  <span class="space-row-tag tag-subtle">24 apicultores vinculados</span>
                 </div>
               </div>
             </div>
