@@ -1155,50 +1155,35 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 
 /* ===================================================
    Selector de Espacios (A02): Diseño Ejecutivo Peninsular (Fiel al Mockup Original)
-   Limpio, profesional, blanco marfil, verde jade y micro-marca de agua
+   Limpio, profesional, blanco marfil, verde jade y micro-marca de agua interna
    =================================================== */
 
-/* Fondo general de la página con marca de agua maya sutil */
-.a02-page-canvas {
-  width: 100%;
-  min-height: calc(100vh - 140px);
-  padding: 24px 16px 40px;
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  position: relative;
-}
-
-.a02-page-canvas::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image: url('../mockups/imgs/mayan-glyphs.jpg');
-  background-size: 360px auto;
-  background-repeat: repeat;
-  opacity: 0.045;
-  mix-blend-mode: multiply;
-  pointer-events: none;
-  z-index: 0;
-}
-
-/* Contenedor central: Solid White, Shadow-XL, Sin opacidad/transparencia para tapar el fondo maya */
+/* Contenedor central: Solid White con marca de agua maya interior (idéntico a la A01) */
 .space-selector-master-card {
   width: 100%;
   max-width: 860px;
-  margin: 10px auto 30px;
+  margin: 15px auto 40px;
   background: #FFFFFF !important;
   border: 1px solid #E2E8F0;
   border-radius: 16px;
   padding: 36px 42px;
   box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
   position: relative;
-  z-index: 1;
+  overflow: hidden;
   color: #163C35;
 }
 
+/* Marca de agua sutil de glifos mayas DENTRO del contenedor blanco (como en el login A01) */
 .space-selector-master-card::before {
-  display: none !important;
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url('../mockups/imgs/mayan-glyphs.jpg');
+  background-size: 320px auto;
+  background-repeat: repeat;
+  opacity: 0.045;
+  pointer-events: none;
+  z-index: 0;
 }
 
 .space-selector-master-card > * {
@@ -2061,10 +2046,6 @@ body.is-embedded .mobile-inner-screen > div {
   padding: 0 !important;
 }
 
-body.is-embedded .a02-page-canvas {
-  min-height: auto !important;
-  padding: 10px 0 !important;
-}
 
 
 
