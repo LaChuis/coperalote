@@ -458,6 +458,31 @@
       document.getElementById('appSidebar')?.classList.toggle('mobile-open');
     });
 
+    /**
+     * La burbuja de BeeLin es fija en la esquina inferior derecha y se superpone
+     * a los botones de accion de los formularios. Cuando el usuario empieza a
+     * trabajar en la pantalla, la burbuja se retira para no interceptar el clic.
+     * Vuelve a aparecer en el siguiente cambio de pantalla.
+     */
+    function apartarAsistente() {
+      const bubble = document.getElementById('beelinSpeechBubble');
+      if (bubble) bubble.style.display = 'none';
+    }
+    document.addEventListener(
+      'pointerdown',
+      (e) => {
+        if (e.target.closest && e.target.closest('#viewContainer, .viewport-wrapper')) {
+          apartarAsistente();
+        }
+      },
+      true
+    );
+    document.addEventListener('focusin', (e) => {
+      if (e.target.matches && e.target.matches('input, select, textarea')) {
+        apartarAsistente();
+      }
+    });
+
     // Delegación declarativa de eventos (data-action) y manejo global de UI
     document.addEventListener('click', (e) => {
       const actionEl = e.target.closest('[data-action]');

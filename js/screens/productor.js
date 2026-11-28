@@ -498,7 +498,7 @@ CooperaLote.SCREEN_RENDERERS['P02'] = function (variant) {
                 </label>
                 <div class="kilos-stepper">
                   <button type="button" class="stepper-btn" onclick="window.CooperaLote.adjustStepper('inputCosechaKg', -5);" title="Restar 5 kg">−</button>
-                  <input type="number" id="inputCosechaKg" name="kg" class="stepper-input" value="${defaultKg}" step="0.5" min="0.1" required>
+                  <input type="number" id="inputCosechaKg" name="kg" class="stepper-input" value="${defaultKg}" step="0.5" min="0" required>
                   <button type="button" class="stepper-btn" onclick="window.CooperaLote.adjustStepper('inputCosechaKg', 5);" title="Sumar 5 kg">+</button>
                 </div>
                 <div class="stepper-presets">
@@ -687,7 +687,7 @@ CooperaLote.SCREEN_RENDERERS['P03'] = function (variant) {
 
                 <div class="form-group">
                   <label class="form-label" for="inputEntregaKg">¿Cuántos kilos vas a remitir? <span class="req">*</span></label>
-                  <input type="number" id="inputEntregaKg" name="kg" class="form-control" value="${Math.min(50, store.productor.disponibleKg).toFixed(2)}" max="${store.productor.disponibleKg}" step="0.5" min="0.1" style="font-family: var(--font-mono); font-size: 18px; font-weight: 800; color: var(--jade-selva);" required>
+                  <input type="number" id="inputEntregaKg" name="kg" class="form-control" value="${Math.min(50, store.productor.disponibleKg).toFixed(2)}" max="${store.productor.disponibleKg}" step="0.5" min="0" style="font-family: var(--font-mono); font-size: 18px; font-weight: 800; color: var(--jade-selva);" required>
                   <div class="form-hint">Máximo disponible en apiario: ${store.productor.disponibleKg.toFixed(2)} kg</div>
                 </div>
 

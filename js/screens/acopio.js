@@ -271,7 +271,7 @@ CooperaLote.SCREEN_RENDERERS['O03'] = function (variant) {
                       </div>
                       <div>
                         <label class="form-label" for="basculaKg_${rec.id}">Peso recibido (kg) *</label>
-                        <input type="number" id="basculaKg_${rec.id}" class="form-control" value="${rec.kgDeclarados.toFixed(2)}" step="0.5" min="0.1" style="font-weight: 800; color: var(--jade-selva);" oninput="window.CooperaLote.onBasculaWeightChange('${rec.id}', ${rec.kgDeclarados}, this.value);" required>
+                        <input type="number" id="basculaKg_${rec.id}" class="form-control" value="${rec.kgDeclarados.toFixed(2)}" step="0.5" min="0" style="font-weight: 800; color: var(--jade-selva);" oninput="window.CooperaLote.onBasculaWeightChange('${rec.id}', ${rec.kgDeclarados}, this.value);" required>
                       </div>
                       <div>
                         <label class="form-label">Diferencia</label>

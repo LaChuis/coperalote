@@ -89,6 +89,62 @@
   }
 
   function submitNuevaCosecha(form) {
+    const dominio = CooperaLote.domain;
+
+    if (dominio && typeof dominio.registrarCosecha === 'function') {
+      const formData = new FormData(form);
+      const resultado = dominio.registrarCosecha(dominio.repo, {
+        kg: formData.get('kg'),
+        fecha: formData.get('fecha'),
+        tipo: formData.get('tipo'),
+        apiario: formData.get('apiario'),
+        notas: formData.get('notas')
+      });
+
+      if (!resultado.ok) {
+        showToast(resultado.error.mensaje);
+        return;
+      }
+
+      const registro = resultado.valor.registro;
+      const store = getStore();
+
+      openModal({
+        title: 'Producción registrada',
+        subtitle: `Folio ${resultado.valor.folio} · Espacio: Mi producción · ${store.productor.nombre}`,
+        contentHtml: `
+          <div class="ticket-receipt" style="margin-bottom: 0;">
+            <div class="ticket-header">
+              <div>
+                <div class="ticket-folio">${resultado.valor.folio}</div>
+                <div class="ticket-date">${escapeHtml(registro.fecha)} · ${escapeHtml(registro.apiario || 'Procedencia declarada')}</div>
+              </div>
+              <span class="badge badge-success">Confirmado</span>
+            </div>
+            <div class="ticket-mono-row">
+              <span class="label">Producto:</span>
+              <span class="value">${escapeHtml(registro.tipo)}</span>
+            </div>
+            <div class="ticket-mono-row">
+              <span class="label">Cantidad registrada:</span>
+              <span class="value" style="color: var(--jade-selva); font-size: 18px;">+${registro.kg.toFixed(2)} kg</span>
+            </div>
+            <div class="ticket-mono-row">
+              <span class="label">Disponible propio resultante:</span>
+              <span class="value" style="color: var(--jade-selva); font-weight: 800;">${store.productor.disponibleKg.toFixed(2)} kg</span>
+            </div>
+          </div>
+        `,
+        primaryBtnText: 'Preparar entrega',
+        onPrimary: () => {
+          closeModal();
+          navigateTo('P03');
+        },
+        secondaryBtnText: 'Ir a Mi resumen'
+      });
+      return;
+    }
+
     const store = getStore();
     const formData = new FormData(form);
     const kg = parseFloat(formData.get('kg')) || 0;
@@ -153,6 +209,29 @@
   }
 
   function submitNuevaEntrega(form) {
+    const dominio = CooperaLote.domain;
+
+    if (dominio && typeof dominio.prepararEntrega === 'function') {
+      const formData = new FormData(form);
+      const resultado = dominio.prepararEntrega(dominio.repo, {
+        kg: formData.get('kg'),
+        destino: formData.get('destino'),
+        procedencia: formData.get('procedencia'),
+        notas: formData.get('notas'),
+        fecha: formData.get('fecha')
+      });
+
+      if (!resultado.ok) {
+        showToast(resultado.error.mensaje);
+        return;
+      }
+
+      const registro = resultado.valor.registro;
+      showToast(`Entrega ${resultado.valor.folio} enviada a ${registro.destino}. Estado: Enviada (en espera de recepción).`);
+      navigateTo('P03');
+      return;
+    }
+
     const store = getStore();
     const formData = new FormData(form);
     const kg = parseFloat(formData.get('kg')) || 0;
@@ -226,6 +305,102 @@
   }
 
   function aceptarRecepcionBascula(entregaId, kgInput, motivoInput) {
+    const dominio = CooperaLote.domain;
+
+    if (dominio && typeof dominio.confirmarRecepcion === 'function') {
+      const resultado = dominio.confirmarRecepcion(dominio.repo, {
+        entregaId: entregaId,
+        kgBascula: kgInput,
+        motivoDiferencia: motivoInput
+      });
+
+      if (!resultado.ok) {
+        showToast(resultado.error.mensaje);
+        return;
+      }
+
+      const registro = resultado.valor.registro;
+      const store = getStore();
+      const conDiferencia = resultado.valor.estado === 'Con diferencia';
+
+      if (conDiferencia) {
+        openModal({
+          title: 'Recepción registrada con diferencia por revisar',
+          subtitle: `Folio ${resultado.valor.entregaId} · Organización: ${store.organizacion.nombre}`,
+          contentHtml: `
+            <div class="ticket-receipt" style="margin-bottom: 0;">
+              <div class="ticket-header">
+                <div>
+                  <div class="ticket-folio">${escapeHtml(resultado.valor.entregaId)}</div>
+                  <div class="ticket-date">${escapeHtml(registro.fecha)} · ${escapeHtml(registro.procedencia || 'Procedencia declarada')}</div>
+                </div>
+                <span class="badge badge-warning">Con diferencia</span>
+              </div>
+              <div class="ticket-mono-row">
+                <span class="label">Peso declarado por productor:</span>
+                <span class="value">${registro.kgDeclarados.toFixed(2)} kg</span>
+              </div>
+              <div class="ticket-mono-row">
+                <span class="label">Peso recibido por organización:</span>
+                <span class="value" style="color: var(--jade-selva); font-size: 18px;">+${resultado.valor.kgBascula.toFixed(2)} kg</span>
+              </div>
+              <div class="ticket-mono-row">
+                <span class="label">Diferencia pendiente de aclarar:</span>
+                <span class="value" style="color: #8A2E22; font-weight: 800;">${resultado.valor.diferenciaKg.toFixed(2)} kg</span>
+              </div>
+              <div class="ticket-mono-row">
+                <span class="label">Motivo registrado:</span>
+                <span class="value">${escapeHtml(registro.motivoDiferencia || '')}</span>
+              </div>
+            </div>
+          `,
+          primaryBtnText: 'Ver resumen de operación',
+          onPrimary: () => {
+            closeModal();
+            navigateTo('O01');
+          },
+          secondaryBtnText: 'Seguir en recepción'
+        });
+      } else {
+        openModal({
+          title: 'Recepción confirmada',
+          subtitle: `Folio ${resultado.valor.entregaId} · Organización: ${store.organizacion.nombre}`,
+          contentHtml: `
+            <div class="ticket-receipt" style="margin-bottom: 0;">
+              <div class="ticket-header">
+                <div>
+                  <div class="ticket-folio">${escapeHtml(resultado.valor.entregaId)}</div>
+                  <div class="ticket-date">${escapeHtml(registro.fecha)} · ${escapeHtml(registro.procedencia || 'Procedencia declarada')}</div>
+                </div>
+                <span class="badge badge-success">Recibida</span>
+              </div>
+              <div class="ticket-mono-row">
+                <span class="label">Productor:</span>
+                <span class="value">${escapeHtml(registro.productor)}</span>
+              </div>
+              <div class="ticket-mono-row">
+                <span class="label">Cantidad aceptada en inventario:</span>
+                <span class="value" style="color: var(--jade-selva); font-size: 19px;">+${resultado.valor.kgBascula.toFixed(2)} kg</span>
+              </div>
+              <div class="ticket-mono-row">
+                <span class="label">Lote vinculado:</span>
+                <span class="value">${escapeHtml(resultado.valor.loteId || 'LOT-0001')}</span>
+              </div>
+            </div>
+          `,
+          primaryBtnText: 'Ver lote vinculado',
+          onPrimary: () => {
+            closeModal();
+            navigateTo('O04');
+          },
+          secondaryBtnText: 'Ver resumen de operación'
+        });
+      }
+
+      renderCurrentScreen();
+      return;
+    }
+
     const store = getStore();
     const index = store.organizacion.recepcionesPendientes.findIndex(r => r.id === entregaId);
     if (index === -1) {

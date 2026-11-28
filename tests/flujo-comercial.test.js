@@ -1,4 +1,4 @@
-﻿/**
+/**
  * CooperaLote - Prueba del recorrido completo 100 -> 20 -> 80.
  *
  * Reproduce el guion de docs/guia-mini-prueba.md y el recorrido 2 de
@@ -22,7 +22,7 @@ test('recorrido completo: 100.00 kg producidos, 20.00 kg despachados, 80.00 kg f
     kg: 100,
     fechaIso: '2026-11-05',
     tipo: 'Miel de abeja',
-    apiario: 'OthÃ³n P. Blanco'
+    apiario: 'Othón P. Blanco'
   });
   assert.ok(cosecha.ok, cosecha.error?.mensaje);
   afirmarIgual(cosecha.valor.folio, 'PROD-0001', 'Folio de la produccion');
@@ -34,7 +34,7 @@ test('recorrido completo: 100.00 kg producidos, 20.00 kg despachados, 80.00 kg f
     kg: 100,
     fechaIso: '2026-11-05',
     destino: 'Cooperativa ApÃ­cola del Mayab',
-    procedencia: 'OthÃ³n P. Blanco'
+    procedencia: 'Othón P. Blanco'
   });
   assert.ok(entrega.ok, entrega.error?.mensaje);
   afirmarIgual(entrega.valor.folio, 'ENT-0001', 'Folio de la entrega');
@@ -99,7 +99,7 @@ test('recorrido completo: 100.00 kg producidos, 20.00 kg despachados, 80.00 kg f
 test('la bitacora registra toda la actividad, incluida la comercial', () => {
   const repo = repositorioDePrueba();
 
-  registrarCosecha(repo, { kg: 100, fechaIso: '2026-11-05', apiario: 'OthÃ³n P. Blanco' });
+  registrarCosecha(repo, { kg: 100, fechaIso: '2026-11-05', apiario: 'Othón P. Blanco' });
   prepararEntrega(repo, { kg: 100, fechaIso: '2026-11-05' });
   confirmarRecepcion(repo, { entregaId: 'ENT-0001', kgBascula: 100 });
   crearPedido(repo, {

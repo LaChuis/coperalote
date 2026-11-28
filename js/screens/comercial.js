@@ -38,6 +38,39 @@
   }
 
   function submitNuevoPedidoComercial() {
+    const dominio = CooperaLote.domain;
+
+    if (dominio && typeof dominio.crearPedido === 'function') {
+      const cliente = document.getElementById('v04Cliente')?.value || '';
+      const fechaEntrega = document.getElementById('v04Fecha')?.value || '';
+      const unidades = document.getElementById('v04Unidades')?.value || '0';
+      const presSelect = document.getElementById('v04Presentacion');
+      const factorPresentacionKg = presSelect?.value || '0.5';
+      const presText = presSelect?.options[presSelect.selectedIndex]?.text || 'Frasco de vidrio 500 g';
+      const precioUnitario = document.getElementById('v04PrecioUnit')?.value || '0';
+
+      const resultado = dominio.crearPedido(dominio.repo, {
+        cliente,
+        fechaEntrega,
+        unidades,
+        factorPresentacionKg,
+        presentacion: presText,
+        precioUnitario,
+        concepto: 'Miel de abeja'
+      });
+
+      if (!resultado.ok) {
+        CooperaLote.showToast?.(resultado.error.mensaje);
+        return;
+      }
+
+      CooperaLote.showToast?.(
+        `¡Pedido ${resultado.valor.folio} creado! ${resultado.valor.kgTotales.toFixed(2)} kg reservados para ${cliente}.`
+      );
+      CooperaLote.navigateTo?.('V03');
+      return;
+    }
+
     const store = getStore();
     const org = store.organizacion;
     const cliente = document.getElementById('v04Cliente')?.value || 'Boutique Orgánica Peninsular';
@@ -85,6 +118,24 @@
   }
 
   function confirmarDespachoComercial(pedidoId) {
+    const dominio = CooperaLote.domain;
+
+    if (dominio && typeof dominio.despacharPedido === 'function') {
+      const resultado = dominio.despacharPedido(dominio.repo, { pedidoId: pedidoId });
+
+      if (!resultado.ok) {
+        CooperaLote.showToast?.(resultado.error.mensaje);
+        CooperaLote.navigateTo?.('V03');
+        return;
+      }
+
+      CooperaLote.showToast?.(
+        `¡Despacho de ${resultado.valor.kg.toFixed(2)} kg confirmado para ${resultado.valor.pedido.id}!`
+      );
+      CooperaLote.navigateTo?.('V03');
+      return;
+    }
+
     const store = getStore();
     const org = store.organizacion;
     const ped = (org.pedidosList || []).find(p => p.id === pedidoId) || (org.pedidosList || [])[0];
@@ -117,6 +168,24 @@
   }
 
   function registrarCobroComercial(pedidoId) {
+    const dominio = CooperaLote.domain;
+
+    if (dominio && typeof dominio.registrarCobro === 'function') {
+      const importe = document.getElementById('v06ImporteInput')?.value || '0';
+      const resultado = dominio.registrarCobro(dominio.repo, { pedidoId: pedidoId, importe });
+
+      if (!resultado.ok) {
+        CooperaLote.showToast?.(resultado.error.mensaje);
+        return;
+      }
+
+      CooperaLote.showToast?.(
+        `Cobro de $${resultado.valor.importe.toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN acreditado al pedido ${resultado.valor.pedido.id}`
+      );
+      CooperaLote.navigateTo?.('V03');
+      return;
+    }
+
     const store = getStore();
     const org = store.organizacion;
     const ped = (org.pedidosList || []).find(p => p.id === pedidoId) || (org.pedidosList || [])[0];

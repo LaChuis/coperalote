@@ -9,10 +9,11 @@
  */
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
-import { extname, join, normalize, sep } from 'node:path';
+import { extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const ROOT = fileURLToPath(new URL('..', import.meta.url));
+// resolve() quita la barra final, de modo que la comparacion con ROOT + sep sea exacta.
+const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const PORT = Number(process.env.PORT || 4173);
 const HOST = process.env.HOST || '127.0.0.1';
 
@@ -35,11 +36,11 @@ const MIME = {
 
 async function resolveTarget(urlPath) {
   const clean = decodeURIComponent(urlPath.split('?')[0].split('#')[0]);
-  const relative = normalize(clean).replace(/^([/\\])+/, '');
-  const target = join(ROOT, relative);
+  const relative = clean.replace(/^[\\/]+/, '');
+  const target = resolve(join(ROOT, relative));
 
   // Impide salir del raiz del proyecto.
-  if (!target.startsWith(ROOT + sep) && target !== ROOT) return null;
+  if (target !== ROOT && !target.startsWith(ROOT + sep)) return null;
 
   try {
     const info = await stat(target);

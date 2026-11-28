@@ -253,7 +253,20 @@
     }
   };
 
+  /**
+   * Devuelve el estado persistido.
+   *
+   * Cuando el puente de dominio esta disponible (index.html carga
+   * src/app/bridge.js como modulo), el estado pasa por el repositorio: se migra a
+   * la version vigente, se normaliza y queda sujeto a los invariantes. Sin el
+   * puente se conserva el comportamiento anterior, de modo que el prototipo
+   * sigue funcionando aunque los modulos ES no se carguen.
+   */
   function getStore() {
+    const repo = obtenerRepo();
+    if (repo) {
+      return repo.loadOrSeed(() => CooperaLote.domain.escenarios.demoInicial());
+    }
     try {
       const saved = localStorage.getItem(STORE_STORAGE_KEY);
       if (saved) {
@@ -271,6 +284,11 @@
   }
 
   function saveStore(store) {
+    const repo = obtenerRepo();
+    if (repo) {
+      repo.save(store);
+      return;
+    }
     try {
       localStorage.setItem(STORE_STORAGE_KEY, JSON.stringify(store));
     } catch (e) {
@@ -278,8 +296,21 @@
     }
   }
 
+  function obtenerRepo() {
+    const dominio = CooperaLote.domain;
+    return dominio && dominio.repo ? dominio.repo : null;
+  }
+
   function generateFolio(type) {
     const store = getStore();
+    const dominio = CooperaLote.domain;
+
+    if (dominio && typeof dominio.siguienteFolio === 'function') {
+      const folio = dominio.siguienteFolio(store, type);
+      saveStore(store);
+      return folio;
+    }
+
     if (!store.counters) {
       store.counters = { produccion: 2, entrega: 2, lote: 2, pedido: 2, salida: 2 };
     }
@@ -314,6 +345,14 @@
     const store = JSON.parse(JSON.stringify(INITIAL_STORE_DATA));
     const cleanEmail = (emailInput || '').trim() || 'nuevo.usuario@ejemplo.mx';
     const baseName = cleanEmail.split('@')[0].replace(/[._-]+/g, ' ').replace(/\b\w/g, l => l.toUpperCase()) || 'Productor 01';
+
+    const repo = obtenerRepo();
+    if (repo) {
+      const sembrado = repo.reset(() => CooperaLote.domain.escenarios.primerIngreso(cleanEmail));
+      sembrado.sesion.activa = true;
+      saveStore(sembrado);
+      return sembrado;
+    }
 
     store.counters = { produccion: 1, entrega: 1, lote: 1, pedido: 1, salida: 1 };
     store.sesion = {
@@ -360,7 +399,12 @@
   }
 
   function resetSimulation() {
-    localStorage.removeItem(STORE_STORAGE_KEY);
+    const repo = obtenerRepo();
+    if (repo) {
+      repo.reset(() => CooperaLote.domain.escenarios.casoBase());
+    } else {
+      localStorage.removeItem(STORE_STORAGE_KEY);
+    }
     if (typeof CooperaLote.showToast === 'function') {
       CooperaLote.showToast('Recorrido restaurado al estado base (100 kg → 20 kg → 80 kg)');
     }

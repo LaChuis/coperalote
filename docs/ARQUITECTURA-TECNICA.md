@@ -113,12 +113,14 @@ Escenarios de arranque (`src/data/seed.js`):
 ## 6. Cómo se ejecuta
 
 ```bash
-npm install       # solo ESLint y Prettier; el prototipo no necesita nada mas
+npm install       # solo ESLint, Prettier y playwright-core; el prototipo no necesita nada mas
 npm run dev       # servidor estatico en http://127.0.0.1:4173
 npm test          # pruebas
-npm run lint      # ESLint
 npm run check     # lint + pruebas del nucleo
+npm run comprobar # recorrido completo en un navegador real
 ```
+
+`npm run comprobar` levanta el servidor, abre la aplicación en Chromium y ejecuta el guion de `docs/guia-mini-prueba.md`: registra la producción, la entrega, la recepción en báscula, el pedido, el despacho y el cobro, y verifica que aparezcan los folios canónicos y que la bitácora registre la actividad comercial. Es la comprobación que se debe ejecutar antes de cualquier demostración.
 
 Los módulos ES no se cargan desde `file://`, por lo que **hay que servir el proyecto por HTTP** (XAMPP o `npm run dev`). Es la única razón por la que existe `tools/serve.mjs`.
 
