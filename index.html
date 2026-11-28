@@ -3,387 +3,290 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CooperaLote · Prototipo Interactivo de Diseño v2</title>
+  <title>CooperaLote · Sistema Apícola Peninsular</title>
   
-  <!-- Tipografía Inter y Plus Jakarta Sans -->
+  <!-- Tipografías de tres voces: Fraunces (Display artesanal), Inter (UI funcional), JetBrains Mono (Ticket y báscula) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;850&family=Plus+Jakarta+Sans:wght@500;600;750;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;0,9..144,800;1,9..144,600&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   
   <link rel="stylesheet" href="css/app.css">
 </head>
-<body>
+<body class="view-auth">
 
   <!-- Layout Principal -->
   <div class="app-container">
 
-    <!-- 1. Cabecera Global Superior -->
-    <header class="global-header">
-      <div class="brand-section">
-        <button class="sidebar-toggle-btn" id="btnToggleSidebar" aria-label="Abrir menú">☰</button>
-        <div class="brand-logo">
-          <span class="brand-hexagon">⬡</span>
-          <span>CooperaLote</span>
-          <span class="brand-badge">Prototipo v2</span>
-        </div>
-
-        <!-- Selector de Espacio / Rol Rápido -->
-        <div class="workspace-selector-wrapper" style="margin-left: 12px;">
-          <select id="globalRoleSelector" class="form-control" style="min-height: 40px; padding: 6px 12px; font-weight: 700; font-size: 13.5px; border-radius: var(--radius); background: var(--surface-alt);">
-            <option value="productor">🧑‍🌾 Espacio Productor (Mateo Pech)</option>
-            <option value="organizacion">🏢 Operación Organización (Mayab)</option>
-            <option value="comercial">💼 Comercial / Ventas (Mayab)</option>
-            <option value="gestion">⚙️ Gestión y Permisos</option>
-            <option value="publico">🔍 Vista Pública QR (Consumidor)</option>
-            <option value="acceso">🔐 Pantallas de Acceso / Login</option>
-          </select>
-        </div>
-      </div>
-
-      <!-- Acciones de Cabecera -->
-      <div class="header-actions">
-        <!-- Selector de Modo de Dispositivo -->
-        <div class="device-switcher" title="Cambiar modo de vista">
-          <button id="btnDeviceDesktop" class="device-btn active" type="button">
-            <span>💻</span> <span>Escritorio</span>
-          </button>
-          <button id="btnDeviceMobile" class="device-btn" type="button">
-            <span>📱</span> <span>Móvil</span>
-          </button>
-        </div>
-
-        <!-- Botón Comparar con Mockup Original -->
-        <button id="btnViewMockup" class="mockup-ref-btn" type="button" title="Ver imagen de mockup PNG correspondiente">
-          <span>📸</span> <span>Ver Mockup PNG</span>
-        </button>
-
-        <!-- Botón Destacado: Personalizador de Colores y Estilos -->
-        <button id="btnToggleThemeCustomizer" class="theme-toggle-btn" type="button">
-          <span>🎨</span> <span>Personalizar Colores</span>
-        </button>
-      </div>
-    </header>
-
-    <!-- 2. Menú Lateral (Sidebar) -->
+    <!-- 1. Menú Lateral (Sidebar) "Lateral y Drop" -->
     <aside class="app-sidebar" id="appSidebar">
       <div>
-        <!-- Indicador de Contexto Activo -->
-        <div class="nav-role-badge" id="sidebarRoleBadge">
-          <span>🌿</span> <span>Espacio Productor</span>
+        <!-- Cabecera de Marca en Sidebar -->
+        <div class="sidebar-header-brand" onclick="window.CooperaLote.navigateTo('A02');" style="cursor: pointer;" title="Ir a Mis Espacios de Trabajo">
+          <div class="sidebar-brand-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="22" height="22">
+              <polygon points="12,2 22,7.5 22,17.5 12,23 2,17.5 2,7.5"/>
+              <circle cx="12" cy="12.5" r="3" fill="#E08700"/>
+            </svg>
+          </div>
+          <div>
+            <div class="sidebar-brand-title">CooperaLote</div>
+            <div class="sidebar-brand-sub">Sistema Apícola Peninsular</div>
+          </div>
         </div>
 
-        <div style="font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-bottom: 8px; padding-left: 6px;">
-          Espacio Activo
-        </div>
-        <div style="font-size: 13.5px; font-weight: 800; color: var(--ink); margin-bottom: 18px; padding-left: 6px;" id="currentWorkspaceName">
-          Mi producción · Mateo Pech
+        <!-- Selector de Espacio Dropdown en Sidebar -->
+        <div class="sidebar-space-card">
+          <button type="button" class="sidebar-space-trigger" id="navbarSpaceBtn" onclick="window.CooperaLote.toggleSpaceDropdown();">
+            <div style="display: flex; align-items: center; gap: 10px; min-width: 0;">
+              <div class="sidebar-space-icon-box" id="navbarSpaceIcon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22v-9"/><path d="M12 13a5 5 0 0 0 5-5c0-4-5-6-5-6s-5 2-5 6a5 5 0 0 0 5 5z"/></svg>
+              </div>
+              <div class="sidebar-space-info">
+                <div class="sidebar-space-title" id="navbarSpaceLabel">Mi producción</div>
+                <div class="sidebar-space-role" id="sidebarRoleLabel">Espacio Productor</div>
+              </div>
+            </div>
+            <svg class="drop-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+
+          <div class="navbar-space-dropdown" id="navbarSpaceDropdown" style="width: 100%; left: 0; top: calc(100% + 4px);">
+            <div class="navbar-dropdown-header">Cambiar de espacio</div>
+            <button type="button" class="navbar-dropdown-item" id="navDropdownProductor" onclick="window.CooperaLote.switchWorkspace('productor');">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0F3D30" stroke-width="2"><path d="M12 22v-9"/><path d="M12 13a5 5 0 0 0 5-5c0-4-5-6-5-6s-5 2-5 6a5 5 0 0 0 5 5z"/></svg>
+              <div>
+                <div style="font-weight: 750;">Mi producción</div>
+                <div style="font-size: 11.5px; color: #64748B;">Mateo Pech Chan</div>
+              </div>
+            </button>
+            <button type="button" class="navbar-dropdown-item" id="navDropdownOrganizacion" onclick="window.CooperaLote.switchWorkspace('organizacion');">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0F3D30" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+              <div>
+                <div style="font-weight: 750;">Organización Demo del Mayab</div>
+                <div style="font-size: 11.5px; color: #64748B;">Centro de acopio y báscula</div>
+              </div>
+            </button>
+            <div style="border-top: 1px solid #E2E8F0; margin: 4px 0;"></div>
+            <button type="button" class="navbar-dropdown-item" onclick="window.CooperaLote.navigateTo('A02');">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+              <span>Mis espacios de trabajo</span>
+            </button>
+            <button type="button" class="navbar-dropdown-item" onclick="window.CooperaLote.logout();" style="color: #DC2626;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+              <span>Cerrar sesión</span>
+            </button>
+          </div>
         </div>
 
-        <div class="nav-section-title">Navegación de Pantallas</div>
-        
-        <!-- Lista de Vistas del Rol -->
-        <ul class="nav-list" id="sidebarNavList">
-          <!-- Inyectado dinámicamente según rol -->
-        </ul>
+        <!-- Grupos Desplegables del Menú Lateral (Acordeones Drop) -->
+        <div class="sidebar-nav-groups" id="sidebarNavGroups">
+          <!-- Inyectado dinámicamente con grupos drop según rol -->
+        </div>
       </div>
 
-      <!-- Selector de Variante / Estado del Mockup -->
-      <div class="sidebar-footer-box">
-        <div style="font-weight: 750; color: var(--ink); margin-bottom: 4px; display: flex; align-items: center; justify-content: space-between;">
-          <span>Estado de la Pantalla</span>
-          <span style="font-size: 14px;">🎛️</span>
+      <!-- Pie del Sidebar: Sincronización y Perfil -->
+      <div class="sidebar-footer-widget">
+        <!-- Botón de Guía en Sidebar -->
+        <button type="button" class="btn-guide-trigger" onclick="window.CooperaLote.openApicolaGuideModal();" style="width: 100%; justify-content: center; margin-bottom: 8px;" title="Ver cómo funciona CooperaLote">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <span>Guía del Apicultor</span>
+        </button>
+
+        <!-- Badge de Sincronización Local / Offline -->
+        <div class="sync-status-badge" id="sidebarSyncStatus">
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span class="sync-status-dot" id="syncDot"></span>
+            <span id="syncText">En línea · Datos al día</span>
+          </div>
+          <span style="font-family: var(--font-mono); font-size: 11px; color: var(--muted);" id="syncPendingCount">0 pend.</span>
         </div>
-        <p>Prueba variantes del mockup:</p>
-        <div class="state-selector-wrapper">
-          <select class="state-select" id="screenStateSelector">
-            <option value="principal">Vista Principal (Normal)</option>
-            <option value="vacio">Primera vez (Vacío)</option>
-            <option value="conflicto">Alerta / Diferencia / Conflicto</option>
-            <option value="offline">Sin Conexión (Offline)</option>
-          </select>
+
+        <!-- Usuario con Dropdown en Sidebar -->
+        <div class="navbar-user-wrapper" style="width: 100%;">
+          <button type="button" class="navbar-user-btn" id="navbarUserBtn" onclick="window.CooperaLote.toggleUserMenu();" style="width: 100%; justify-content: space-between; background: #FFFFFF; border: 1.5px solid var(--cera-border); padding: 8px 12px; border-radius: var(--radius-sm);">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <div class="navbar-user-avatar" id="navbarUserAvatar">--</div>
+              <div style="text-align: left;">
+                <div style="font-size: 13px; font-weight: 750; color: var(--jade-selva);" id="navbarUserName">Usuario</div>
+                <div style="font-size: 11px; color: var(--muted);" id="navbarUserSub">Sesión activa</div>
+              </div>
+            </div>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+
+          <div class="navbar-user-dropdown" id="navbarUserDropdown" style="width: 100%; bottom: calc(100% + 6px); top: auto;">
+            <div class="user-dropdown-header">
+              <div class="user-dropdown-name" id="userMenuName">Usuario Activo</div>
+              <div class="user-dropdown-email" id="userMenuEmail">usuario@cooperalote.mx</div>
+              <span class="user-dropdown-badge" id="userMenuRole">Apicultor</span>
+            </div>
+            <button type="button" class="navbar-dropdown-item" onclick="window.CooperaLote.navigateTo('A02');">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+              <span>Mis espacios de trabajo</span>
+            </button>
+            <button type="button" class="navbar-dropdown-item" onclick="window.CooperaLote.openApicolaGuideModal();">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              <span>Guía para el apicultor</span>
+            </button>
+            <button type="button" class="navbar-dropdown-item" onclick="window.CooperaLote.openProfileModal();">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              <span>Mi cuenta y seguridad</span>
+            </button>
+            <div style="border-top: 1px solid #E2E8F0; margin: 4px 0;"></div>
+            <button type="button" class="navbar-dropdown-item" onclick="window.CooperaLote.logout();" style="color: #DC2626;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+              <span>Cerrar sesión</span>
+            </button>
+          </div>
         </div>
       </div>
     </aside>
 
-    <!-- 3. Escenario de Contenido Principal -->
-    <main class="main-stage">
-      <div class="viewport-wrapper" id="viewportWrapper">
-        
-        <!-- Marco de Simulador Móvil (Activo solo en modo mobile) -->
-        <div class="phone-notch">
-          <div class="phone-notch-camera"></div>
+    <!-- Envoltorio de Área Principal (Top Bar + Main Stage) -->
+    <div class="app-main-wrapper" id="appMainWrapper">
+
+      <!-- Barra Superior de Trabajo (Top Bar) con Dropdowns y Acciones -->
+      <header class="app-main-navbar" id="appMainNavbar">
+        <div style="display: flex; align-items: center; gap: 14px;">
+          <button class="sidebar-toggle-btn" id="btnToggleSidebar" aria-label="Abrir menú">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div style="display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--muted);">
+            <span style="font-weight: 750; color: var(--jade-selva);" id="topbarBreadcrumbSpace">Mi producción</span>
+            <span>/</span>
+            <span style="color: var(--ink-secondary); font-weight: 600;" id="topbarBreadcrumbScreen">Mi resumen</span>
+          </div>
         </div>
 
-        <div class="mobile-inner-screen">
-          <!-- Barra de Estado de Teléfono -->
-          <div class="mobile-status-bar">
-            <span>09:41</span>
-            <div style="display: flex; gap: 5px;">
-              <span>📶</span>
-              <span>🔋 100%</span>
+        <div style="display: flex; align-items: center; gap: 14px;">
+          <!-- Botón de Guía Paso a Paso para el Apicultor -->
+          <button type="button" class="btn-guide-trigger" onclick="window.CooperaLote.openApicolaGuideModal();" title="Abrir guía paso a paso para el apicultor">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <span>Guía de uso</span>
+          </button>
+
+          <!-- Acceso Directo a Mis Espacios de Trabajo -->
+          <button type="button" class="btn-secondary btn-sm" onclick="window.CooperaLote.navigateTo('A02');" style="display: inline-flex; align-items: center; gap: 6px; font-weight: 700; height: 38px; padding: 0 14px; border-radius: var(--radius-sm);" title="Ir a Mis Espacios de Trabajo">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+            <span>Mis Espacios</span>
+          </button>
+
+          <!-- Botón Dropdown de Acción Rápida para el Usuario -->
+          <div class="drop-container" id="quickActionDropContainer">
+            <button type="button" class="drop-trigger-btn" onclick="window.CooperaLote.toggleQuickActionDrop();">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              <span id="topbarActionLabel">Registrar Cosecha</span>
+              <svg class="drop-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+
+            <div class="drop-menu-panel" id="quickActionDropMenu">
+              <div class="drop-menu-header" id="topbarActionHeader">Acciones directas</div>
+              <div id="topbarActionItems">
+                <button type="button" class="drop-menu-item" onclick="window.CooperaLote.navigateTo('P02'); window.CooperaLote.toggleQuickActionDrop(false);">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22v-9"/><path d="M12 13a5 5 0 0 0 5-5c0-4-5-6-5-6s-5 2-5 6a5 5 0 0 0 5 5z"/></svg>
+                  <span>Registrar nueva cosecha</span>
+                </button>
+                <button type="button" class="drop-menu-item" onclick="window.CooperaLote.navigateTo('P03'); window.CooperaLote.toggleQuickActionDrop(false);">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13" rx="2"/><polygon points="16 8 20 8 23 11 23 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+                  <span>Preparar entrega a báscula</span>
+                </button>
+                <div style="border-top: 1px solid var(--cera-border); margin: 4px 0;"></div>
+                <button type="button" class="drop-menu-item" onclick="window.CooperaLote.navigateTo('P04'); window.CooperaLote.toggleQuickActionDrop(false);">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                  <span>Ver comprobantes de entrega</span>
+                </button>
+              </div>
             </div>
           </div>
-
-          <div style="padding: 24px;">
-            <!-- Encabezado de la Pantalla Activa -->
-            <div class="view-header-bar">
-              <div class="view-title-group">
-                <span class="view-code-tag" id="currentScreenCode">P01</span>
-                <h1 id="currentScreenTitle">Mi resumen</h1>
-                <p class="view-purpose" id="currentScreenPurpose">Consultar la producción propia antes de entregarla.</p>
-              </div>
-
-              <div class="view-actions-group">
-                <a href="mockups/galeria.html" target="_blank" class="btn-secondary btn-sm" style="text-decoration: none;">
-                  <span>🖼️</span> Galería Completa
-                </a>
-                <a href="mockups/sistema.md" target="_blank" class="btn-secondary btn-sm" style="text-decoration: none;">
-                  <span>📖</span> Plan Visual
-                </a>
-              </div>
-            </div>
-
-            <!-- Contenedor Dinámico de la Vista Renderizada -->
-            <div id="viewContainer">
-              <!-- Renderizado dinámico vía js/app.js -->
-            </div>
-          </div>
-
-          <!-- Barra de Navegación Inferior Móvil Fiel -->
-          <nav class="mobile-bottom-nav" id="mobileBottomNav">
-            <!-- Inyectado dinámicamente -->
-          </nav>
         </div>
-      </div>
-    </main>
+      </header>
+
+      <!-- 3. Escenario de Contenido Principal -->
+      <main class="main-stage">
+        <div class="viewport-wrapper" id="viewportWrapper">
+          <div class="mobile-inner-screen">
+            <div class="stage-view-wrapper" id="stageViewWrapper">
+              <!-- Encabezado de la Pantalla Activa -->
+              <div class="view-header-bar">
+                <div class="view-title-group">
+                  <h1 id="currentScreenTitle">Mi resumen</h1>
+                  <p class="view-purpose" id="currentScreenPurpose">Consultar la producción propia antes de entregarla.</p>
+                </div>
+
+                <div class="view-actions-group"></div>
+              </div>
+
+              <!-- Contenedor Dinámico de la Vista Renderizada -->
+              <div id="viewContainer">
+                <!-- Renderizado dinámico vía js/app.js -->
+              </div>
+            </div>
+
+            <!-- Barra de Navegación Inferior Móvil Fiel -->
+            <nav class="mobile-bottom-nav" id="mobileBottomNav">
+              <!-- Inyectado dinámicamente -->
+            </nav>
+          </div>
+        </div>
+      </main>
+
+    </div>
 
   </div>
 
-  <!-- 4. Drawer Lateral: Personalizador Cómodo de Colores y Estilos -->
-  <div class="drawer-backdrop" id="drawerBackdrop"></div>
-  
-  <aside class="theme-drawer" id="themeDrawer" aria-label="Personalizador de Colores">
-    <div class="drawer-header">
-      <div class="drawer-title">
-        <span>🎨</span>
-        <span>Personalizador de Colores</span>
+  <!-- Modal In-App Genérico (Sustituye alert, confirm y prompt) -->
+  <div class="app-modal-backdrop" id="appModalBackdrop" onclick="window.CooperaLote.closeModal();"></div>
+  <div class="app-modal-dialog" id="appModalDialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="app-modal-header">
+      <div class="app-modal-title-wrap">
+        <h3 id="modalTitle">Título del modal</h3>
+        <p id="modalSubtitle">Subtítulo explicativo</p>
       </div>
-      <button class="drawer-close-btn" id="btnCloseDrawer" type="button" aria-label="Cerrar personalizador">✕</button>
-    </div>
-
-    <div class="drawer-body">
-      <!-- Sección 1: Presets de Paleta Listos -->
-      <div class="customizer-section">
-        <div class="customizer-section-title">Paletas de Colores Predefinidas</div>
-        <p style="font-size: 13px; color: var(--muted); margin-bottom: 12px;">
-          Haz clic en cualquier paleta para ver cómo transforma todas las vistas al instante:
-        </p>
-        <div class="preset-grid">
-          <button type="button" class="preset-card active" data-preset="tren_maya">
-            <div class="preset-swatches">
-              <span class="preset-swatch" style="background: #F7F5EE;"></span>
-              <span class="preset-swatch" style="background: #0D3B32;"></span>
-              <span class="preset-swatch" style="background: #C59B27;"></span>
-            </div>
-            <span class="preset-name">Jade & Oro Peninsular</span>
-          </button>
-
-          <button type="button" class="preset-card" data-preset="mayab">
-            <div class="preset-swatches">
-              <span class="preset-swatch" style="background: #F8F6EF;"></span>
-              <span class="preset-swatch" style="background: #163C35;"></span>
-              <span class="preset-swatch" style="background: #B47C24;"></span>
-            </div>
-            <span class="preset-name">Mayab Clásico (Mockup)</span>
-          </button>
-
-          <button type="button" class="preset-card" data-preset="ambar">
-            <div class="preset-swatches">
-              <span class="preset-swatch" style="background: #FCF9F2;"></span>
-              <span class="preset-swatch" style="background: #B45309;"></span>
-              <span class="preset-swatch" style="background: #F59E0B;"></span>
-            </div>
-            <span class="preset-name">Ámbar & Miel Pura</span>
-          </button>
-
-          <button type="button" class="preset-card" data-preset="selva">
-            <div class="preset-swatches">
-              <span class="preset-swatch" style="background: #F1F7F4;"></span>
-              <span class="preset-swatch" style="background: #065F46;"></span>
-              <span class="preset-swatch" style="background: #10B981;"></span>
-            </div>
-            <span class="preset-name">Selva & Botánica</span>
-          </button>
-
-          <button type="button" class="preset-card" data-preset="tierra">
-            <div class="preset-swatches">
-              <span class="preset-swatch" style="background: #FAF5F0;"></span>
-              <span class="preset-swatch" style="background: #853216;"></span>
-              <span class="preset-swatch" style="background: #D97706;"></span>
-            </div>
-            <span class="preset-name">Tierra & Terracota</span>
-          </button>
-
-          <button type="button" class="preset-card" data-preset="pizarra">
-            <div class="preset-swatches">
-              <span class="preset-swatch" style="background: #F8FAFC;"></span>
-              <span class="preset-swatch" style="background: #1E3A8A;"></span>
-              <span class="preset-swatch" style="background: #2563EB;"></span>
-            </div>
-            <span class="preset-name">Azul Pizarra Moderno</span>
-          </button>
-
-          <button type="button" class="preset-card" data-preset="noche">
-            <div class="preset-swatches">
-              <span class="preset-swatch" style="background: #0F1A17;"></span>
-              <span class="preset-swatch" style="background: #2DD4BF;"></span>
-              <span class="preset-swatch" style="background: #FBBF24;"></span>
-            </div>
-            <span class="preset-name">Modo Noche (Dark)</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Sección 2: Ajuste Fino de Colores en Vivo -->
-      <div class="customizer-section">
-        <div class="customizer-section-title">Ajustes Individuales de Color</div>
-        <p style="font-size: 13px; color: var(--muted); margin-bottom: 12px;">
-          Modifica cada tono exacto. Se actualiza en tiempo real en todos los componentes:
-        </p>
-
-        <!-- Fondo -->
-        <div class="color-picker-row">
-          <span class="color-picker-label">Color de Fondo (--bg)</span>
-          <div class="color-picker-input-group">
-            <input type="color" data-var="--bg" value="#F8F6EF">
-            <input type="text" class="color-hex-text" data-var="--bg" value="#F8F6EF">
-          </div>
-        </div>
-
-        <!-- Superficie / Tarjetas -->
-        <div class="color-picker-row">
-          <span class="color-picker-label">Tarjetas y Superficie (--surface)</span>
-          <div class="color-picker-input-group">
-            <input type="color" data-var="--surface" value="#FFFFFF">
-            <input type="text" class="color-hex-text" data-var="--surface" value="#FFFFFF">
-          </div>
-        </div>
-
-        <!-- Primario / Botones -->
-        <div class="color-picker-row">
-          <span class="color-picker-label">Primario / Botones (--primary)</span>
-          <div class="color-picker-input-group">
-            <input type="color" data-var="--primary" value="#163C35">
-            <input type="text" class="color-hex-text" data-var="--primary" value="#163C35">
-          </div>
-        </div>
-
-        <!-- Texto Principal -->
-        <div class="color-picker-row">
-          <span class="color-picker-label">Texto Principal (--ink)</span>
-          <div class="color-picker-input-group">
-            <input type="color" data-var="--ink" value="#163C35">
-            <input type="text" class="color-hex-text" data-var="--ink" value="#163C35">
-          </div>
-        </div>
-
-        <!-- Texto Secundario / Muted -->
-        <div class="color-picker-row">
-          <span class="color-picker-label">Texto Secundario (--muted)</span>
-          <div class="color-picker-input-group">
-            <input type="color" data-var="--muted" value="#52635D">
-            <input type="text" class="color-hex-text" data-var="--muted" value="#52635D">
-          </div>
-        </div>
-
-        <!-- Acento Miel -->
-        <div class="color-picker-row">
-          <span class="color-picker-label">Acento Decorativo (--accent)</span>
-          <div class="color-picker-input-group">
-            <input type="color" data-var="--accent" value="#B47C24">
-            <input type="text" class="color-hex-text" data-var="--accent" value="#B47C24">
-          </div>
-        </div>
-
-        <!-- Bordes y Separadores -->
-        <div class="color-picker-row">
-          <span class="color-picker-label">Bordes y Líneas (--line)</span>
-          <div class="color-picker-input-group">
-            <input type="color" data-var="--line" value="#D9DED8">
-            <input type="text" class="color-hex-text" data-var="--line" value="#D9DED8">
-          </div>
-        </div>
-
-        <!-- Borde de Controles -->
-        <div class="color-picker-row">
-          <span class="color-picker-label">Borde de Inputs (--border-control)</span>
-          <div class="color-picker-input-group">
-            <input type="color" data-var="--border-control" value="#6B7C73">
-            <input type="text" class="color-hex-text" data-var="--border-control" value="#6B7C73">
-          </div>
-        </div>
-
-        <!-- Indicador de Accesibilidad y Contraste WCAG -->
-        <div style="margin-top: 14px; padding: 12px; background: var(--surface-alt); border-radius: var(--radius); display: flex; justify-content: space-between; align-items: center;">
-          <span style="font-size: 12px; font-weight: 700; color: var(--muted);">Contraste Texto/Fondo:</span>
-          <span id="wcagRatioBadge" class="badge badge-success">Calculando...</span>
-        </div>
-      </div>
-
-      <!-- Sección 3: Geometría y Tipografía -->
-      <div class="customizer-section">
-        <div class="customizer-section-title">Geometría y Tipografía</div>
-        <div class="style-control-group">
-          <div>
-            <div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 6px;">
-              <span>Redondeo de Esquinas:</span>
-              <span id="customRadiusVal" style="font-family: var(--font-mono); font-weight: 700;">10px</span>
-            </div>
-            <input type="range" id="customRadius" min="0" max="24" value="10" step="2" style="width: 100%;">
-          </div>
-
-          <div>
-            <label class="form-label" style="margin-bottom: 6px;">Familia Tipográfica</label>
-            <select id="customFont" class="form-control" style="font-size: 13px;">
-              <option value="'Inter', -apple-system, sans-serif">Inter (Estándar de Sistema)</option>
-              <option value="'Plus Jakarta Sans', 'Inter', sans-serif">Plus Jakarta Sans (Moderna / Amigable)</option>
-              <option value="'Segoe UI', Roboto, sans-serif">Segoe UI / Clásica Windows</option>
-              <option value="system-ui, sans-serif">System Native Sans</option>
-            </select>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Acciones de Exportación del Tema -->
-    <div class="drawer-footer">
-      <button id="btnCopyCssVars" class="btn-primary" type="button" style="justify-content: center;">
-        📋 Copiar Variables CSS del Tema
-      </button>
-      <button id="btnResetTheme" class="btn-secondary" type="button" style="justify-content: center;">
-        🔄 Restaurar Colores Originales
+      <button type="button" class="app-modal-close-btn" onclick="window.CooperaLote.closeModal();" aria-label="Cerrar modal">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     </div>
+    <div class="app-modal-body" id="modalBody"></div>
+    <div class="app-modal-footer" id="modalFooter"></div>
+  </div>
+
+  <!-- Mobile Tabs Bottom Sheet (Para botón 'Más') -->
+  <div class="mobile-tabs-sheet-backdrop" id="mobileSheetBackdrop" onclick="window.CooperaLote.toggleMobileSheet(false);"></div>
+  <aside class="mobile-tabs-sheet" id="mobileTabsSheet" aria-label="Menú de Navegación">
+    <div class="mobile-tabs-sheet-handle"></div>
+    <div style="font-size: 15px; font-weight: 800; color: #0F3D30; margin-bottom: 12px;" id="mobileSheetTitle">Más pantallas</div>
+    <div id="mobileSheetTabsList" style="display: flex; flex-direction: column; gap: 6px;"></div>
   </aside>
 
-  <!-- 5. Modal de Comparación con Mockup Original PNG -->
-  <div class="mockup-modal-backdrop" id="mockupModal">
-    <div class="mockup-modal-window">
-      <div class="mockup-modal-header">
-        <h3 id="mockupModalTitle" style="font-size: 16px; font-weight: 750; color: var(--ink);">Mockup Original</h3>
-        <button id="btnCloseMockupModal" class="btn-secondary btn-sm" type="button">Cerrar ✕</button>
-      </div>
-      <div class="mockup-modal-body">
-        <img id="mockupModalImg" src="" alt="Mockup Original">
-      </div>
-    </div>
-  </div>
-
   <!-- 6. Toast Flotante de Notificaciones -->
-  <div class="toast-notice" id="appToast">
+  <div class="toast-notice" id="appToast" aria-live="polite">
     Notificación
   </div>
 
+  <!-- 7. Asistente Flotante 2D Anime: BeeLin -->
+  <aside class="beelin-widget" id="beelinWidget" aria-label="Asistente Apícola BeeLin">
+    <div class="beelin-speech-bubble" id="beelinSpeechBubble" onclick="window.CooperaLote.openBeelinHelp();">
+      <button type="button" class="beelin-bubble-close" onclick="event.stopPropagation(); document.getElementById('beelinSpeechBubble').style.display='none';" aria-label="Cerrar consejo">&times;</button>
+      <div class="beelin-bubble-name">BeeLin · Tu Asistente 🐝</div>
+      <p class="beelin-bubble-text" id="beelinBubbleText">¡Hola! Soy BeeLin 🐝 Tócame para explicarte los pasos de esta pantalla.</p>
+      <div class="beelin-bubble-action">Tocar para ayuda paso a paso →</div>
+    </div>
+    <button type="button" class="beelin-avatar-btn" id="beelinAvatarBtn" onclick="window.CooperaLote.toggleBeelinAssistant();" title="Ayuda paso a paso con BeeLin" aria-label="Abrir asistente apícola BeeLin">
+      <div class="beelin-avatar-container" id="beelinAvatarContainer"></div>
+      <span class="beelin-ping-badge" title="BeeLin disponible"></span>
+    </button>
+  </aside>
+
+  <!-- Arquitectura Modular de CooperaLote (Plantilla Base Separada) -->
+  <script src="js/constants.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/operations.js"></script>
+  <script src="js/screens/auth.js"></script>
+  <script src="js/screens/productor.js"></script>
+  <script src="js/screens/acopio.js"></script>
+  <script src="js/screens/comercial.js"></script>
+  <script src="js/screens/trazabilidad.js"></script>
+  <script src="js/screens/gestion.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
