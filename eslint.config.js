@@ -80,7 +80,9 @@ export default [
     languageOptions: {
       ecmaVersion: 2023,
       sourceType: 'module',
-      globals: { ...globals.node },
+      // Corre en Node (Playwright), pero sus callbacks se evaluan en el navegador,
+      // de ahi que `window` y `document` sean validos dentro de `pagina.evaluate()`.
+      globals: { ...globals.node, ...globals.browser },
     },
     rules: {
       'no-undef': 'error',
