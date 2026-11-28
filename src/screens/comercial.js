@@ -1,9 +1,14 @@
 import { CooperaLote } from '../core/global.js';
 import { getStore } from '../data/estado.js';
-import { saveStore } from '../data/estado.js';
-import { generateFolio } from '../data/estado.js';
 import { escapeHtml } from '../core/html.js';
 import { ICONS } from '../core/icons.js';
+import { showToast } from '../ui/interfaz.js';
+import { navigateTo } from '../app/app.js';
+import {
+  crearPedido,
+  despacharPedido,
+  registrarCobro
+} from '../domain/operations/comercial.js';
 
 /**
  * CooperaLote - Pantallas de Comercialización y Ventas
@@ -36,182 +41,63 @@ export function recalcPedidoPreview() {
 }
 
 export function submitNuevoPedidoComercial() {
-  const dominio = CooperaLote.domain;
-
-  if (dominio && typeof dominio.crearPedido === 'function') {
-    const cliente = document.getElementById('v04Cliente')?.value || '';
-    const fechaEntrega = document.getElementById('v04Fecha')?.value || '';
-    const unidades = document.getElementById('v04Unidades')?.value || '0';
-    const presSelect = document.getElementById('v04Presentacion');
-    const factorPresentacionKg = presSelect?.value || '0.5';
-    const presText = presSelect?.options[presSelect.selectedIndex]?.text || 'Frasco de vidrio 500 g';
-    const precioUnitario = document.getElementById('v04PrecioUnit')?.value || '0';
-
-    const resultado = dominio.crearPedido(dominio.repo, {
-      cliente,
-      fechaEntrega,
-      unidades,
-      factorPresentacionKg,
-      presentacion: presText,
-      precioUnitario,
-      concepto: 'Miel de abeja'
-    });
-
-    if (!resultado.ok) {
-      CooperaLote.showToast?.(resultado.error.mensaje);
-      return;
-    }
-
-    CooperaLote.showToast?.(
-      `¡Pedido ${resultado.valor.folio} creado! ${resultado.valor.kgTotales.toFixed(2)} kg reservados para ${cliente}.`
-    );
-    CooperaLote.navigateTo?.('V03');
-    return;
-  }
-
-  const store = getStore();
-  const org = store.organizacion;
-  const cliente = document.getElementById('v04Cliente')?.value || 'Boutique Orgánica Peninsular';
-  const fechaEntrega = document.getElementById('v04Fecha')?.value || '2026-11-30';
-  const unidades = parseInt(document.getElementById('v04Unidades')?.value, 10) || 0;
+  const cliente = document.getElementById('v04Cliente')?.value || '';
+  const fechaEntrega = document.getElementById('v04Fecha')?.value || '';
+  const unidades = document.getElementById('v04Unidades')?.value || '0';
   const presSelect = document.getElementById('v04Presentacion');
-  const presFactor = parseFloat(presSelect?.value) || 0.5;
+  const factorPresentacionKg = presSelect?.value || '0.5';
   const presText = presSelect?.options[presSelect.selectedIndex]?.text || 'Frasco de vidrio 500 g';
-  const precioUnit = parseFloat(document.getElementById('v04PrecioUnit')?.value) || 90;
+  const precioUnitario = document.getElementById('v04PrecioUnit')?.value || '0';
 
-  const kgTotales = unidades * presFactor;
-  const totalMxn = unidades * precioUnit;
-  const disp = Math.max(0, (org.bodegaKg || 0) - (org.comprometidoKg || 0));
-
-  if (unidades <= 0 || kgTotales <= 0) {
-    CooperaLote.showToast?.('Ingresa una cantidad de unidades mayor a 0');
-    return;
-  }
-  if (kgTotales > disp) {
-    CooperaLote.showToast?.(`Existencia insuficiente en bodega (${disp.toFixed(2)} kg disponibles)`);
-    return;
-  }
-
-  const newFolio = generateFolio('pedido');
-  if (!org.pedidosList) org.pedidosList = [];
-  org.pedidosList.unshift({
-    id: newFolio,
+  const resultado = crearPedido(CooperaLote.domain.repo, {
     cliente,
     fechaEntrega,
-    concepto: 'Miel Multiflora de Selva Maya',
-    presentacion: presText,
     unidades,
-    kgTotales,
-    precioUnitario: precioUnit,
-    totalMxn,
-    cobradoMxn: 0.00,
-    estadoPedido: 'Confirmado',
-    estadoEntrega: 'Pendiente de despacho',
-    estadoCobro: 'Pendiente ($0.00)'
+    factorPresentacionKg,
+    presentacion: presText,
+    precioUnitario,
+    concepto: 'Miel de abeja'
   });
-  org.comprometidoKg = (org.comprometidoKg || 0) + kgTotales;
-  saveStore(store);
-  CooperaLote.showToast?.(`¡Pedido ${newFolio} creado! ${kgTotales.toFixed(2)} kg reservados para ${cliente}.`);
-  CooperaLote.navigateTo?.('V03');
+
+  if (!resultado.ok) {
+    showToast(resultado.error.mensaje);
+    return;
+  }
+
+  showToast(
+    `¡Pedido ${resultado.valor.folio} creado! ${resultado.valor.kgTotales.toFixed(2)} kg reservados para ${cliente}.`
+  );
+  navigateTo('V03');
 }
 
 export function confirmarDespachoComercial(pedidoId) {
-  const dominio = CooperaLote.domain;
+  const resultado = despacharPedido(CooperaLote.domain.repo, { pedidoId });
 
-  if (dominio && typeof dominio.despacharPedido === 'function') {
-    const resultado = dominio.despacharPedido(dominio.repo, { pedidoId });
-
-    if (!resultado.ok) {
-      CooperaLote.showToast?.(resultado.error.mensaje);
-      CooperaLote.navigateTo?.('V03');
-      return;
-    }
-
-    CooperaLote.showToast?.(
-      `¡Despacho de ${resultado.valor.kg.toFixed(2)} kg confirmado para ${resultado.valor.pedido.id}!`
-    );
-    CooperaLote.navigateTo?.('V03');
+  if (!resultado.ok) {
+    showToast(resultado.error.mensaje);
+    navigateTo('V03');
     return;
   }
 
-  const store = getStore();
-  const org = store.organizacion;
-  const ped = (org.pedidosList || []).find(p => p.id === pedidoId) || (org.pedidosList || [])[0];
-  if (!ped) {
-    CooperaLote.showToast?.('No hay pedido pendiente para despachar');
-    return;
-  }
-  if (ped.estadoEntrega.startsWith('Entregado')) {
-    CooperaLote.showToast?.(`El pedido ${ped.id} ya fue despachado de almacén`);
-    CooperaLote.navigateTo?.('V03');
-    return;
-  }
-  org.bodegaKg = Math.max(0, (org.bodegaKg || 0) - ped.kgTotales);
-  org.comprometidoKg = Math.max(0, (org.comprometidoKg || 0) - ped.kgTotales);
-  ped.estadoEntrega = `Entregado (${ped.kgTotales.toFixed(2)} kg)`;
-
-  if (!org.salidasHistorial) org.salidasHistorial = [];
-  org.salidasHistorial.unshift({
-    id: `SAL-2026-${String(org.salidasHistorial.length + 1).padStart(3, '0')}`,
-    pedidoId: ped.id,
-    cliente: ped.cliente,
-    fecha: new Date().toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric' }),
-    kg: ped.kgTotales,
-    detalle: `${ped.unidades} × ${ped.presentacion} · Lote LOT-2026-MAYA-001`
-  });
-
-  saveStore(store);
-  CooperaLote.showToast?.(`¡Despacho de ${ped.kgTotales.toFixed(2)} kg confirmado para ${ped.id}!`);
-  CooperaLote.navigateTo?.('V03');
+  showToast(
+    `¡Despacho de ${resultado.valor.kg.toFixed(2)} kg confirmado para ${resultado.valor.pedido.id}!`
+  );
+  navigateTo('V03');
 }
 
 export function registrarCobroComercial(pedidoId) {
-  const dominio = CooperaLote.domain;
+  const importe = document.getElementById('v06ImporteInput')?.value || '0';
+  const resultado = registrarCobro(CooperaLote.domain.repo, { pedidoId, importe });
 
-  if (dominio && typeof dominio.registrarCobro === 'function') {
-    const importe = document.getElementById('v06ImporteInput')?.value || '0';
-    const resultado = dominio.registrarCobro(dominio.repo, { pedidoId, importe });
-
-    if (!resultado.ok) {
-      CooperaLote.showToast?.(resultado.error.mensaje);
-      return;
-    }
-
-    CooperaLote.showToast?.(
-      `Cobro de $${resultado.valor.importe.toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN acreditado al pedido ${resultado.valor.pedido.id}`
-    );
-    CooperaLote.navigateTo?.('V03');
+  if (!resultado.ok) {
+    showToast(resultado.error.mensaje);
     return;
   }
 
-  const store = getStore();
-  const org = store.organizacion;
-  const ped = (org.pedidosList || []).find(p => p.id === pedidoId) || (org.pedidosList || [])[0];
-  if (!ped) {
-    CooperaLote.showToast?.('No se encontró el pedido para registrar cobro');
-    return;
-  }
-  const importe = parseFloat(document.getElementById('v06ImporteInput')?.value) || 0;
-  const saldoPendiente = Math.max(0, ped.totalMxn - ped.cobradoMxn);
-
-  if (importe <= 0) {
-    CooperaLote.showToast?.('Ingresa un importe válido mayor a $0.00 MXN');
-    return;
-  }
-  if (importe > saldoPendiente + 0.01) {
-    CooperaLote.showToast?.(`El importe ($${importe.toFixed(2)}) supera el saldo por cobrar ($${saldoPendiente.toFixed(2)})`);
-    return;
-  }
-
-  ped.cobradoMxn += importe;
-  const nuevoSaldo = Math.max(0, ped.totalMxn - ped.cobradoMxn);
-  ped.estadoCobro = nuevoSaldo <= 0.01
-    ? 'Liquidado 100%'
-    : `Parcial ($${ped.cobradoMxn.toLocaleString('es-MX', { minimumFractionDigits: 2 })})`;
-
-  saveStore(store);
-  CooperaLote.showToast?.(`Cobro de $${importe.toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN acreditado al pedido ${ped.id}`);
-  CooperaLote.navigateTo?.('V03');
+  showToast(
+    `Cobro de $${resultado.valor.importe.toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN acreditado al pedido ${resultado.valor.pedido.id}`
+  );
+  navigateTo('V03');
 }
 
 
@@ -381,6 +267,9 @@ export const renderV02 = function () {
 export const renderV03 = function () {
     const store = getStore();
     const pedidos = store.organizacion.pedidosList || [];
+    const salidasPorPedido = new Map(
+      (store.organizacion.salidasHistorial || []).map(salida => [salida.pedidoId, salida])
+    );
 
     return `
       <div>
@@ -447,6 +336,7 @@ export const renderV03 = function () {
                   <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--muted);">2. Estado de Entrega Física</div>
                   <div style="margin-top: 4px;"><span class="badge ${ped.estadoEntrega.startsWith('Entregado') ? 'badge-success' : 'badge-warning'}">${escapeHtml(ped.estadoEntrega)}</span></div>
                   <div style="font-size: 11.5px; color: var(--muted); margin-top: 2px;">Volumen: ${ped.kgTotales.toFixed(2)} kg</div>
+                  ${salidasPorPedido.has(ped.id) ? `<div style="font-size: 11.5px; color: var(--muted); margin-top: 2px;">Folio de salida: <strong>${escapeHtml(salidasPorPedido.get(ped.id).id)}</strong></div>` : ''}
                 </div>
 
                 <div>
@@ -573,6 +463,8 @@ export const renderV05 = function () {
     }
 
     const saldoResultante = Math.max(0, bodegaActual - ped.kgTotales);
+    const loteOrigen = (org.lotesList || [])[0];
+    const salida = (org.salidasHistorial || []).find(s => s.pedidoId === ped.id);
 
     return `
       <div>
@@ -590,7 +482,7 @@ export const renderV05 = function () {
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 20px;">
             <div class="form-group">
               <label class="form-label">Lote asignado</label>
-              <input type="text" class="form-control" value="LOT-2026-MAYA-001 (${escapeHtml(org.nombre)})" readonly style="background: var(--surface-alt); font-weight: 700;">
+              <input type="text" class="form-control" value="${escapeHtml(loteOrigen?.id || 'LOT-0001')} (${escapeHtml(org.nombre)})" readonly style="background: var(--surface-alt); font-weight: 700;">
             </div>
 
             <div class="form-group">
@@ -608,10 +500,18 @@ export const renderV05 = function () {
             Al confirmar, el inventario en Kardex (O05) registrará la salida comercial vinculada a <strong>${escapeHtml(ped.id)}</strong>.
           </div>
 
+          ${salida ? `
+            <div class="notice-box notice-info" style="margin: 0 0 20px; padding: 12px;">
+              <p style="font-size: 13px; margin: 0; color: #163C35;">
+                Este pedido ya fue despachado. Folio de salida: <strong>${escapeHtml(salida.id)}</strong> · ${salida.kg.toFixed(2)} kg · ${escapeHtml(salida.loteId || '')}
+              </p>
+            </div>
+          ` : ''}
+
           <div style="display: flex; justify-content: flex-end; gap: 10px;">
             <button class="btn-secondary" data-action="navigate-to" data-target="V03">Volver a pedidos</button>
-            <button class="btn-primary" data-action="confirm-despacho" data-id="${escapeHtml(ped.id)}">
-              Confirmar Salida y Generar Remisión
+            <button class="btn-primary" data-action="confirm-despacho" data-id="${escapeHtml(ped.id)}" ${salida ? 'disabled' : ''}>
+              ${salida ? 'Despacho ya registrado' : 'Confirmar Salida y Generar Remisión'}
             </button>
           </div>
         </div>

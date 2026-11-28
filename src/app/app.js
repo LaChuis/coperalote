@@ -3,7 +3,7 @@ import { ICONS } from '../core/icons.js';
 import { escapeHtml } from '../core/html.js';
 import { getStore } from '../data/estado.js';
 import * as registro from './registry.js';
-import { RENDERIZADORES as SCREEN_RENDERERS } from '../screens/index.js';
+import { RENDERIZADORES as SCREEN_RENDERERS } from './renderizadores.js';
 
 const icono = (clave) => ICONS[clave];
 const ROLE_NAV = registro.paraRoleNav((clave) => ICONS[clave] || '');

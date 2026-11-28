@@ -72,7 +72,7 @@ export const renderP01 = function (variant) {
               En camino
             </span>
             <h3 class="next-step-title" style="font-size: 16px;">Remisión en turno de báscula</h3>
-            <p class="next-step-desc" style="font-size: 12.5px;">${p.enRevisionKg.toFixed(2)} kg esperando certificación física en centro de acopio receptor.</p>
+              <p class="next-step-desc" style="font-size: 12.5px;">${p.enRevisionKg.toFixed(2)} kg esperando revisión en el centro de acopio receptor.</p>
           </div>
           <button class="btn-secondary btn-sm" data-action="navigate-to" data-target="P03" style="white-space: nowrap; margin-top: 10px;">
             Ver seguimiento
@@ -101,7 +101,7 @@ export const renderP01 = function (variant) {
           <div style="flex: 1;">
             <span class="next-step-tag">Tu siguiente paso</span>
             <h3 class="next-step-title" style="font-size: 16px;">Toda tu miel está acreditada</h3>
-            <p class="next-step-desc" style="font-size: 12.5px;">¿Hiciste una nueva cosecha en colmena? Regístrala aquí para certificarla.</p>
+              <p class="next-step-desc" style="font-size: 12.5px;">¿Hiciste una nueva cosecha en colmena? Regístrala aquí para dejar constancia.</p>
           </div>
           <button class="btn-primary btn-sm" data-action="navigate-to" data-target="P02" style="white-space: nowrap; margin-top: 10px;">
             Declarar cosecha
@@ -266,7 +266,7 @@ export const renderP01 = function (variant) {
               <div class="card-header" style="flex-wrap: wrap; gap: 10px;">
                 <div>
                   <h3 class="card-title" style="font-family: var(--font-display); font-size: 18px;">Historial de cosechas y remisiones</h3>
-                  <p style="font-size: 13px; color: var(--muted); margin: 2px 0 0 0;">Registros certificados por colmena y por báscula</p>
+                  <p style="font-size: 13px; color: var(--muted); margin: 2px 0 0 0;">Registros con evidencia por colmena y por báscula</p>
                 </div>
 
                 <!-- Botón Dropdown de Filtro de Floración -->
@@ -392,7 +392,7 @@ export const renderP01 = function (variant) {
                   <span class="value">${(ultimoTicket.kgDeclarados || ultimoTicket.kg || 0).toFixed(2)} kg</span>
                 </div>
                 <div class="ticket-mono-row">
-                  <span class="label">Báscula Torrey:</span>
+                  <span class="label">Báscula del centro de acopio:</span>
                   <span class="value" style="color: ${ultimoTicket.kgBascula ? 'var(--jade-selva)' : 'var(--muted-light)'};">
                     ${ultimoTicket.kgBascula ? ultimoTicket.kgBascula.toFixed(2) + ' kg' : 'En turno de pesaje'}
                   </span>
@@ -761,14 +761,14 @@ export const renderP03 = function (variant) {
                     <div style="font-size: 10.5px; color: var(--muted-light);">Camioneta YR-4821</div>
                   </div>
 
-                  <!-- Parada 3: Báscula Torrey -->
+                  <!-- Parada 3: Báscula de acopio -->
                   <div class="timeline-step ${isReceived ? 'completed' : ''}">
                     <div class="timeline-step-icon">
                       ${isReceived ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>' : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="3" x2="12" y2="21"/><path d="M5 8h14"/></svg>'}
                     </div>
                     <div class="timeline-step-name">3. Báscula</div>
                     <div class="timeline-step-sub">${ent.kgBascula ? ent.kgBascula.toFixed(2) + ' kg' : 'En cola'}</div>
-                    <div style="font-size: 10.5px; color: var(--muted-light);">Báscula Torrey #02</div>
+                    <div style="font-size: 10.5px; color: var(--muted-light);">Báscula #02</div>
                   </div>
 
                   <!-- Parada 4: Acreditada -->
@@ -806,7 +806,7 @@ export const renderP04 = function () {
       <div>
         <div style="margin-bottom: 20px;">
           <h2 style="font-size: 20px; font-weight: 800; color: var(--ink);">Mis Documentos y Evidencias de Producción</h2>
-          <p style="font-size: 13.5px; color: var(--muted);">Comprobantes oficiales de pesaje en báscula, análisis de laboratorio y certificados de origen.</p>
+              <p style="font-size: 13.5px; color: var(--muted);">Comprobantes de pesaje en báscula, análisis de laboratorio y evidencias de origen.</p>
         </div>
 
         <div class="card p01-card-watermark" style="margin-bottom: 24px;">

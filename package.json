@@ -15,6 +15,7 @@
     "comprobar": "node tools/comprobar-navegador.mjs",
     "auditar-css": "node tools/auditar-css.mjs",
     "purgar-css": "node tools/purgar-css.mjs",
+    "auditar-texto": "node tools/auditar-texto.mjs",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",

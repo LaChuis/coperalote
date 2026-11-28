@@ -195,7 +195,21 @@ try {
   const salidas = await pagina.evaluate(() =>
     (window.CooperaLote.getStore().organizacion.salidasHistorial || []).map((s) => s.id)
   );
-  registrar(salidas.includes('SAL-0001'), `La salida se genera con el folio canonico SAL-0001 (${salidas.join(', ')})`);
+  registrar(salidas.includes('SAL-0001'), `La salida se registra con el folio canonico SAL-0001 (${salidas.join(', ')})`);
+
+  // El folio de salida debe verse en pantalla, no solo existir en el estado.
+  await pagina.evaluate(() => window.CooperaLote.navigateTo('V03'));
+  await pagina.waitForTimeout(250);
+  registrar(
+    (await pagina.locator('#viewContainer').textContent()).includes('SAL-0001'),
+    'V03 muestra el folio de salida en la entrega'
+  );
+  await pagina.evaluate(() => window.CooperaLote.navigateTo('V05'));
+  await pagina.waitForTimeout(250);
+  registrar(
+    (await pagina.locator('#viewContainer').textContent()).includes('SAL-0001'),
+    'V05 muestra el folio de salida al volver al pedido despachado'
+  );
 
   await pagina.evaluate(() => window.CooperaLote.navigateTo('V06'));
   await pagina.waitForTimeout(300);

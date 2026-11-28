@@ -144,7 +144,7 @@ export const renderC01a = function () {
           </div>
 
           <div style="margin-top: 16px; font-size: 12px; color: var(--muted); line-height: 1.45;">
-            Privacidad garantizada: las identidades de productores individuales, teléfonos, domicilios, precios y documentos internos están excluidos de la vista pública.
+                            Privacidad de la vista pública: las identidades de productores individuales, teléfonos, domicilios, precios y documentos internos están excluidos de la vista pública.
           </div>
 
           <div style="margin-top: 16px; display: flex; justify-content: flex-end;">

@@ -134,9 +134,9 @@ const PANTALLAS = [
     rol: ROL_ORGANIZACION,
     grupo: 'grp_acopio',
     titulo: 'Padrón de apicultores',
-    proposito: 'Productores vinculados y certificados',
+    proposito: 'Productores vinculados con registro en padrón',
     navTitulo: 'Padrón de apicultores',
-    navDesc: 'Apicultores vinculados y certificados',
+    navDesc: 'Apicultores vinculados con registro en padrón',
     icono: 'users',
     permisos: [PERMISOS.PADRON]
   },
@@ -179,7 +179,7 @@ const PANTALLAS = [
     grupo: 'grp_lotes',
     titulo: 'Evidencias sanitarias',
     proposito: 'Análisis de laboratorio y sellos',
-    navTitulo: 'Certificados sanitarios',
+    navTitulo: 'Evidencias sanitarias',
     navDesc: 'Análisis de laboratorio y sellos',
     icono: 'paperclip',
     permisos: [PERMISOS.AUDITORIA]

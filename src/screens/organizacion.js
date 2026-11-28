@@ -86,7 +86,7 @@ export const renderO01 = function (_variant) {
 
             <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: #F8FAFC; border-radius: 10px; border-left: 4px solid #0F3D30;">
               <div>
-                <div style="font-weight: 750; font-size: 14px; color: #0F3D30;">Lote LOT-2026-MAYA-001: Subir certificado de laboratorio</div>
+                  <div style="font-weight: 750; font-size: 14px; color: #0F3D30;">Lote ${escapeHtml((store.organizacion.lotesList || [])[0]?.id || 'LOT-0001')}: Adjuntar informe de laboratorio</div>
                 <div style="font-size: 12.5px; color: #64748B;">Falta adjuntar resultado final de conteo polínico</div>
               </div>
               <button class="btn-secondary btn-sm" data-action="navigate-to" data-target="O06">Adjuntar</button>
@@ -114,7 +114,7 @@ export const renderO01 = function (_variant) {
               </thead>
               <tbody>
                 <tr>
-                  <td><strong>LOT-2026-MAYA-001</strong></td>
+                  <td><strong>${escapeHtml((store.organizacion.lotesList || [])[0]?.id || 'LOT-0001')}</strong></td>
                   <td>Miel Multiflora Chenes Extra</td>
                   <td>${totalEntradas.toFixed(2)} kg</td>
                   <td>${totalSalidas.toFixed(2)} kg</td>
@@ -373,13 +373,14 @@ export const renderO04 = function () {
     const totalRecibido = recepciones.reduce((sum, r) => sum + (r.kgBascula || 0), 0);
     const totalDespachado = (org.salidasHistorial || []).reduce((sum, s) => sum + (s.kg || 0), 0);
     const bodegaActual = org.bodegaKg || 0;
+    const loteActual = (org.lotesList || [])[0];
 
     return `
       <div>
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
           <div>
-            <h2 style="font-size: 20px; font-weight: 800; color: var(--ink);">Detalle del Lote LOT-2026-MAYA-001</h2>
-            <p style="font-size: 13.5px; color: var(--muted);">Genealogía, aportaciones reales en báscula, movimientos y certificados asociados.</p>
+            <h2 style="font-size: 20px; font-weight: 800; color: var(--ink);">Detalle del Lote ${escapeHtml(loteActual?.id || 'LOT-0001')}</h2>
+                <p style="font-size: 13.5px; color: var(--muted);">Genealogía, aportaciones reales en báscula, movimientos y evidencias asociadas.</p>
           </div>
           <div style="display: flex; gap: 8px;">
             <button class="btn-secondary btn-sm" data-action="navigate-to" data-target="C01a">${ICONS.link} Compartir QR</button>
@@ -421,7 +422,7 @@ export const renderO04 = function () {
                         <td>${escapeHtml(rec.fecha)}</td>
                         <td><strong>${rec.kgBascula.toFixed(2)} kg</strong></td>
                         <td>${pct}%</td>
-                        <td>${rec.humedad || 18.2}% de humedad (Grado Exportación)</td>
+                        <td>${rec.humedad || 18.2}% de humedad (criterio declarado por la organización)</td>
                       </tr>
                     `;
                   }).join('')}

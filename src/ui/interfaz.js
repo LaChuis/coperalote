@@ -292,7 +292,7 @@ export function openApicolaGuideModal(activeTab = 'productor') {
               <div>
                 <div class="guide-step-card-header">
                   <div class="guide-step-circle">1</div>
-                  <h4 class="guide-step-title">Pesaje en Plataforma Torrey</h4>
+                  <h4 class="guide-step-title">Pesaje en la plataforma del centro de acopio</h4>
                 </div>
                 <p class="guide-step-desc">
                   El apicultor llega con sus tambores o cubetas. Colocas el producto en la báscula de rampa. Se descuenta la tara del envase y se obtiene el <strong>peso neto real</strong> al instante.
@@ -316,7 +316,7 @@ export function openApicolaGuideModal(activeTab = 'productor') {
                   Con el refractómetro óptico se analiza una gota de miel. Para cumplir la norma de exportación debe tener <strong>≤ 19.5% de humedad</strong> para evitar que fermente.
                 </p>
                 <div class="guide-step-tips">
-                  🍯 Miel con 17.5% a 18.5% recibe clasificación de <strong>Grado Exportación Peninsular</strong>.
+                  🍯 La humedad medida en el refractómetro se registra con cada pesaje y queda visible en la ficha del lote.
                 </div>
               </div>
               <button type="button" class="guided-card-btn guided-btn-amber" data-action="navigate-to" data-close="modal" data-role="organizacion" data-target="O03">
@@ -328,13 +328,13 @@ export function openApicolaGuideModal(activeTab = 'productor') {
               <div>
                 <div class="guide-step-card-header">
                   <div class="guide-step-circle">3</div>
-                  <h4 class="guide-step-title">Consolidación en Lote Certificado</h4>
+                  <h4 class="guide-step-title">Consolidación en Lote con Trazabilidad</h4>
                 </div>
                 <p class="guide-step-desc">
                   Las entregas aceptadas se integran en lotes homogéneos por floración (ej. Tajonal, Dzidzilché) identificados con clave única (ej. <code>LOT-2026-MAYAB-01</code>).
                 </p>
                 <div class="guide-step-tips">
-                  📜 El padrón registra qué proporción aportó cada apicultor para garantizar su liquidación justa.
+                  📜 El padrón registra qué proporción aportó cada apicultor para que cada liquidación se calcule con los kilos reales.
                 </div>
               </div>
               <button type="button" class="guided-card-btn guided-btn-secondary" data-action="navigate-to" data-close="modal" data-role="organizacion" data-target="O04">
@@ -372,7 +372,7 @@ export function openApicolaGuideModal(activeTab = 'productor') {
                   La cooperativa formaliza contratos con envasadores y compradores mayoristas en Europa, Norteamérica y México, acordando precio base en dólares o pesos.
                 </p>
                 <div class="guide-step-tips">
-                  🚢 La miel peninsular con certificación botánica alcanza sobreprecio premium por su pureza natural.
+                  🚢 Cada lote declara su origen botánico para que el comprador pueda identificar de dónde viene la miel.
                 </div>
               </div>
               <button type="button" class="guided-card-btn guided-btn-primary" data-action="navigate-to" data-close="modal" data-role="comercial" data-target="V01">
@@ -592,7 +592,7 @@ const BEELIN_CONTEXT_HELP = {
     steps: [
       'Paso 1: Coloca el tambo en la báscula, descuenta la tara y obtén el peso neto.',
       'Paso 2: Con el refractómetro revisa que la humedad sea menor a 19.5% para exportación.',
-      'Paso 3: Toca "Certificar pesaje" para emitir el ticket oficial y acreditar los kilos.'
+        'Paso 3: Toca "Confirmar pesaje" para emitir el comprobante y registrar los kilos.'
     ],
     actionLabel: 'Ver Lotes de Venta',
     actionScreen: 'O04'
@@ -600,9 +600,9 @@ const BEELIN_CONTEXT_HELP = {
   'O04': {
     pose: 'pointing',
     bubble: 'Aquí agrupamos la miel de varios apicultores para armar lotes de exportación.',
-    title: 'Formación de Lotes Certificados',
+    title: 'Formación de Lotes con Trazabilidad',
     steps: [
-      'Juntamos entregas de la misma floración en un lote certificado.',
+        'Juntamos entregas de la misma floración en un lote con trazabilidad.',
       'Cada apicultor conserva su porcentaje exacto de participación.',
       'Al vender el lote, la liquidación se calcula automáticamente y con transparencia.'
     ],
@@ -664,7 +664,7 @@ const BEELIN_CONTEXT_HELP = {
     title: 'Rutas de Exportación y Despacho',
     steps: [
       'Rastrea los contenedores en tránsito hacia puertos y aduanas.',
-      'Verifica que los precintos de seguridad coincidan con los certificados.',
+        'Verifica que los precintos de seguridad coincidan con los documentos de entrega.',
       'Cada lote mantiene su cadena de custodia inalterable.'
     ],
     actionLabel: 'Ver Panel Comercial',
@@ -701,7 +701,7 @@ const BEELIN_CONTEXT_HELP = {
     steps: [
       'Este es el frasco que ve el comprador en la tienda o supermercado.',
       'Al escanear el código QR con su celular, ve tu apiario y las flores (Tajonal, Dzidzilché).',
-      'También ve el dictamen de laboratorio que garantiza que es 100% miel pura de monte.'
+        'También ve el informe de laboratorio que declara la organización, que no constituye certificación.'
     ],
     actionLabel: 'Volver a Mi Producción',
     actionScreen: 'P01',
@@ -1080,7 +1080,7 @@ export function openViewTicketModal({ folio, fecha, tipo, kg, origen, sello = 'C
         <div class="ticket-header">
           <div>
             <div class="ticket-folio">${escapeHtml(folio)}</div>
-            <div class="ticket-date">${escapeHtml(fecha)} · Báscula Certificada 500kg</div>
+            <div class="ticket-date">${escapeHtml(fecha)} · Báscula del centro de acopio</div>
           </div>
           <div class="glyph-seal">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
@@ -1100,8 +1100,8 @@ export function openViewTicketModal({ folio, fecha, tipo, kg, origen, sello = 'C
           <span class="value">${escapeHtml(origen)}</span>
         </div>
         <div class="ticket-mono-row">
-          <span class="label">Sello criptográfico:</span>
-          <span class="value" style="font-family: var(--font-mono); font-size: 11px; color: var(--muted);">SHA-256: 8f9b...a12c</span>
+          <span class="label">Folio del registro:</span>
+          <span class="value" style="font-family: var(--font-mono); font-size: 11px; color: var(--muted);">${escapeHtml(folio)}</span>
         </div>
       </div>
     `,
@@ -1116,7 +1116,7 @@ export function openViewTicketModal({ folio, fecha, tipo, kg, origen, sello = 'C
 export function openLabCertModal(certCode) {
   openModal({
     title: 'Dictamen de Análisis de Calidad y Pureza',
-    subtitle: `Laboratorio Certificado · Folio ${certCode}`,
+    subtitle: `Informe de laboratorio · Folio ${certCode}`,
     contentHtml: `
       <div class="ticket-receipt" style="margin-bottom: 0;">
         <div class="ticket-header">
@@ -1126,34 +1126,26 @@ export function openLabCertModal(certCode) {
           </div>
           <div class="glyph-seal">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-            <span>100% Pura</span>
+            <span>Informado</span>
           </div>
         </div>
         <div class="ticket-mono-row">
-          <span class="label">Humedad en refractómetro:</span>
-          <span class="value" style="color: #10B981; font-weight: 750;">18.2% (Norma EU: ≤ 19.0%)</span>
+          <span class="label">Humedad declarada:</span>
+          <span class="value" style="color: #10B981; font-weight: 750;">18.2%</span>
         </div>
         <div class="ticket-mono-row">
-          <span class="label">Hidroximetilfurfural (HMF):</span>
-          <span class="value" style="color: #10B981;">11.4 mg/kg (Límite: ≤ 40 mg/kg)</span>
-        </div>
-        <div class="ticket-mono-row">
-          <span class="label">Adulteración con C4 (maíz/caña):</span>
-          <span class="value" style="color: var(--jade-selva); font-weight: 750;">Negativo (< 1.0%)</span>
-        </div>
-        <div class="ticket-mono-row">
-          <span class="label">Origen botánico:</span>
+          <span class="label">Origen botánico declarado:</span>
           <span class="value">Multiflora Silvestre (Tajonal / Dzidzilché)</span>
         </div>
         <div class="ticket-mono-row">
-          <span class="label">Dictamen final:</span>
-          <span class="value"><span class="badge badge-success">APROBADO PARA EXPORTACIÓN</span></span>
+          <span class="label">Alcance del documento:</span>
+          <span class="value">Documento declarado por la organización. No constituye certificación.</span>
         </div>
       </div>
     `,
-    primaryBtnText: 'Descargar dictamen PDF',
+    primaryBtnText: 'Descargar informe PDF',
     onPrimary: () => {
-      showToast('Descargando dictamen oficial de laboratorio...');
+      showToast('Descargando informe declarado por la organización...');
       closeModal();
     },
     secondaryBtnText: 'Cerrar'

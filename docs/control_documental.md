@@ -48,17 +48,32 @@ El mismo motor debe servir para el Nivel 1 (datos reales del servidor) sin cambi
 
 ### Estado de la comprobación en navegador
 
-`node tools/comprobar-navegador.mjs` da **15 de 16 comprobaciones correctas**. Se corrió también sobre una **línea base sin los cambios del asistente** y el resultado es idéntico: los dos problemas que quedan **no son de este frente**.
+`node tools/comprobar-navegador.mjs` da **24 de 24 comprobaciones correctas** y ninguna pantalla genera errores de consola.
 
-| Problema | Dónde | Observación |
+Los tres problemas que este aviso recogía están resueltos:
+
+| Problema | Causa | Resolución |
 |---|---|---|
-| `La salida se genera con el folio canonico SAL-0001` falla | `tools/comprobar-navegador.mjs:190` | La salida sí se crea: la bitácora la registra y el inventario queda en 80.00 kg. Lo que no aparece es la cadena `SAL-0001` en el texto de V05 en ese momento. Conviene revisar si la pantalla ya no muestra el folio o si la comprobación debe buscarlo en otro lugar |
-| `Failed to load resource: 404` en consola | `tools/comprobar-navegador.mjs` | Al recorrer las 25 pantallas no aparece ninguna petición con error. Queda por localizar qué recurso se pide y falla |
-| `Error: <path> attribute d: Expected number` | `js/screens/trazabilidad.js:129` | El código QR dibujado a mano tiene un atributo `d` mal formado. El navegador lo avisa por consola en C01a |
+| `La salida se genera con el folio canonico SAL-0001` falla | La comprobación buscaba la cadena en el texto de V05. La salida sí se creaba, pero el folio solo aparecía en la bitácora | La comprobación ahora lee `salidasHistorial` del estado **y** verifica que el folio se vea en pantalla. V03 y V05 muestran el folio de salida |
+| `Failed to load resource: 404` en consola | El navegador pedía `/favicon.ico` y no existía | Se añadió `imgs/favicon.svg` con la marca hexagonal y su enlace en `index.html` |
+| `Error: <path> attribute d: Expected number` en `js/screens/trazabilidad.js:129` | Un icono con una ruta mal formada. El QR dibujado a mano con `<rect>` no es la causa | Se corrigió el icono de engranaje de `settings` (le faltaba el parámetro `y` del arco). El QR ya usa `<rect>` y es válido |
 
 ### Aviso de contenido en BeeLin
 
-`js/ui.js` sigue haciendo afirmaciones que la documentación vigente prohíbe: grado de exportación, pureza de laboratorio, "trazabilidad total", la marca de la báscula y el nombre del productor visible en el código público. El asistente conversacional ya no lo hace, porque la lista negra lo impide y hay pruebas que lo vigilan. **Esa lista negra debe extenderse al texto de `BEELIN_CONTEXT_HELP`**, que es el mismo contenido en otra forma.
+`BEELIN_CONTEXT_HELP` y la guía de `src/ui/interfaz.js` seguían afirmando cosas que la documentación prohíbe. Ya no: hay un auditor (`npm run auditar-texto`) que aplica las mismas reglas de la lista negra del asistente al texto de la interfaz, y una prueba (`tests/texto.test.js`) que lo vigila.
+
+Se retiraron 31 afirmaciones: "Grado Exportación", "100% miel pura de monte", "Báscula Torrey", "Norma EU", "SHA-256", "HMF", "APROBADO PARA EXPORTACIÓN", "Certificados sanitarios" y "trazabilidad total". El informe de laboratorio ahora se presenta como documento declarado que no constituye certificación.
+
+### Aviso de coordinacion entre frentes de trabajo (actualizado)
+
+28 de noviembre de 2026, segunda tanda. La rearquitectura del nucleo a modulos ES quedo completa:
+
+| Qué | Dónde | Condición que debe respetarse |
+|---|---|---|
+| Nucleo de dominio, datos, pantallas e interfaz | `src/core`, `src/data`, `src/domain`, `src/screens`, `src/ui` | Modulos ES. Sin scripts clasicos salvo `js/assistant-ui.js` |
+| Registro de renderizadores | `src/app/renderizadores.js` | El router y las pantallas **no** se importan en circulo: el registro se inyecta desde `src/main.js`. Si se rompe esa indireccion, aparece un ciclo de importacion |
+| Contrato de acciones | `src/app/acciones.js` | Toda accion nueva se declara aqui y se vigila con `tests/delegacion.test.js` |
+| Herramientas de migracion | `tools/migrar-modulos.mjs`, `tools/migrar-delegacion.mjs` | Documentan como se hizo la conversion. **No volver a ejecutar `git checkout --` sobre archivos que otra sesion este editando**: en la tanda anterior se perdio un cambio local de `js/screens/trazabilidad.js` de esa forma |
 
 ### Decisiones que siguen abiertas
 

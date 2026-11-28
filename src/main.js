@@ -15,10 +15,14 @@ import { getStore, saveStore, generateFolio, startFirstTimeFlow, resetSimulation
 import * as dominio from './domain/index.js';
 import * as registro from './app/registry.js';
 import { RENDERIZADORES } from './screens/index.js';
+import { registrarRenderizadores } from './app/renderizadores.js';
 import { init } from './app/app.js';
 import * as interfaz from './ui/interfaz.js';
 import * as operaciones from './app/operaciones.js';
 import './app/delegation.js';
+
+// El router y las pantallas no se importan en circulo: el registro se inyecta.
+registrarRenderizadores(RENDERIZADORES);
 
 CooperaLote.ICONS = ICONS;
 CooperaLote.escapeHtml = escapeHtml;
