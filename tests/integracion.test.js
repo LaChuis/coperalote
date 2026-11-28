@@ -17,12 +17,18 @@ import assert from 'node:assert/strict';
 
 import { prepararEntornoLegacy } from './helpers/legacy.js';
 import { afirmarCercano, afirmarIgual } from './helpers/pruebas.js';
+import {
+  submitNuevoPedidoComercial,
+  confirmarDespachoComercial,
+  registrarCobroComercial
+} from '../src/screens/comercial.js';
+import { confirmarRecepcion } from '../src/domain/operations/entrega.js';
 
-const nucleo = prepararEntornoLegacy();
-await import('../src/app/bridge.js');
+prepararEntornoLegacy();
+await import('../src/main.js');
 
 const CooperaLote = globalThis.CooperaLote;
-assert.ok(nucleo, 'El nucleo legado debe publicarse en window.CooperaLote');
+assert.ok(CooperaLote, 'El nucleo debe publicarse en window.CooperaLote');
 
 globalThis.FormData = class {
   constructor(formulario) {
@@ -97,18 +103,18 @@ test('el flujo completo deja la bitacora completa, incluida la actividad comerci
     return elemento;
   };
 
-  CooperaLote.submitNuevoPedidoComercial();
+  submitNuevoPedidoComercial();
   estado = repo.load();
   assert.equal(estado.organizacion.pedidosList[0].id, 'PED-0001', 'El folio de pedido debe ser el canonico');
   afirmarCercano(estado.organizacion.comprometidoKg, 20, 'Volumen comprometido');
 
-  CooperaLote.confirmarDespachoComercial('PED-0001');
+  confirmarDespachoComercial('PED-0001');
   estado = repo.load();
   assert.equal(estado.organizacion.salidasHistorial[0].id, 'SAL-0001', 'El folio de salida debe ser el canonico');
   afirmarCercano(estado.organizacion.bodegaKg, 80, 'Bodega tras el despacho');
   afirmarCercano(estado.organizacion.lotesList[0].existenciaKg, 80, 'El lote debe seguir a la bodega');
 
-  CooperaLote.registrarCobroComercial('PED-0001');
+  registrarCobroComercial('PED-0001');
   estado = repo.load();
   afirmarCercano(estado.organizacion.pedidosList[0].cobradoMxn, 1800, 'Cobro acumulado');
   afirmarCercano(estado.organizacion.bodegaKg, 80, 'El cobro no mueve el inventario');
@@ -153,14 +159,15 @@ test('una diferencia de peso sin motivo no se acepta', () => {
     d: { kg: '100.00', destino: 'Cooperativa', procedencia: 'Othón P. Blanco', notas: '' }
   });
 
-  avisos.length = 0;
-  CooperaLote.aceptarRecepcionBascula('ENT-0001', '98.00', '');
+  const resultado = confirmarRecepcion(repo, {
+    entregaId: 'ENT-0001',
+    kgBascula: '98.00',
+    motivoDiferencia: ''
+  });
+  assert.equal(resultado.ok, false, 'La recepcion con diferencia y sin motivo debe rechazarse');
+  assert.equal(resultado.error.codigo, 'diferencia_sin_motivo');
 
   const estado = repo.load();
   afirmarCercano(estado.productor.enRevisionKg, 100, 'La entrega sigue en revision');
   afirmarCercano(estado.organizacion.bodegaKg, 0, 'No entra nada a bodega');
-  assert.ok(
-    avisos.some((mensaje) => mensaje.includes('motivo')),
-    'Debe avisar que hace falta el motivo de la diferencia'
-  );
 });

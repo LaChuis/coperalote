@@ -20,9 +20,10 @@ import {
   paraRoleNav,
   paraSidebarGrupos
 } from '../src/app/registry.js';
-import { cargarNucleoLegado } from './helpers/legacy.js';
+import { RENDERIZADORES } from '../src/screens/index.js';
+import { ICONS } from '../src/core/icons.js';
 
-const nucleo = cargarNucleoLegado();
+const nucleo = { SCREEN_RENDERERS: RENDERIZADORES, ICONS, ROLE_NAV: paraRoleNav((c) => ICONS[c] || ''), ROLE_SIDEBAR_GROUPS: paraSidebarGrupos((c) => ICONS[c] || '') };
 
 test('toda pantalla registrada tiene un renderizador', () => {
   const renderers = nucleo.SCREEN_RENDERERS || {};

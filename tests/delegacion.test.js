@@ -31,6 +31,7 @@ function archivosConMarkup() {
     }
   };
   visitar(join(RAIZ, 'js'));
+  visitar(join(RAIZ, 'src'));
   encontrados.push(join(RAIZ, 'index.html'));
   return encontrados;
 }
@@ -44,9 +45,11 @@ const CONTENIDO = ARCHIVOS.map((ruta) => ({
 test('no quedan manejadores en linea que invoquen window.CooperaLote', () => {
   const remanentes = [];
   for (const archivo of CONTENIDO) {
-    const encontrados = archivo.texto.match(/on(click|input|change|submit)="[^"]*window\.CooperaLote[^"]*"/g);
-    if (encontrados) {
-      remanentes.push(`${archivo.ruta}: ${encontrados.join(' | ')}`);
+    for (const linea of archivo.texto.split('\n')) {
+      const limpio = linea.trim();
+      if (limpio.startsWith('*') || limpio.startsWith('//')) continue;
+      const encontrados = linea.match(/on(click|input|change|submit)="[^"]*window\.CooperaLote[^"]*"/g);
+      if (encontrados) remanentes.push(`${archivo.ruta}: ${encontrados.join(' | ')}`);
     }
   }
   assert.deepEqual(remanentes, [], `Manejadores en linea remanentes:\n${remanentes.join('\n')}`);

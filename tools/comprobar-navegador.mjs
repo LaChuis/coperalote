@@ -260,6 +260,37 @@ try {
     `Las tipografias del sistema se aplican (${estilos.botonFuente})`
   );
 
+  // Todas las pantallas: cada identificador del registro debe dibujarse sin
+  // errores y con contenido. Es la red que permite refactorizar con confianza.
+  const pantallas = await pagina.evaluate(() => {
+    const registro = window.CooperaLote.registro;
+    return registro ? registro.todasLasPantallas().map((p) => ({ id: p.id, rol: p.rol })) : [];
+  });
+
+  const erroresPantalla = [];
+  pagina.on('pageerror', (error) => erroresPantalla.push(error.message));
+
+  const vacias = [];
+  for (const pantalla of pantallas) {
+    await pagina.evaluate((id) => window.CooperaLote.navigateTo(id), pantalla.id);
+    await pagina.waitForTimeout(120);
+    const estado = await pagina.evaluate(() => {
+      const contenedor = document.getElementById('viewContainer');
+      return {
+        largo: (contenedor?.textContent || '').trim().length,
+        html: (contenedor?.innerHTML || '').length
+      };
+    });
+    if (estado.largo < 40 || estado.html < 200) {
+      vacias.push(`${pantalla.id} (${estado.largo} caracteres)`);
+    }
+  }
+  registrar(vacias.length === 0, `Las ${pantallas.length} pantallas dibujan contenido${vacias.length ? `: ${vacias.join(', ')}` : ''}`);
+  registrar(
+    erroresPantalla.length === 0,
+    `Ninguna pantalla genera errores en consola${erroresPantalla.length ? `: ${erroresPantalla.join(' | ')}` : ''}`
+  );
+
   await navegador.close();
 } catch (error) {
   errores.push(`ejecucion: ${error.message}`);

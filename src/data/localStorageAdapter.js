@@ -7,11 +7,16 @@
 
 export const CLAVE_ALMACENAMIENTO = 'cooperalote_v2_store';
 
-export function createLocalStorageAdapter(storage = globalThis.localStorage) {
+export function createLocalStorageAdapter(almacen) {
+  // El almacen se resuelve en el momento del uso y no al construir el
+  // adaptador: en el navegador y en las pruebas puede no existir todavia cuando
+  // se crea el modulo.
+  const resolver = () => almacen || globalThis.localStorage;
+
   return {
     read() {
       try {
-        const texto = storage.getItem(CLAVE_ALMACENAMIENTO);
+        const texto = resolver().getItem(CLAVE_ALMACENAMIENTO);
         if (!texto) return null;
         return JSON.parse(texto);
       } catch (error) {
@@ -22,7 +27,7 @@ export function createLocalStorageAdapter(storage = globalThis.localStorage) {
 
     write(estado) {
       try {
-        storage.setItem(CLAVE_ALMACENAMIENTO, JSON.stringify(estado));
+        resolver().setItem(CLAVE_ALMACENAMIENTO, JSON.stringify(estado));
       } catch (error) {
         console.warn('No se pudo guardar el estado:', error.message);
       }
@@ -30,7 +35,7 @@ export function createLocalStorageAdapter(storage = globalThis.localStorage) {
 
     remove() {
       try {
-        storage.removeItem(CLAVE_ALMACENAMIENTO);
+        resolver().removeItem(CLAVE_ALMACENAMIENTO);
       } catch (error) {
         console.warn('No se pudo limpiar el estado:', error.message);
       }

@@ -1,0 +1,44 @@
+/**
+ * CooperaLote - Punto de entrada de la aplicacion.
+ *
+ * Publica en window.CooperaLote la superficie que el nucleo legado y el
+ * asistente conversacional siguen esperando, y conecta el registro de
+ * pantallas con la navegacion.
+ *
+ * index.html carga unicamente este archivo; el resto son modulos ES.
+ */
+
+import { CooperaLote } from './core/global.js';
+import { ICONS } from './core/icons.js';
+import { escapeHtml } from './core/html.js';
+import { getStore, saveStore, generateFolio, startFirstTimeFlow, resetSimulation, repo, ESCENARIOS } from './data/estado.js';
+import * as dominio from './domain/index.js';
+import * as registro from './app/registry.js';
+import { RENDERIZADORES } from './screens/index.js';
+import { init } from './app/app.js';
+import * as interfaz from './ui/interfaz.js';
+import * as operaciones from './app/operaciones.js';
+import './app/delegation.js';
+
+CooperaLote.ICONS = ICONS;
+CooperaLote.escapeHtml = escapeHtml;
+CooperaLote.getStore = getStore;
+CooperaLote.saveStore = saveStore;
+CooperaLote.generateFolio = generateFolio;
+CooperaLote.startFirstTimeFlow = startFirstTimeFlow;
+CooperaLote.resetSimulation = resetSimulation;
+CooperaLote.SCREEN_RENDERERS = RENDERIZADORES;
+CooperaLote.registro = registro;
+CooperaLote.domain = { repo, ...dominio, escenarios: ESCENARIOS };
+
+// La interfaz y las operaciones se publican para el asistente conversacional y
+// para las pruebas, que las invocan como lo haria un clic.
+Object.assign(CooperaLote, interfaz, operaciones);
+
+const resolverIcono = (clave) => ICONS[clave] || '';
+
+CooperaLote.ROLE_NAV = registro.paraRoleNav(resolverIcono);
+CooperaLote.ROLE_SIDEBAR_GROUPS = registro.paraSidebarGrupos(resolverIcono);
+
+// Arranque: la API ya esta publicada, de modo que la interfaz puede leerla.
+init();

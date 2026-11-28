@@ -14,17 +14,7 @@ import vm from 'node:vm';
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
 export const SCRIPTS_LEGADOS = [
-  'js/constants.js',
-  'js/store.js',
-  'js/ui.js',
-  'js/operations.js',
-  'js/screens/auth.js',
-  'js/screens/productor.js',
-  'js/screens/acopio.js',
-  'js/screens/comercial.js',
-  'js/screens/trazabilidad.js',
-  'js/screens/gestion.js',
-  'js/app.js'
+  'js/assistant-ui.js'
 ];
 
 function crearElemento() {

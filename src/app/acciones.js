@@ -8,8 +8,56 @@
  * desde las pruebas sin necesidad de un navegador.
  */
 
-const global = typeof window !== 'undefined' ? window : globalThis;
-const CooperaLote = (global.CooperaLote = global.CooperaLote || {});
+import { CooperaLote } from '../core/global.js';
+import { navigateTo, setRole } from './app.js';
+import {
+  showToast,
+  closeModal,
+  openCreateSpaceModal,
+  openCheckInviteModal,
+  openProfileModal,
+  openAjusteModal,
+  openInviteMemberModal,
+  openNewProductorModal,
+  openNewClienteModal,
+  openVincularProductorModal,
+  openProductorFichaModal,
+  openViewTicketModal,
+  openApicolaGuideModal,
+  switchGuideTab,
+  openBeelinHelp,
+  toggleBeelinAssistant,
+  toggleMobileSheet,
+  toggleUserMenu,
+  toggleSpaceDropdown,
+  logout,
+  adjustStepper,
+  setStepperVal,
+  onBasculaWeightChange
+} from '../ui/interfaz.js';
+import {
+  guardarBorradorOffline,
+  syncOfflineRecord,
+  syncAllOfflineQueue,
+  submitNuevaCosecha,
+  submitNuevaEntrega,
+  aceptarRecepcionBascula
+} from './operaciones.js';
+import {
+  recalcPedidoPreview,
+  submitNuevoPedidoComercial,
+  confirmarDespachoComercial,
+  registrarCobroComercial
+} from '../screens/comercial.js';
+import { toggleLotePublicacionQr } from '../screens/trazabilidad.js';
+import {
+  toggleRecoveryPanel,
+  switchAuthTab,
+  handleLoginSubmit,
+  handleRecoverySubmit,
+  selectInitialOrientation,
+  startFirstTimeFromA02
+} from '../screens/acceso.js';
 
 /**
  * Cierra la capa indicada antes de ejecutar la accion.
@@ -18,7 +66,7 @@ const CooperaLote = (global.CooperaLote = global.CooperaLote || {});
 export function cerrarCapa(capa) {
   switch (capa) {
     case 'modal':
-      CooperaLote.closeModal?.();
+      closeModal();
       break;
     case 'quick-action':
       CooperaLote.toggleQuickActionDrop?.(false);
@@ -27,7 +75,7 @@ export function cerrarCapa(capa) {
       CooperaLote.toggleP01ActionDrop?.(false);
       break;
     case 'mobile-sheet':
-      CooperaLote.toggleMobileSheet?.(false);
+      toggleMobileSheet(false);
       break;
     case 'space':
       document.getElementById('navbarSpaceDropdown')?.classList.remove('is-open');
@@ -42,65 +90,65 @@ export function cerrarCapa(capa) {
 
 export const ACCIONES = {
   'navigate-to': (d) => {
-    if (d.role) CooperaLote.setRole?.(d.role);
-    if (d.authTab) CooperaLote.switchAuthTab?.(d.authTab);
-    CooperaLote.navigateTo?.(d.target);
+    if (d.role) setRole(d.role);
+    if (d.authTab) switchAuthTab(d.authTab);
+    navigateTo(d.target);
   },
   'switch-workspace': (d) => CooperaLote.switchWorkspace?.(d.role),
-  'open-guide': (d) => CooperaLote.openApicolaGuideModal?.(d.tab || 'productor'),
-  'switch-guide-tab': (d) => CooperaLote.switchGuideTab?.(d.tab),
-  'close-modal': () => CooperaLote.closeModal?.(),
+  'open-guide': (d) => openApicolaGuideModal(d.tab || 'productor'),
+  'switch-guide-tab': (d) => switchGuideTab(d.tab),
+  'close-modal': () => closeModal(),
   'toggle-sidebar': () => document.getElementById('appSidebar')?.classList.toggle('mobile-open'),
   'hide-beelin': () => {
     const bubble = document.getElementById('beelinSpeechBubble');
     if (bubble) bubble.style.display = 'none';
   },
-  'open-create-space': () => CooperaLote.openCreateSpaceModal?.(),
-  'open-check-invite': () => CooperaLote.openCheckInviteModal?.(),
-  'open-profile': () => CooperaLote.openProfileModal?.(),
-  'open-adjust': () => CooperaLote.openAjusteModal?.(),
-  'open-team-invite': () => CooperaLote.openInviteMemberModal?.(),
-  'open-new-productor': () => CooperaLote.openNewProductorModal?.(),
-  'open-new-client': () => CooperaLote.openNewClienteModal?.(),
-  'open-vincular-productor': (d) => CooperaLote.openVincularProductorModal?.(d.id),
-  'open-productor-ficha': (d) => CooperaLote.openProductorFichaModal?.(d.id),
+  'open-create-space': () => openCreateSpaceModal(),
+  'open-check-invite': () => openCheckInviteModal(),
+  'open-profile': () => openProfileModal(),
+  'open-adjust': () => openAjusteModal(),
+  'open-team-invite': () => openInviteMemberModal(),
+  'open-new-productor': () => openNewProductorModal(),
+  'open-new-client': () => openNewClienteModal(),
+  'open-vincular-productor': (d) => openVincularProductorModal(d.id),
+  'open-productor-ficha': (d) => openProductorFichaModal(d.id),
   'open-ticket': (d) =>
-    CooperaLote.openViewTicketModal?.({
+    openViewTicketModal({
       folio: d.folio,
       fecha: d.fecha,
       tipo: d.tipo,
       kg: Number(d.kg) || 0,
       origen: d.origen
     }),
-  'toggle-lote-publicacion': (d) => CooperaLote.toggleLotePublicacionQr?.(d.publicar === 'true'),
-  'logout': () => CooperaLote.logout?.(),
-  'show-toast': (d) => CooperaLote.showToast?.(d.message),
+  'toggle-lote-publicacion': (d) => toggleLotePublicacionQr(d.publicar === 'true'),
+  'logout': () => logout(),
+  'show-toast': (d) => showToast(d.message),
   'reset-simulation': (d) => {
     CooperaLote.resetSimulation?.();
-    if (d.target) CooperaLote.navigateTo?.(d.target);
+    if (d.target) navigateTo(d.target);
   },
-  'start-first-time': () => CooperaLote.startFirstTimeFromA02?.(),
+  'start-first-time': () => startFirstTimeFromA02(),
   'activate-space': (d) => CooperaLote.activateAdditionalSpace?.(d.id),
-  'select-orientation': (d) => CooperaLote.selectInitialOrientation?.(d.orientacion),
-  'toggle-recovery': (d) => CooperaLote.toggleRecoveryPanel?.(d.force === 'true'),
+  'select-orientation': (d) => selectInitialOrientation(d.orientacion),
+  'toggle-recovery': (d) => toggleRecoveryPanel(d.force === 'true'),
   'apply-flor-filter': (d) => CooperaLote.applyFlorFilter?.(d.tipo),
   'toggle-sidebar-group': (d) => CooperaLote.toggleSidebarGroup?.(d.id),
   'toggle-quick-action': () => CooperaLote.toggleQuickActionDrop?.(),
   'toggle-p01-action': () => CooperaLote.toggleP01ActionDrop?.(),
   'toggle-filter-drop': () => CooperaLote.toggleFilterDrop?.(),
-  'toggle-mobile-sheet': (d) => CooperaLote.toggleMobileSheet?.(d.force === 'true'),
-  'toggle-user-menu': () => CooperaLote.toggleUserMenu?.(),
-  'toggle-space-dropdown': () => CooperaLote.toggleSpaceDropdown?.(),
-  'toggle-beelin': () => CooperaLote.toggleBeelinAssistant?.(),
-  'open-beelin-help': () => CooperaLote.openBeelinHelp?.(),
-  'adjust-stepper': (d) => CooperaLote.adjustStepper?.(d.input, Number(d.delta) || 0),
-  'set-stepper': (d) => CooperaLote.setStepperVal?.(d.input, Number(d.val) || 0),
-  'sync-offline-record': (d) => CooperaLote.syncOfflineRecord?.(d.id),
-  'sync-all-offline': () => CooperaLote.syncAllOfflineQueue?.(),
-  'new-pedido': () => CooperaLote.submitNuevoPedidoComercial?.(),
-  'confirm-despacho': (d) => CooperaLote.confirmarDespachoComercial?.(d.id),
-  'register-payment': (d) => CooperaLote.registrarCobroComercial?.(d.id),
-  'save-draft': (d) => CooperaLote.guardarBorradorOffline?.(d.tipo, d.detalle, d.payload),
+  'toggle-mobile-sheet': (d) => toggleMobileSheet(d.force === 'true'),
+  'toggle-user-menu': () => toggleUserMenu(),
+  'toggle-space-dropdown': () => toggleSpaceDropdown(),
+  'toggle-beelin': () => toggleBeelinAssistant(),
+  'open-beelin-help': () => openBeelinHelp(),
+  'adjust-stepper': (d) => adjustStepper(d.input, Number(d.delta) || 0),
+  'set-stepper': (d) => setStepperVal(d.input, Number(d.val) || 0),
+  'sync-offline-record': (d) => syncOfflineRecord(d.id),
+  'sync-all-offline': () => syncAllOfflineQueue(),
+  'new-pedido': () => submitNuevoPedidoComercial(),
+  'confirm-despacho': (d) => confirmarDespachoComercial(d.id),
+  'register-payment': (d) => registrarCobroComercial(d.id),
+  'save-draft': (d) => guardarBorradorOffline(d.tipo, d.detalle, d.payload),
   'save-draft-cosecha': (d) => {
     const kg = document.getElementById(d.kgField)?.value || d.default;
     const detalle = `${kg} ${d.unidad}`;
@@ -111,16 +159,15 @@ export const ACCIONES = {
       tipo: d.payloadTipo,
       procedencia: document.getElementById(d.payloadProcedencia)?.value
     };
-    CooperaLote.guardarBorradorOffline?.(d.tipo, detalle, payload);
+    guardarBorradorOffline(d.tipo, detalle, payload);
   },
   'confirm-recepcion': (d) => {
     const kg = document.getElementById(d.kgField)?.value ?? '';
     const motivo = document.getElementById(d.motivoField)?.value ?? '';
-    CooperaLote.aceptarRecepcionBascula?.(d.id, kg, motivo);
+    aceptarRecepcionBascula(d.id, kg, motivo);
   },
-  'recalc-pedido-preview': () => CooperaLote.recalcPedidoPreview?.(),
-  'bascula-weight-change': (d) =>
-    CooperaLote.onBasculaWeightChange?.(d.id, Number(d.declared) || 0, d.value),
+  'recalc-pedido-preview': () => recalcPedidoPreview(),
+  'bascula-weight-change': (d) => onBasculaWeightChange(d.id, Number(d.declared) || 0, d.value),
   'toggle-password': (d) => {
     const campo = document.getElementById(d.field);
     if (!campo) return;
@@ -136,8 +183,8 @@ export const ACCIONES = {
  * formulario completo al manejador.
  */
 export const FORMULARIOS = {
-  'submit-cosecha': (formulario) => CooperaLote.submitNuevaCosecha?.(formulario),
-  'submit-entrega': (formulario) => CooperaLote.submitNuevaEntrega?.(formulario),
-  'submit-login': (formulario) => CooperaLote.handleLoginSubmit?.(formulario),
-  'submit-recovery': (formulario) => CooperaLote.handleRecoverySubmit?.(formulario)
+  'submit-cosecha': (formulario) => submitNuevaCosecha(formulario),
+  'submit-entrega': (formulario) => submitNuevaEntrega(formulario),
+  'submit-login': (formulario) => handleLoginSubmit(formulario),
+  'submit-recovery': (formulario) => handleRecoverySubmit(formulario)
 };
