@@ -1,6 +1,7 @@
 import { getStore } from '../data/estado.js';
 import { escapeHtml } from '../core/html.js';
 import { ICONS } from '../core/icons.js';
+import { statCard, statsGrid, tabla } from '../ui/componentes.js';
 
 /**
  * CooperaLote - Pantallas de Operación y Acopio (Organización)
@@ -41,31 +42,36 @@ export const renderO01 = function (_variant) {
         </div>
 
         <!-- Métricas de Balance Estricto Reactivas -->
-        <div class="stats-grid">
-          <div class="stat-card" style="border-top: 3px solid #0F3D30;">
-            <div class="stat-label">Entradas del periodo</div>
-            <div class="stat-value">${totalEntradas.toFixed(2)} <span class="unit">kg</span></div>
-            <div class="stat-sub">${store.organizacion.recepcionesHistorial.length} entrega(s) pesada(s)</div>
-          </div>
-
-          <div class="stat-card" style="border-top: 3px solid #C59B27;">
-            <div class="stat-label">Salidas comerciales</div>
-            <div class="stat-value">${totalSalidas.toFixed(2)} <span class="unit">kg</span></div>
-            <div class="stat-sub">${(store.organizacion.salidasHistorial || []).length} despacho(s) registrados</div>
-          </div>
-
-          <div class="stat-card" style="border-top: 3px solid #10B981;">
-            <div class="stat-label">Existencia física al corte</div>
-            <div class="stat-value">${bodegaKg.toFixed(2)} <span class="unit">kg</span></div>
-            <div class="stat-sub">En tanques de almacenamiento</div>
-          </div>
-
-          <div class="stat-card" style="border-top: 3px solid #475569;">
-            <div class="stat-label">Disponible para nuevas ventas</div>
-            <div class="stat-value">${(bodegaKg - (store.organizacion.comprometidoKg || 0)).toFixed(2)} <span class="unit">kg</span></div>
-            <div class="stat-sub">0.00 kg comprometidos actualmente</div>
-          </div>
-        </div>
+        ${statsGrid([
+          statCard({
+            etiqueta: 'Entradas del periodo',
+            valor: totalEntradas.toFixed(2),
+            unidad: 'kg',
+            detalle: `${store.organizacion.recepcionesHistorial.length} entrega(s) pesada(s)`,
+            acento: '#0F3D30'
+          }),
+          statCard({
+            etiqueta: 'Salidas comerciales',
+            valor: totalSalidas.toFixed(2),
+            unidad: 'kg',
+            detalle: `${(store.organizacion.salidasHistorial || []).length} despacho(s) registrados`,
+            acento: '#C59B27'
+          }),
+          statCard({
+            etiqueta: 'Existencia física al corte',
+            valor: bodegaKg.toFixed(2),
+            unidad: 'kg',
+            detalle: 'En tanques de almacenamiento',
+            acento: '#10B981'
+          }),
+          statCard({
+            etiqueta: 'Disponible para nuevas ventas',
+            valor: (bodegaKg - (store.organizacion.comprometidoKg || 0)).toFixed(2),
+            unidad: 'kg',
+            detalle: `${(store.organizacion.comprometidoKg || 0).toFixed(2)} kg comprometidos actualmente`,
+            acento: '#475569'
+          })
+        ])}
 
         <!-- Bandeja de Tareas Operativas Pendientes -->
         <div class="card p01-card-watermark" style="margin-bottom: 24px;">
@@ -100,30 +106,19 @@ export const renderO01 = function (_variant) {
             <h3 class="card-title">Lotes activos en almacén</h3>
             <button class="btn-secondary btn-sm" data-action="navigate-to" data-target="O04">Ver detalle de lotes</button>
           </div>
-          <div class="table-container">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Lote</th>
-                  <th>Producto</th>
-                  <th>Volumen Inicial</th>
-                  <th>Despachado</th>
-                  <th>Saldo Disponible</th>
-                  <th>Condición</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><strong>${escapeHtml((store.organizacion.lotesList || [])[0]?.id || 'LOT-0001')}</strong></td>
-                  <td>Miel Multiflora Chenes Extra</td>
-                  <td>${totalEntradas.toFixed(2)} kg</td>
-                  <td>${totalSalidas.toFixed(2)} kg</td>
-                  <td><strong style="color: #0F3D30;">${bodegaKg.toFixed(2)} kg</strong></td>
-                  <td><span class="${bodegaKg > 0 ? 'p01-badge-success' : 'badge badge-warning'}">${bodegaKg > 0 ? 'Aprobado para venta' : 'Esperando acopio en báscula'}</span></td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+          ${tabla({
+            columnas: ['Lote', 'Producto', 'Volumen Inicial', 'Despachado', 'Saldo Disponible', 'Condición'],
+            filas: [
+              `<tr>
+                <td><strong>${escapeHtml((store.organizacion.lotesList || [])[0]?.id || 'LOT-0001')}</strong></td>
+                <td>Miel Multiflora Chenes Extra</td>
+                <td>${totalEntradas.toFixed(2)} kg</td>
+                <td>${totalSalidas.toFixed(2)} kg</td>
+                <td><strong style="color: #0F3D30;">${bodegaKg.toFixed(2)} kg</strong></td>
+                <td><span class="${bodegaKg > 0 ? 'p01-badge-success' : 'badge badge-warning'}">${bodegaKg > 0 ? 'Aprobado para venta' : 'Esperando acopio en báscula'}</span></td>
+              </tr>`
+            ]
+          })}
         </div>
       </div>
     `;
@@ -156,41 +151,35 @@ export const renderO02 = function (variant) {
         </div>
 
         <div class="card">
-          <div class="table-container">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>ID</th>
-                  <th>Nombre del productor</th>
-                  <th>Procedencia</th>
-                  <th>Aportación acumulada</th>
-                  <th>Acceso al sistema</th>
-                  <th>Acciones</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${list.map(prod => `
-                  <tr>
-                    <td><strong style="font-family: var(--font-mono); color: var(--jade-selva);">${escapeHtml(prod.id)}</strong></td>
-                    <td><strong>${escapeHtml(prod.nombre)}</strong></td>
-                    <td>${escapeHtml(prod.ubicacion)}</td>
-                    <td><strong style="font-family: var(--font-mono);">${(prod.aportacionKg || 0).toFixed(2)} kg</strong></td>
-                    <td>
-                      <span class="${prod.accesoVinculado || prod.estado === 'Cuenta vinculada' ? 'badge badge-success' : 'badge badge-warning'}">
-                        ${prod.accesoVinculado || prod.estado === 'Cuenta vinculada' ? 'Acceso vinculado' : 'Sólo en padrón (Sin acceso)'}
-                      </span>
-                    </td>
-                    <td style="display: flex; gap: 6px;">
-                      <button class="btn-secondary btn-sm" data-action="open-productor-ficha" data-id="${prod.id}">Ficha</button>
-                      ${!prod.accesoVinculado && prod.estado !== 'Cuenta vinculada' ? `
-                        <button class="btn-primary btn-sm" data-action="open-vincular-productor" data-id="${prod.id}">Vincular acceso</button>
-                      ` : ''}
-                    </td>
-                  </tr>
-                `).join('')}
-              </tbody>
-            </table>
-          </div>
+          ${tabla({
+            columnas: [
+              'ID',
+              'Nombre del productor',
+              'Procedencia',
+              'Aportación acumulada',
+              'Acceso al sistema',
+              'Acciones'
+            ],
+            filas: list.map(prod => `
+              <tr>
+                <td><strong style="font-family: var(--font-mono); color: var(--jade-selva);">${escapeHtml(prod.id)}</strong></td>
+                <td><strong>${escapeHtml(prod.nombre)}</strong></td>
+                <td>${escapeHtml(prod.ubicacion)}</td>
+                <td><strong style="font-family: var(--font-mono);">${(prod.aportacionKg || 0).toFixed(2)} kg</strong></td>
+                <td>
+                  <span class="${prod.accesoVinculado || prod.estado === 'Cuenta vinculada' ? 'badge badge-success' : 'badge badge-warning'}">
+                    ${prod.accesoVinculado || prod.estado === 'Cuenta vinculada' ? 'Acceso vinculado' : 'Sólo en padrón (Sin acceso)'}
+                  </span>
+                </td>
+                <td style="display: flex; gap: 6px;">
+                  <button class="btn-secondary btn-sm" data-action="open-productor-ficha" data-id="${prod.id}">Ficha</button>
+                  ${!prod.accesoVinculado && prod.estado !== 'Cuenta vinculada' ? `
+                    <button class="btn-primary btn-sm" data-action="open-vincular-productor" data-id="${prod.id}">Vincular acceso</button>
+                  ` : ''}
+                </td>
+              </tr>
+            `)
+          })}
         </div>
       </div>
     `;
@@ -325,42 +314,39 @@ export const renderO03 = function (variant) {
             </div>
             <span class="space-row-tag">Existencia actual: ${store.organizacion.bodegaKg.toFixed(2)} kg</span>
           </div>
-          <div class="table-container">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Folio</th>
-                  <th>Productor</th>
-                  <th>Origen</th>
-                  <th>Fecha</th>
-                  <th>Peso declarado</th>
-                  <th>Peso recibido</th>
-                  <th>Estado</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${(store.organizacion.recepcionesHistorial || []).length === 0 ? `
-                  <tr>
-                    <td colspan="7" style="text-align: center; padding: 22px; color: var(--muted);">Aún no hay entregas confirmadas en este periodo.</td>
-                  </tr>
-                ` : store.organizacion.recepcionesHistorial.map(h => `
-                  <tr>
-                    <td><strong style="color: var(--jade-selva); font-family: var(--font-mono);">${escapeHtml(h.id)}</strong></td>
-                    <td>${escapeHtml(h.productor)}</td>
-                    <td>${escapeHtml(h.procedencia || 'Othón P. Blanco')}</td>
-                    <td>${escapeHtml(h.fecha)}</td>
-                    <td>${(h.kgDeclarados || h.kgBascula).toFixed(2)} kg</td>
-                    <td><strong style="color: var(--jade-selva); font-family: var(--font-mono);">${h.kgBascula.toFixed(2)} kg</strong></td>
-                    <td>
-                      <span class="${h.estado === 'Recibida' || h.estado === 'Aceptada en bodega' ? 'p01-badge-success' : 'badge badge-warning'}">
-                        ${escapeHtml(h.estado)}
-                      </span>
-                    </td>
-                  </tr>
-                `).join('')}
-              </tbody>
-            </table>
-          </div>
+          ${tabla({
+            columnas: [
+              'Folio',
+              'Productor',
+              'Origen',
+              'Fecha',
+              'Peso declarado',
+              'Peso recibido',
+              'Estado'
+            ],
+            filas:
+              (store.organizacion.recepcionesHistorial || []).length === 0
+                ? [
+                    `<tr>
+                      <td colspan="7" style="text-align: center; padding: 22px; color: var(--muted);">Aún no hay entregas confirmadas en este periodo.</td>
+                    </tr>`
+                  ]
+                : store.organizacion.recepcionesHistorial.map(h => `
+                    <tr>
+                      <td><strong style="color: var(--jade-selva); font-family: var(--font-mono);">${escapeHtml(h.id)}</strong></td>
+                      <td>${escapeHtml(h.productor)}</td>
+                      <td>${escapeHtml(h.procedencia || 'Othón P. Blanco')}</td>
+                      <td>${escapeHtml(h.fecha)}</td>
+                      <td>${(h.kgDeclarados || h.kgBascula).toFixed(2)} kg</td>
+                      <td><strong style="color: var(--jade-selva); font-family: var(--font-mono);">${h.kgBascula.toFixed(2)} kg</strong></td>
+                      <td>
+                        <span class="${h.estado === 'Recibida' || h.estado === 'Aceptada en bodega' ? 'p01-badge-success' : 'badge badge-warning'}">
+                          ${escapeHtml(h.estado)}
+                        </span>
+                      </td>
+                    </tr>
+                  `)
+          })}
         </div>
       </div>
     `;
@@ -400,22 +386,11 @@ export const renderO04 = function () {
               <button class="btn-primary btn-sm" data-action="navigate-to" data-target="O03">Ir a báscula de recepción →</button>
             </div>
           ` : `
-            <div class="table-container">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>Productor</th>
-                    <th>Entrega</th>
-                    <th>Fecha</th>
-                    <th>Aportación</th>
-                    <th>% del Lote</th>
-                    <th>Calidad / Humedad</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${recepciones.map(rec => {
-                    const pct = totalRecibido > 0 ? ((rec.kgBascula / totalRecibido) * 100).toFixed(1) : '100.0';
-                    return `
+            ${tabla({
+              columnas: ['Productor', 'Entrega', 'Fecha', 'Aportación', '% del Lote', 'Calidad / Humedad'],
+              filas: recepciones.map(rec => {
+                const pct = totalRecibido > 0 ? ((rec.kgBascula / totalRecibido) * 100).toFixed(1) : '100.0';
+                return `
                       <tr>
                         <td><strong>${escapeHtml(rec.productor)}</strong></td>
                         <td><span style="font-family: var(--font-mono); color: var(--jade-selva); font-weight: 700;">${escapeHtml(rec.id)}</span></td>
@@ -425,28 +400,30 @@ export const renderO04 = function () {
                         <td>${rec.humedad || 18.2}% de humedad (criterio declarado por la organización)</td>
                       </tr>
                     `;
-                  }).join('')}
-                </tbody>
-              </table>
-            </div>
+              })
+            })}
           `}
         </div>
 
         <!-- Estado Físico y Movimientos del Lote -->
-        <div class="stats-grid">
-          <div class="stat-card">
-            <div class="stat-label">Volumen acopiado en lote</div>
-            <div class="stat-value">${totalRecibido.toFixed(2)} <span class="unit">kg</span></div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-label">Despachado en ventas</div>
-            <div class="stat-value">${totalDespachado.toFixed(2)} <span class="unit">kg</span></div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-label">Existencia actual en tanque</div>
-            <div class="stat-value" style="color: var(--primary);">${bodegaActual.toFixed(2)} <span class="unit">kg</span></div>
-          </div>
-        </div>
+        ${statsGrid([
+          statCard({
+            etiqueta: 'Volumen acopiado en lote',
+            valor: totalRecibido.toFixed(2),
+            unidad: 'kg'
+          }),
+          statCard({
+            etiqueta: 'Despachado en ventas',
+            valor: totalDespachado.toFixed(2),
+            unidad: 'kg'
+          }),
+          statCard({
+            etiqueta: 'Existencia actual en tanque',
+            valor: bodegaActual.toFixed(2),
+            unidad: 'kg',
+            colorValor: 'color: var(--primary);'
+          })
+        ])}
       </div>
     `;
   };
@@ -482,23 +459,33 @@ export const renderO05 = function (variant) {
         ` : ''}
 
         <!-- Triple Saldo Reactivo del Sistema -->
-        <div class="stats-grid">
-          <div class="stat-card" style="border-top: 3px solid #0F3D30;">
-            <div class="stat-label">1. Existencia física en bodega</div>
-            <div class="stat-value">${bodegaKg.toFixed(2)} <span class="unit">kg</span></div>
-            <div class="stat-sub">Pesaje real en tanques</div>
-          </div>
-          <div class="stat-card" style="border-top: 3px solid #C59B27;">
-            <div class="stat-label">2. Comprometido en pedidos</div>
-            <div class="stat-value">0.00 <span class="unit">kg</span></div>
-            <div class="stat-sub">Sin apartados pendientes</div>
-          </div>
-          <div class="stat-card" style="border-top: 3px solid #10B981;">
-            <div class="stat-label">3. Disponible para nuevas ventas</div>
-            <div class="stat-value" style="color: #0F3D30;">${bodegaKg.toFixed(2)} <span class="unit">kg</span></div>
-            <div class="stat-sub">Existencia menos compromisos</div>
-          </div>
-        </div>
+        ${statsGrid([
+          statCard({
+            etiqueta: '1. Existencia física en bodega',
+            valor: bodegaKg.toFixed(2),
+            unidad: 'kg',
+            detalle: 'Pesaje real en tanques',
+            acento: '#0F3D30'
+          }),
+          statCard({
+            etiqueta: '2. Comprometido en pedidos',
+            valor: (store.organizacion.comprometidoKg || 0).toFixed(2),
+            unidad: 'kg',
+            detalle:
+              (store.organizacion.comprometidoKg || 0) > 0
+                ? 'Volumen apartado en pedidos confirmados'
+                : 'Sin apartados pendientes',
+            acento: '#C59B27'
+          }),
+          statCard({
+            etiqueta: '3. Disponible para nuevas ventas',
+            valor: (bodegaKg - (store.organizacion.comprometidoKg || 0)).toFixed(2),
+            unidad: 'kg',
+            detalle: 'Existencia menos compromisos',
+            acento: '#10B981',
+            colorValor: 'color: #0F3D30;'
+          })
+        ])}
 
         <!-- Kardex de Movimientos Vinculados -->
         <div class="card p01-card-watermark">
@@ -506,42 +493,31 @@ export const renderO05 = function (variant) {
             <h3 class="card-title">Bitácora de movimientos vinculados</h3>
             <span class="space-row-tag">Trazabilidad completa</span>
           </div>
-          <div class="table-container">
-            <table class="data-table">
-              <thead>
+          ${tabla({
+            columnas: ['Folio', 'Fecha', 'Tipo', 'Origen / Vínculo', 'Cambio', 'Saldo'],
+            filas: [
+              ...(store.organizacion.salidasHistorial || []).map(sal => `
                 <tr>
-                  <th>Folio</th>
-                  <th>Fecha</th>
-                  <th>Tipo</th>
-                  <th>Origen / Vínculo</th>
-                  <th>Cambio</th>
-                  <th>Saldo</th>
+                  <td><strong>${escapeHtml(sal.id)}</strong></td>
+                  <td>${escapeHtml(sal.fecha)}</td>
+                  <td><span class="space-row-tag">Salida comercial</span></td>
+                  <td>${escapeHtml(sal.detalle)} (${escapeHtml(sal.cliente)})</td>
+                  <td style="color: #DC2626; font-weight: 800;">-${sal.kg.toFixed(2)} kg</td>
+                  <td><strong>${bodegaKg.toFixed(2)} kg</strong></td>
                 </tr>
-              </thead>
-              <tbody>
-                ${(store.organizacion.salidasHistorial || []).map(sal => `
-                  <tr>
-                    <td><strong>${escapeHtml(sal.id)}</strong></td>
-                    <td>${escapeHtml(sal.fecha)}</td>
-                    <td><span class="space-row-tag">Salida comercial</span></td>
-                    <td>${escapeHtml(sal.detalle)} (${escapeHtml(sal.cliente)})</td>
-                    <td style="color: #DC2626; font-weight: 800;">-${sal.kg.toFixed(2)} kg</td>
-                    <td><strong>${bodegaKg.toFixed(2)} kg</strong></td>
-                  </tr>
-                `).join('')}
-                ${store.organizacion.recepcionesHistorial.map(rec => `
-                  <tr>
-                    <td><strong>${escapeHtml(rec.id)}</strong></td>
-                    <td>${escapeHtml(rec.fecha)}</td>
-                    <td><span class="p01-badge-success">Entrada acopio</span></td>
-                    <td>Entrega recibida (${escapeHtml(rec.productor)})</td>
-                    <td style="color: #0F3D30; font-weight: 800;">+${rec.kgBascula.toFixed(2)} kg</td>
-                    <td><strong>${(bodegaKg + (store.organizacion.salidasHistorial?.[0]?.kg || 0)).toFixed(2)} kg</strong></td>
-                  </tr>
-                `).join('')}
-              </tbody>
-            </table>
-          </div>
+              `),
+              ...store.organizacion.recepcionesHistorial.map(rec => `
+                <tr>
+                  <td><strong>${escapeHtml(rec.id)}</strong></td>
+                  <td>${escapeHtml(rec.fecha)}</td>
+                  <td><span class="p01-badge-success">Entrada acopio</span></td>
+                  <td>Entrega recibida (${escapeHtml(rec.productor)})</td>
+                  <td style="color: #0F3D30; font-weight: 800;">+${rec.kgBascula.toFixed(2)} kg</td>
+                  <td><strong>${(bodegaKg + (store.organizacion.salidasHistorial?.[0]?.kg || 0)).toFixed(2)} kg</strong></td>
+                </tr>
+              `)
+            ]
+          })}
         </div>
       </div>
     `;
@@ -566,36 +542,30 @@ export const renderO06 = function () {
             <h3 class="card-title">Archivos y comprobantes vinculados</h3>
             <span class="badge badge-neutral">${evidencias.length} documento(s)</span>
           </div>
-          <div class="table-container">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Archivo</th>
-                  <th>Tipo</th>
-                  <th>Registro vinculado</th>
-                  <th>Autor y fecha</th>
-                  <th>Estado de revisión</th>
-                  <th>Privacidad</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${evidencias.map(ev => `
-                  <tr>
-                    <td><strong>${escapeHtml(ev.archivo)}</strong></td>
-                    <td>${escapeHtml(ev.tipo)}</td>
-                    <td><span style="font-family: var(--font-mono); font-weight: 700; color: var(--jade-selva);">${escapeHtml(ev.vinculo)}</span></td>
-                    <td>${escapeHtml(ev.autor)} · ${escapeHtml(ev.fecha)}</td>
-                    <td>
-                      <span class="badge ${ev.estadoRevision === 'Revisado' ? 'badge-success' : 'badge-warning'}">
-                        ${escapeHtml(ev.estadoRevision)}
-                      </span>
-                    </td>
-                    <td><span class="badge badge-info">${escapeHtml(ev.privacidad)}</span></td>
-                  </tr>
-                `).join('')}
-              </tbody>
-            </table>
-          </div>
+          ${tabla({
+            columnas: [
+              'Archivo',
+              'Tipo',
+              'Registro vinculado',
+              'Autor y fecha',
+              'Estado de revisión',
+              'Privacidad'
+            ],
+            filas: evidencias.map(ev => `
+              <tr>
+                <td><strong>${escapeHtml(ev.archivo)}</strong></td>
+                <td>${escapeHtml(ev.tipo)}</td>
+                <td><span style="font-family: var(--font-mono); font-weight: 700; color: var(--jade-selva);">${escapeHtml(ev.vinculo)}</span></td>
+                <td>${escapeHtml(ev.autor)} · ${escapeHtml(ev.fecha)}</td>
+                <td>
+                  <span class="badge ${ev.estadoRevision === 'Revisado' ? 'badge-success' : 'badge-warning'}">
+                    ${escapeHtml(ev.estadoRevision)}
+                  </span>
+                </td>
+                <td><span class="badge badge-info">${escapeHtml(ev.privacidad)}</span></td>
+              </tr>
+            `)
+          })}
         </div>
       </div>
     `;

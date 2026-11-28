@@ -42,7 +42,8 @@ src/
               escenarios de arranque y la API de estado que consume la interfaz.
   app/        Registro unico de pantallas, contrato de acciones, mecanismo de
               delegacion, router y operaciones de negocio.
-  ui/         Interfaz: modales, avisos, panel de BeeLin, pasos y desplegables.
+  ui/         Interfaz: modales, avisos, panel de BeeLin, pasos, desplegables y
+              componentes reutilizables (statCard, statsGrid, tabla, estadoVacio, ticket).
   screens/    Los 25 renderizadores, agrupados por area, con exportaciones
               nombradas; index.js los reune en el registro.
   assistant/  (en construccion) Motor de intenciones conversacional.
@@ -77,6 +78,25 @@ que el usuario puede provocar— vive aparte, en `src/app/acciones.js`, para pod
 verificarse sin navegador. `tests/delegacion.test.js` falla si reaparece un
 manejador en linea, si se usa una accion que no existe en el contrato, o si
 queda una accion que nadie invoca.
+
+### Los componentes se extraen sin cambiar un pixel
+
+Las piezas repetidas de las plantillas (tarjetas de indicador, tablas, estados
+vacios, comprobantes) viven en `src/ui/componentes.js`. Para que la extraccion
+fuese segura se construyo una comprobacion objetiva:
+
+```
+node tools/capturar-pantallas.mjs antes.json
+# ... refactor ...
+node tools/capturar-pantallas.mjs antes.json despues.json
+```
+
+La herramienta renderiza las 25 pantallas con un estado determinista y compara
+el HTML resultante. Durante la extraccion dio **"25 pantallas identicas"**, lo que
+demonstra que el cambio fue solo de codigo. Ese mismo mecanismo es el que
+permitio corregir, despues, los errores de contenido que la extraccion destapo
+(una entrega "Recibida" se mostraba en ambar y un integrante con invitacion
+pendiente aparecia como "Activo").
 
 ### Reglas de dependencia (se respetan en este orden)
 
@@ -166,7 +186,7 @@ Los módulos ES no se cargan desde `file://`, por lo que **hay que servir el pro
 |---|---|---|
 | 0 | Red de seguridad: versionado, ESLint, Prettier, pruebas, ADR | Completada |
 | 1 | Flujo: núcleo de dominio, puerto de persistencia, bitácora completa, registro único de pantallas | Completada |
-| 2 | Arquitectura: módulos ES, delegación de eventos, componentes reutilizables | **Módulos y delegación completados**; falta extraer los componentes reutilizables de las plantillas |
+| 2 | Arquitectura: módulos ES, delegación de eventos, componentes reutilizables | **Completada** |
 | 3 | CSS: capas, eliminación de `!important`, unificación de métricas, impresión | **Parcial**: bugs y CSS muerto resueltos; falta partir en capas y reducir los `!important` |
 | 4 | Pulido: accesibilidad, estados de §5, rol Revisión, exportación real | Pendiente |
 

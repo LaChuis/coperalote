@@ -3,6 +3,7 @@ import { getStore } from '../data/estado.js';
 import { escapeHtml } from '../core/html.js';
 import { ICONS } from '../core/icons.js';
 import { showToast } from '../ui/interfaz.js';
+import { statCard, statsGrid, tabla, estadoVacio } from '../ui/componentes.js';
 import { navigateTo } from '../app/app.js';
 import {
   crearPedido,
@@ -124,31 +125,33 @@ export const renderV01 = function () {
         </div>
 
         <!-- Métricas Comerciales Reactivas -->
-        <div class="stats-grid">
-          <div class="stat-card">
-            <div class="stat-label">Pedidos por despachar</div>
-            <div class="stat-value">${porPreparar} <span class="unit">activos</span></div>
-            <div class="stat-sub">${porPreparar === 0 ? 'Despachos al día' : 'Pendientes de almacén'}</div>
-          </div>
-
-          <div class="stat-card">
-            <div class="stat-label">Volumen comprometido</div>
-            <div class="stat-value">${kgPendientes.toFixed(2)} <span class="unit">kg</span></div>
-            <div class="stat-sub">En espera de salida física</div>
-          </div>
-
-          <div class="stat-card">
-            <div class="stat-label">Cobros por registrar</div>
-            <div class="stat-value" style="color: var(--accent);">$${porCobrar.toLocaleString('es-MX', { minimumFractionDigits: 2 })} <span class="unit">MXN</span></div>
-            <div class="stat-sub">Saldo pendiente de clientes</div>
-          </div>
-
-          <div class="stat-card">
-            <div class="stat-label">Ventas confirmadas</div>
-            <div class="stat-value">$${totalFacturado.toLocaleString('es-MX', { minimumFractionDigits: 2 })} <span class="unit">MXN</span></div>
-            <div class="stat-sub">$${totalCobrado.toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN cobrados</div>
-          </div>
-        </div>
+        ${statsGrid([
+          statCard({
+            etiqueta: 'Pedidos por despachar',
+            valor: porPreparar,
+            unidad: 'activos',
+            detalle: porPreparar === 0 ? 'Despachos al día' : 'Pendientes de almacén'
+          }),
+          statCard({
+            etiqueta: 'Volumen comprometido',
+            valor: kgPendientes.toFixed(2),
+            unidad: 'kg',
+            detalle: 'En espera de salida física'
+          }),
+          statCard({
+            etiqueta: 'Cobros por registrar',
+            valor: `$${porCobrar.toLocaleString('es-MX', { minimumFractionDigits: 2 })}`,
+            unidad: 'MXN',
+            detalle: 'Saldo pendiente de clientes',
+            colorValor: 'color: var(--accent);'
+          }),
+          statCard({
+            etiqueta: 'Ventas confirmadas',
+            valor: `$${totalFacturado.toLocaleString('es-MX', { minimumFractionDigits: 2 })}`,
+            unidad: 'MXN',
+            detalle: `$${totalCobrado.toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN cobrados`
+          })
+        ])}
 
         <!-- Pedidos Recientes -->
         <div class="card">
@@ -162,34 +165,28 @@ export const renderV01 = function () {
               <button class="btn-primary btn-sm" data-action="navigate-to" data-target="V04">+ Levantar primer pedido comercial</button>
             </div>
           ` : `
-            <div class="table-container">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>Folio</th>
-                    <th>Cliente</th>
-                    <th>Volumen / Detalle</th>
-                    <th>Total</th>
-                    <th>Estado Pedido</th>
-                    <th>Estado Entrega</th>
-                    <th>Estado Cobro</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${pedidos.map(p => `
-                    <tr>
-                      <td><strong>${escapeHtml(p.id)}</strong></td>
-                      <td>${escapeHtml(p.cliente)}</td>
-                      <td>${p.unidades} × ${escapeHtml(p.presentacion)} (${p.kgTotales.toFixed(2)} kg)</td>
-                      <td><strong>$${p.totalMxn.toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN</strong></td>
-                      <td><span class="badge badge-success">${escapeHtml(p.estadoPedido)}</span></td>
-                      <td><span class="badge ${p.estadoEntrega.startsWith('Entregado') ? 'badge-success' : 'badge-warning'}">${escapeHtml(p.estadoEntrega)}</span></td>
-                      <td><span class="badge ${p.estadoCobro.startsWith('Liquidado') ? 'badge-success' : 'badge-warning'}">${escapeHtml(p.estadoCobro)}</span></td>
-                    </tr>
-                  `).join('')}
-                </tbody>
-              </table>
-            </div>
+            ${tabla({
+              columnas: [
+                'Folio',
+                'Cliente',
+                'Volumen / Detalle',
+                'Total',
+                'Estado Pedido',
+                'Estado Entrega',
+                'Estado Cobro'
+              ],
+              filas: pedidos.map(p => `
+                <tr>
+                  <td><strong>${escapeHtml(p.id)}</strong></td>
+                  <td>${escapeHtml(p.cliente)}</td>
+                  <td>${p.unidades} × ${escapeHtml(p.presentacion)} (${p.kgTotales.toFixed(2)} kg)</td>
+                  <td><strong>$${p.totalMxn.toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN</strong></td>
+                  <td><span class="badge badge-success">${escapeHtml(p.estadoPedido)}</span></td>
+                  <td><span class="badge ${p.estadoEntrega.startsWith('Entregado') ? 'badge-success' : 'badge-warning'}">${escapeHtml(p.estadoEntrega)}</span></td>
+                  <td><span class="badge ${p.estadoCobro.startsWith('Liquidado') ? 'badge-success' : 'badge-warning'}">${escapeHtml(p.estadoCobro)}</span></td>
+                </tr>
+              `)
+            })}
           `}
         </div>
       </div>
@@ -221,43 +218,37 @@ export const renderV02 = function () {
               <button class="btn-primary btn-sm" data-action="open-new-client">+ Registrar primer cliente</button>
             </div>
           ` : `
-            <div class="table-container">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>Cliente / Razón Social</th>
-                    <th>Tipo</th>
-                    <th>Contacto Principal</th>
-                    <th>Ciudad</th>
-                    <th>Pedidos Activos</th>
-                    <th>Saldo por Cobrar</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${clientes.map(cli => `
-                    <tr>
-                      <td>
-                        <strong>${escapeHtml(cli.nombre)}</strong>
-                        <div style="font-size: 11px; font-family: var(--font-mono); color: var(--muted);">${escapeHtml(cli.id)}</div>
-                      </td>
-                      <td><span class="badge badge-info">${escapeHtml(cli.tipo)}</span></td>
-                      <td>${escapeHtml(cli.contacto)}</td>
-                      <td>${escapeHtml(cli.ciudad)}</td>
-                      <td>
-                        ${cli.pedidosActivos > 0 
-                          ? `<span class="badge badge-warning">${cli.pedidosActivos} activos</span>` 
-                          : '<span style="color: var(--muted); font-size: 12.5px;">0 activos</span>'}
-                      </td>
-                      <td>
-                        ${cli.saldoPorCobrar > 0 
-                          ? `<strong style="color: var(--accent);">$${cli.saldoPorCobrar.toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN</strong>` 
-                          : '<span style="color: var(--muted); font-size: 12.5px;">$0.00 MXN</span>'}
-                      </td>
-                    </tr>
-                  `).join('')}
-                </tbody>
-              </table>
-            </div>
+            ${tabla({
+              columnas: [
+                'Cliente / Razón Social',
+                'Tipo',
+                'Contacto Principal',
+                'Ciudad',
+                'Pedidos Activos',
+                'Saldo por Cobrar'
+              ],
+              filas: clientes.map(cli => `
+                <tr>
+                  <td>
+                    <strong>${escapeHtml(cli.nombre)}</strong>
+                    <div style="font-size: 11px; font-family: var(--font-mono); color: var(--muted);">${escapeHtml(cli.id)}</div>
+                  </td>
+                  <td><span class="badge badge-info">${escapeHtml(cli.tipo)}</span></td>
+                  <td>${escapeHtml(cli.contacto)}</td>
+                  <td>${escapeHtml(cli.ciudad)}</td>
+                  <td>
+                    ${cli.pedidosActivos > 0
+                      ? `<span class="badge badge-warning">${cli.pedidosActivos} activos</span>`
+                      : '<span style="color: var(--muted); font-size: 12.5px;">0 activos</span>'}
+                  </td>
+                  <td>
+                    ${cli.saldoPorCobrar > 0
+                      ? `<strong style="color: var(--accent);">$${cli.saldoPorCobrar.toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN</strong>`
+                      : '<span style="color: var(--muted); font-size: 12.5px;">$0.00 MXN</span>'}
+                  </td>
+                </tr>
+              `)
+            })}
           `}
         </div>
       </div>
@@ -282,11 +273,14 @@ export const renderV03 = function () {
         </div>
 
         ${pedidos.length === 0 ? `
-          <div class="card" style="text-align: center; padding: 40px 20px;">
-            <h3 style="font-size: 17px; font-weight: 800; color: var(--ink); margin-bottom: 8px;">No hay pedidos comerciales activos</h3>
-            <p style="font-size: 13.5px; color: var(--muted); margin: 0 auto 18px; max-width: 440px;">Crea un pedido seleccionando un cliente de la cartera y reservando kilogramos disponibles en bodega.</p>
-            <button class="btn-primary" data-action="navigate-to" data-target="V04">+ Crear primer pedido</button>
-          </div>
+          ${estadoVacio({
+            titulo: 'No hay pedidos comerciales activos',
+            estiloTitulo: 'font-size: 17px; font-weight: 800; color: var(--ink); margin-bottom: 8px;',
+            mensaje:
+              'Crea un pedido seleccionando un cliente de la cartera y reservando kilogramos disponibles en bodega.',
+            accionHtml:
+              '<button class="btn-primary" data-action="navigate-to" data-target="V04">+ Crear primer pedido</button>'
+          })}
         ` : pedidos.map(ped => {
           const restaCobrar = Math.max(0, ped.totalMxn - ped.cobradoMxn);
           return `
@@ -303,26 +297,19 @@ export const renderV03 = function () {
               </div>
 
               <div style="margin: 14px 0;">
-                <table class="data-table">
-                  <thead>
-                    <tr>
-                      <th>Concepto</th>
-                      <th>Presentación</th>
-                      <th>Equivalencia en kg</th>
-                      <th>Precio Unitario</th>
-                      <th>Subtotal</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
+                ${tabla({
+                  envuelta: false,
+                  columnas: ['Concepto', 'Presentación', 'Equivalencia en kg', 'Precio Unitario', 'Subtotal'],
+                  filas: [
+                    `<tr>
                       <td><strong>${escapeHtml(ped.concepto)}</strong></td>
                       <td>${ped.unidades} × ${escapeHtml(ped.presentacion)}</td>
                       <td><strong>${ped.kgTotales.toFixed(2)} kg</strong> netos</td>
                       <td>$${ped.precioUnitario.toFixed(2)} MXN</td>
                       <td><strong>$${ped.totalMxn.toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN</strong></td>
-                    </tr>
-                  </tbody>
-                </table>
+                    </tr>`
+                  ]
+                })}
               </div>
 
               <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; background: var(--surface-alt); padding: 14px; border-radius: var(--radius); margin-top: 14px;">
@@ -454,11 +441,15 @@ export const renderV05 = function () {
 
     if (!ped) {
       return `
-        <div class="card" style="text-align: center; padding: 40px 20px;">
-          <h3 style="font-size: 18px; font-weight: 800; color: var(--ink);">No hay pedidos pendientes de despacho</h3>
-          <p style="font-size: 13.5px; color: var(--muted); margin: 8px auto 18px;">Levanta primero un pedido comercial en V04 para generar su orden de salida de almacén.</p>
-          <button class="btn-primary" data-action="navigate-to" data-target="V04">+ Crear pedido comercial</button>
-        </div>
+        ${estadoVacio({
+          titulo: 'No hay pedidos pendientes de despacho',
+          estiloTitulo: 'font-size: 18px; font-weight: 800; color: var(--ink);',
+          estiloMensaje: 'font-size: 13.5px; color: var(--muted); margin: 8px auto 18px;',
+          mensaje:
+            'Levanta primero un pedido comercial en V04 para generar su orden de salida de almacén.',
+          accionHtml:
+            '<button class="btn-primary" data-action="navigate-to" data-target="V04">+ Crear pedido comercial</button>'
+        })}
       `;
     }
 
@@ -526,11 +517,14 @@ export const renderV06 = function () {
 
     if (!ped) {
       return `
-        <div class="card" style="text-align: center; padding: 40px 20px;">
-          <h3 style="font-size: 18px; font-weight: 800; color: var(--ink);">No hay cobros pendientes</h3>
-          <p style="font-size: 13.5px; color: var(--muted); margin: 8px auto 18px;">Todos los pedidos actuales se encuentran liquidados o no hay pedidos registrados.</p>
-          <button class="btn-primary" data-action="navigate-to" data-target="V03">Ver pedidos</button>
-        </div>
+        ${estadoVacio({
+          titulo: 'No hay cobros pendientes',
+          estiloTitulo: 'font-size: 18px; font-weight: 800; color: var(--ink);',
+          estiloMensaje: 'font-size: 13.5px; color: var(--muted); margin: 8px auto 18px;',
+          mensaje:
+            'Todos los pedidos actuales se encuentran liquidados o no hay pedidos registrados.',
+          accionHtml: '<button class="btn-primary" data-action="navigate-to" data-target="V03">Ver pedidos</button>'
+        })}
       `;
     }
 

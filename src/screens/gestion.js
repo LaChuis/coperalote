@@ -1,5 +1,6 @@
 import { getStore } from '../data/estado.js';
 import { escapeHtml } from '../core/html.js';
+import { tabla, estadoVacio } from '../ui/componentes.js';
 
 /**
  * CooperaLote - Pantallas de Gestión y Configuración
@@ -24,36 +25,29 @@ export const renderG01 = function () {
 
         <div class="card">
           ${equipo.length === 0 ? `
-            <div style="text-align: center; padding: 36px 16px;">
-              <h3 style="font-size: 16px; font-weight: 750; color: var(--ink); margin-bottom: 6px;">No hay integrantes adicionales</h3>
-              <p style="font-size: 13px; color: var(--muted); margin-bottom: 16px;">Invita a encargados de báscula, almacén o comercialización.</p>
-              <button class="btn-primary btn-sm" data-action="open-team-invite">+ Invitar primer integrante</button>
-            </div>
+            ${estadoVacio({
+              clase: '',
+              estiloContenedor: 'text-align: center; padding: 36px 16px;',
+              estiloTitulo: 'font-size: 16px; font-weight: 750; color: var(--ink); margin-bottom: 6px;',
+              estiloMensaje: 'font-size: 13px; color: var(--muted); margin-bottom: 16px;',
+              titulo: 'No hay integrantes adicionales',
+              mensaje: 'Invita a encargados de báscula, almacén o comercialización.',
+              accionHtml:
+                '<button class="btn-primary btn-sm" data-action="open-team-invite">+ Invitar primer integrante</button>'
+            })}
           ` : `
-            <div class="table-container">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>Nombre</th>
-                    <th>Correo Electrónico</th>
-                    <th>Responsabilidad</th>
-                    <th>Alcance de Tareas</th>
-                    <th>Estado</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${equipo.map(m => `
-                    <tr>
-                      <td><strong>${escapeHtml(m.nombre)}</strong></td>
-                      <td><span style="font-family: var(--font-mono); font-size: 12px; color: var(--muted);">${escapeHtml(m.correo)}</span></td>
-                      <td><span class="badge badge-info">${escapeHtml(m.rol)}</span></td>
-                      <td style="font-size: 12.5px; color: var(--muted);">${escapeHtml(m.alcance || 'Operaciones autorizadas')}</td>
-                      <td><span class="badge badge-success">Activo</span></td>
-                    </tr>
-                  `).join('')}
-                </tbody>
-              </table>
-            </div>
+            ${tabla({
+              columnas: ['Nombre', 'Correo Electrónico', 'Responsabilidad', 'Alcance de Tareas', 'Estado'],
+              filas: equipo.map(m => `
+                <tr>
+                  <td><strong>${escapeHtml(m.nombre)}</strong></td>
+                  <td><span style="font-family: var(--font-mono); font-size: 12px; color: var(--muted);">${escapeHtml(m.correo)}</span></td>
+                  <td><span class="badge badge-info">${escapeHtml(m.rol)}</span></td>
+                  <td style="font-size: 12.5px; color: var(--muted);">${escapeHtml(m.alcance || 'Operaciones autorizadas')}</td>
+                  <td><span class="badge ${m.estado === 'Activo' ? 'badge-success' : 'badge-warning'}">${escapeHtml(m.estado || 'Activo')}</span></td>
+                </tr>
+              `)
+            })}
           `}
         </div>
       </div>

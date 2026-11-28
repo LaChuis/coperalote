@@ -1,6 +1,8 @@
 import { getStore } from '../data/estado.js';
 import { escapeHtml } from '../core/html.js';
 import { ICONS } from '../core/icons.js';
+import { normalizarEstado } from '../core/states.js';
+import { tabla } from '../ui/componentes.js';
 
 /**
  * CooperaLote - Pantallas del Productor Apícola
@@ -284,46 +286,36 @@ export const renderP01 = function (variant) {
                 </div>
               </div>
 
-              <div class="table-container">
-                <table class="data-table">
-                  <thead>
+              ${tabla({
+                idBody: 'p01TableBody',
+                columnas: ['Folio', 'Tipo', 'Fecha', 'Kilos netos', 'Ubicación / Destino', 'Estado'],
+                filas: [
+                  ...p.entregas.map(ent => `
                     <tr>
-                      <th>Folio</th>
-                      <th>Tipo</th>
-                      <th>Fecha</th>
-                      <th>Kilos netos</th>
-                      <th>Ubicación / Destino</th>
-                      <th>Estado</th>
+                      <td><strong style="color: var(--jade-selva); font-family: var(--font-mono);">${escapeHtml(ent.id)}</strong></td>
+                      <td>Remisión a cooperativa</td>
+                      <td>${escapeHtml(ent.fecha)}</td>
+                      <td><strong style="font-family: var(--font-mono); color: var(--jade-selva);">${(ent.kgBascula || ent.kgDeclarados || ent.kg || 0).toFixed(2)} kg</strong></td>
+                      <td>${escapeHtml(ent.destino)}</td>
+                      <td>
+                        <span class="${normalizarEstado(ent.estado) === 'Recibida' ? 'p01-badge-success' : 'badge badge-warning'}" style="font-family: var(--font-mono); font-size: 11.5px;">
+                          ${escapeHtml(ent.estado)}
+                        </span>
+                      </td>
                     </tr>
-                  </thead>
-                  <tbody id="p01TableBody">
-                    ${p.entregas.map(ent => `
-                      <tr>
-                        <td><strong style="color: var(--jade-selva); font-family: var(--font-mono);">${escapeHtml(ent.id)}</strong></td>
-                        <td>Remisión a cooperativa</td>
-                        <td>${escapeHtml(ent.fecha)}</td>
-                        <td><strong style="font-family: var(--font-mono); color: var(--jade-selva);">${(ent.kgBascula || ent.kgDeclarados || ent.kg || 0).toFixed(2)} kg</strong></td>
-                        <td>${escapeHtml(ent.destino)}</td>
-                        <td>
-                          <span class="${ent.estado === 'Recibida completa' ? 'p01-badge-success' : ent.estado === 'Recibida con diferencia' ? 'badge badge-warning' : 'badge badge-warning'}" style="font-family: var(--font-mono); font-size: 11.5px;">
-                            ${escapeHtml(ent.estado)}
-                          </span>
-                        </td>
-                      </tr>
-                    `).join('')}
-                    ${p.cosechas.map(cos => `
-                      <tr>
-                        <td><strong style="color: var(--jade-selva); font-family: var(--font-mono);">${escapeHtml(cos.id)}</strong></td>
-                        <td>Cosecha en colmena</td>
-                        <td>${escapeHtml(cos.fecha)}</td>
-                        <td><strong style="font-family: var(--font-mono); color: var(--miel-viva);">${cos.kg.toFixed(2)} kg</strong></td>
-                        <td>${escapeHtml(cos.apiario)}</td>
-                        <td><span class="space-row-tag" style="font-family: var(--font-mono); font-size: 11.5px;">${escapeHtml(cos.estado)}</span></td>
-                      </tr>
-                    `).join('')}
-                  </tbody>
-                </table>
-              </div>
+                  `),
+                  ...p.cosechas.map(cos => `
+                    <tr>
+                      <td><strong style="color: var(--jade-selva); font-family: var(--font-mono);">${escapeHtml(cos.id)}</strong></td>
+                      <td>Cosecha en colmena</td>
+                      <td>${escapeHtml(cos.fecha)}</td>
+                      <td><strong style="font-family: var(--font-mono); color: var(--miel-viva);">${cos.kg.toFixed(2)} kg</strong></td>
+                      <td>${escapeHtml(cos.apiario)}</td>
+                      <td><span class="space-row-tag" style="font-family: var(--font-mono); font-size: 11.5px;">${escapeHtml(cos.estado)}</span></td>
+                    </tr>
+                  `)
+                ]
+              })}
             </div>
           </div>
 
@@ -378,12 +370,12 @@ export const renderP01 = function (variant) {
                     <div class="ticket-folio">${escapeHtml(ultimoTicket.id)}</div>
                     <div class="ticket-date">${escapeHtml(ultimoTicket.fecha)} · ${escapeHtml(ultimoTicket.destino)}</div>
                   </div>
-                  <div class="glyph-seal ${ultimoTicket.estado === 'Recibida con diferencia' ? 'seal-amber' : ''}">
+                  <div class="glyph-seal ${normalizarEstado(ultimoTicket.estado) === 'Con diferencia' ? 'seal-amber' : ''}">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                       <polygon points="12,2 22,7.5 22,17.5 12,23 2,17.5 2,7.5"/>
                       <circle cx="12" cy="12.5" r="2.5"/>
                     </svg>
-                    <span>${ultimoTicket.estado === 'Recibida completa' ? 'Báscula OK' : ultimoTicket.estado === 'Recibida con diferencia' ? 'Aclaración' : 'En camino'}</span>
+                    <span>${normalizarEstado(ultimoTicket.estado) === 'Recibida' ? 'Báscula OK' : normalizarEstado(ultimoTicket.estado) === 'Con diferencia' ? 'Aclaración' : 'En camino'}</span>
                   </div>
                 </div>
 
@@ -399,7 +391,7 @@ export const renderP01 = function (variant) {
                 </div>
                 <div class="ticket-mono-row" style="border-top: 1px dashed var(--cera-border); margin-top: 6px; padding-top: 8px;">
                   <span class="label">Estado de remisión:</span>
-                  <span class="value" style="font-size: 12px; color: ${ultimoTicket.estado === 'Recibida completa' ? 'var(--jade-selva)' : ultimoTicket.estado === 'Recibida con diferencia' ? 'var(--tierra-roja)' : 'var(--cielo-chenes)'};">
+                  <span class="value" style="font-size: 12px; color: ${normalizarEstado(ultimoTicket.estado) === 'Recibida' ? 'var(--jade-selva)' : normalizarEstado(ultimoTicket.estado) === 'Con diferencia' ? 'var(--tierra-roja)' : 'var(--cielo-chenes)'};">
                     ${escapeHtml(ultimoTicket.estado)}
                   </span>
                 </div>
@@ -554,34 +546,20 @@ export const renderP02 = function (variant) {
             <h3 class="card-title" style="font-family: var(--font-display); font-size: 18px;">Cosechas selladas en tus colmenas</h3>
             <span class="space-row-tag">${store.productor.cosechas.length} registro(s)</span>
           </div>
-          <div class="table-container">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Folio</th>
-                  <th>Fecha</th>
-                  <th>Tipo de floración</th>
-                  <th>Cantidad</th>
-                  <th>Humedad</th>
-                  <th>Ubicación</th>
-                  <th>Estado</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${store.productor.cosechas.map(c => `
-                  <tr>
-                    <td><strong style="color: var(--jade-selva); font-family: var(--font-mono);">${escapeHtml(c.id)}</strong></td>
-                    <td>${escapeHtml(c.fecha)}</td>
-                    <td>${escapeHtml(c.tipo)}</td>
-                    <td><strong style="font-family: var(--font-mono); color: var(--miel-viva);">${c.kg.toFixed(2)} kg</strong></td>
-                    <td>${c.humedad}%</td>
-                    <td>${escapeHtml(c.apiario)}</td>
-                    <td><span class="space-row-tag">${escapeHtml(c.estado)}</span></td>
-                  </tr>
-                `).join('')}
-              </tbody>
-            </table>
-          </div>
+          ${tabla({
+            columnas: ['Folio', 'Fecha', 'Tipo de floración', 'Cantidad', 'Humedad', 'Ubicación', 'Estado'],
+            filas: store.productor.cosechas.map(c => `
+              <tr>
+                <td><strong style="color: var(--jade-selva); font-family: var(--font-mono);">${escapeHtml(c.id)}</strong></td>
+                <td>${escapeHtml(c.fecha)}</td>
+                <td>${escapeHtml(c.tipo)}</td>
+                <td><strong style="font-family: var(--font-mono); color: var(--miel-viva);">${c.kg.toFixed(2)} kg</strong></td>
+                <td>${c.humedad}%</td>
+                <td>${escapeHtml(c.apiario)}</td>
+                <td><span class="space-row-tag">${escapeHtml(c.estado)}</span></td>
+              </tr>
+            `)
+          })}
         </div>
       </div>
     `;
@@ -724,7 +702,7 @@ export const renderP03 = function (variant) {
               <p style="margin: 0; font-size: 14px;">Aún no has generado remisiones hacia el centro de acopio. Cuando envíes tu primera entrega arriba, aquí verás su avance en las 4 paradas físicas.</p>
             </div>
           ` : store.productor.entregas.map(ent => {
-            const isReceived = ent.estado === 'Recibida completa' || ent.estado === 'Recibida con diferencia';
+            const isReceived = normalizarEstado(ent.estado) === 'Recibida' || normalizarEstado(ent.estado) === 'Con diferencia';
             const hasDiff = ent.diferenciaKg && ent.diferenciaKg > 0;
             
             return `
@@ -820,38 +798,32 @@ export const renderP04 = function () {
               <button class="btn-secondary btn-sm" data-action="navigate-to" data-target="P03">Ir a mis entregas →</button>
             </div>
           ` : `
-          <div class="table-container">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Folio / Ticket</th>
-                  <th>Tipo de Comprobante</th>
-                  <th>Destino</th>
-                  <th>Fecha</th>
-                  <th>Kilos Acreditados</th>
-                  <th>Estado</th>
-                  <th>Acción</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${entregas.map(ent => `
-                  <tr>
-                    <td><strong style="color: var(--jade-selva); font-family: var(--font-mono);">${escapeHtml(ent.ticket || ent.id)}</strong></td>
-                    <td>Comprobante oficial de báscula</td>
-                    <td>${escapeHtml(ent.destino)}</td>
-                    <td>${escapeHtml(ent.fecha)}</td>
-                    <td><strong style="font-family: var(--font-mono); color: var(--jade-selva);">${(ent.kgBascula || ent.kgDeclarados || ent.kg || 0).toFixed(2)} kg</strong></td>
-                    <td><span class="${ent.estado === 'Recibida completa' ? 'p01-badge-success' : 'badge badge-warning'}">${escapeHtml(ent.estado)}</span></td>
-                    <td>
-                      <button class="btn-secondary btn-sm" data-action="open-ticket" data-folio="${ent.ticket || ent.id}" data-fecha="${ent.fecha}" data-tipo="Entrega en báscula de acopio" data-kg="${(ent.kgBascula || ent.kgDeclarados || ent.kg || 0)}" data-origen="${escapeHtml(store.productor.apiarioPrincipal)}">
-                        Ver ticket
-                      </button>
-                    </td>
-                  </tr>
-                `).join('')}
-              </tbody>
-            </table>
-          </div>
+          ${tabla({
+            columnas: [
+              'Folio / Ticket',
+              'Tipo de Comprobante',
+              'Destino',
+              'Fecha',
+              'Kilos Acreditados',
+              'Estado',
+              'Acción'
+            ],
+            filas: entregas.map(ent => `
+              <tr>
+                <td><strong style="color: var(--jade-selva); font-family: var(--font-mono);">${escapeHtml(ent.ticket || ent.id)}</strong></td>
+                <td>Comprobante oficial de báscula</td>
+                <td>${escapeHtml(ent.destino)}</td>
+                <td>${escapeHtml(ent.fecha)}</td>
+                <td><strong style="font-family: var(--font-mono); color: var(--jade-selva);">${(ent.kgBascula || ent.kgDeclarados || ent.kg || 0).toFixed(2)} kg</strong></td>
+                    <td><span class="${normalizarEstado(ent.estado) === 'Recibida' ? 'p01-badge-success' : 'badge badge-warning'}">${escapeHtml(ent.estado)}</span></td>
+                <td>
+                  <button class="btn-secondary btn-sm" data-action="open-ticket" data-folio="${ent.ticket || ent.id}" data-fecha="${ent.fecha}" data-tipo="Entrega en báscula de acopio" data-kg="${(ent.kgBascula || ent.kgDeclarados || ent.kg || 0)}" data-origen="${escapeHtml(store.productor.apiarioPrincipal)}">
+                    Ver ticket
+                  </button>
+                </td>
+              </tr>
+            `)
+          })}
           `}
         </div>
 
@@ -864,35 +836,27 @@ export const renderP04 = function () {
               </div>
               <span class="badge badge-success">Alcance propio</span>
             </div>
-            <div class="table-container">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>Lote</th>
-                    <th>Producto</th>
-                    <th>Entrega vinculada</th>
-                    <th>Mi aportación</th>
-                    <th>Visibilidad</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${entregas.filter(e => e.estado === 'Recibida' || e.estado === 'Recibida completa' || e.estado === 'Con diferencia').map(e => `
+            ${tabla({
+              columnas: ['Lote', 'Producto', 'Entrega vinculada', 'Mi aportación', 'Visibilidad'],
+              filas:
+                entregas
+                  .filter(e => normalizarEstado(e.estado) === 'Recibida' || normalizarEstado(e.estado) === 'Con diferencia')
+                  .map(e => `
                     <tr>
-                      <td><strong style="font-family: var(--font-mono); color: var(--jade-selva);">LOT-0001</strong></td>
+                      <td><strong style="font-family: var(--font-mono); color: var(--jade-selva);">${escapeHtml((store.organizacion.lotesList || [])[0]?.id || 'LOT-0001')}</strong></td>
                       <td>Miel de abeja</td>
                       <td><span style="font-family: var(--font-mono);">${escapeHtml(e.id)}</span></td>
                       <td><strong>${(e.kgBascula || e.kgDeclarados || 0).toFixed(2)} kg</strong></td>
                       <td><span class="badge badge-info">Sólo mi aportación (Privado)</span></td>
                     </tr>
-                  `).join('') || `
-                    <tr>
+                  `) || [
+                    `<tr>
                       <td colspan="5" style="text-align: center; padding: 20px; color: var(--muted);">Tus aportaciones a lotes aparecerán aquí cuando una organización confirme tu entrega.</td>
-                    </tr>
-                  `}
-                </tbody>
-              </table>
-            </div>
+                    </tr>`
+                  ]
+            })}
           </div>
+        </div>
       </div>
     `;
   };

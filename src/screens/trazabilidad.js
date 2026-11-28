@@ -3,6 +3,7 @@ import { getStore } from '../data/estado.js';
 import { saveStore } from '../data/estado.js';
 import { escapeHtml } from '../core/html.js';
 import { ICONS } from '../core/icons.js';
+import { tabla } from '../ui/componentes.js';
 
 /**
  * CooperaLote - Pantallas de Trazabilidad, Pendientes y Reportes (C01a, C01b, C02, C03a, C03b)
@@ -291,36 +292,23 @@ export const renderC02 = function () {
             <h3 class="card-title">Capturas provisionales en este dispositivo</h3>
             <span class="badge badge-warning">${queue.length} por enviar</span>
           </div>
-          <div class="table-container">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Referencia temporal</th>
-                  <th>Tipo</th>
-                  <th>Detalle</th>
-                  <th>Fecha</th>
-                  <th>Estado</th>
-                  <th>Acción</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${queue.map(item => `
-                  <tr>
-                    <td><strong style="font-family: var(--font-mono);">${escapeHtml(item.id)}</strong></td>
-                    <td>${escapeHtml(item.tipo)}</td>
-                    <td>${escapeHtml(item.detalle)}</td>
-                    <td style="font-size: 12.5px; color: var(--muted);">${escapeHtml(item.hora)}</td>
-                    <td><span class="badge badge-warning">${escapeHtml(item.estado)}</span></td>
-                    <td>
-                      <button class="btn-primary btn-sm" data-action="sync-offline-record" data-id="${item.id}">
-                        Revisar y confirmar
-                      </button>
-                    </td>
-                  </tr>
-                `).join('')}
-              </tbody>
-            </table>
-          </div>
+          ${tabla({
+            columnas: ['Referencia temporal', 'Tipo', 'Detalle', 'Fecha', 'Estado', 'Acción'],
+            filas: queue.map(item => `
+              <tr>
+                <td><strong style="font-family: var(--font-mono);">${escapeHtml(item.id)}</strong></td>
+                <td>${escapeHtml(item.tipo)}</td>
+                <td>${escapeHtml(item.detalle)}</td>
+                <td style="font-size: 12.5px; color: var(--muted);">${escapeHtml(item.hora)}</td>
+                <td><span class="badge badge-warning">${escapeHtml(item.estado)}</span></td>
+                <td>
+                  <button class="btn-primary btn-sm" data-action="sync-offline-record" data-id="${item.id}">
+                    Revisar y confirmar
+                  </button>
+                </td>
+              </tr>
+            `)
+          })}
         `}
       </div>
     </div>
@@ -411,24 +399,16 @@ export const renderC03b = function () {
       </div>
 
       <div class="card">
-        <div class="table-container">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>Fecha y hora</th>
-                <th>Persona / Rol</th>
-                <th>Acción</th>
-                <th>Objeto / Folio</th>
-                <th>Motivo</th>
-                <th>Antes / Después</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${eventos.length === 0 ? `
-                <tr>
-                  <td colspan="6" style="text-align: center; padding: 24px; color: var(--muted);">No hay eventos registrados todavía en este periodo.</td>
-                </tr>
-              ` : eventos.map(ev => `
+        ${tabla({
+          columnas: ['Fecha y hora', 'Persona / Rol', 'Acción', 'Objeto / Folio', 'Motivo', 'Antes / Después'],
+          filas:
+            eventos.length === 0
+              ? [
+                  `<tr>
+                    <td colspan="6" style="text-align: center; padding: 24px; color: var(--muted);">No hay eventos registrados todavía en este periodo.</td>
+                  </tr>`
+                ]
+              : eventos.map(ev => `
                 <tr>
                   <td>${escapeHtml(ev.fecha)}</td>
                   <td>${escapeHtml(ev.persona)}</td>
@@ -437,10 +417,8 @@ export const renderC03b = function () {
                   <td>${escapeHtml(ev.motivo)}</td>
                   <td>${escapeHtml(ev.cambio)}</td>
                 </tr>
-              `).join('')}
-            </tbody>
-          </table>
-        </div>
+              `)
+        })}
       </div>
     </div>
   `;
