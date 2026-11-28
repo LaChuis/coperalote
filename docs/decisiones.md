@@ -20,5 +20,6 @@ La reorientación a software, organizaciones existentes y equipamiento/servicios
 | ADR-12 | Solicitar $95,000 exclusivamente para equipamiento y servicios | Cotizaciones, inventario y elegibilidad determinan asignación final; sin pago a integrantes |
 | ADR-13 | Preparar prototipo previo a presentación con recursos existentes | No depender de un apoyo todavía no recibido para mostrar el producto |
 | ADR-14 | Verificar encuadre A frente a alternativa C | Conservar propósito; confirmar con reglas/Anexo 2B e instancia competente |
+| ADR-15 | Prototipo en JavaScript nativo con módulos ES, sin framework ni empaquetador | La ventana de la convocatoria cerró el 13 nov 2026 y la presentación no admite dependencia de build; las 50 láminas de mockup ya están casadas con el CSS actual. La lógica queda en un puerto de persistencia para conectar la API Laravel/Sanctum (ADR-04) sin tocar la interfaz. Detalle en [arquitectura técnica](ARQUITECTURA-TECNICA.md) |
 
 Cada cambio futuro registrará fecha, evidencia, alternativa, costo, responsable, autorización y condición de revisión. El monto máximo de apoyo no justifica por sí solo cada gasto.

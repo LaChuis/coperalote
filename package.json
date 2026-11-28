@@ -1,0 +1,26 @@
+{
+  "name": "cooperalote",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Prototipo navegable del sistema de trazabilidad apicola CooperaLote. Prototipo funcional local; no es el backend de produccion.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "node tools/serve.mjs",
+    "test": "node --test \"tests/**/*.test.js\"",
+    "test:nucleo": "node --test \"tests/*.test.js\"",
+    "test:watch": "node --test --watch \"tests/**/*.test.js\"",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "npm run lint && npm run test:nucleo"
+  },
+  "devDependencies": {
+    "eslint": "^9.13.0",
+    "globals": "^15.11.0",
+    "prettier": "^3.3.3"
+  }
+}

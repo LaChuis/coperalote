@@ -18,11 +18,10 @@
   const ROLE_SIDEBAR_GROUPS = CooperaLote.ROLE_SIDEBAR_GROUPS;
   const SCREEN_RENDERERS = CooperaLote.SCREEN_RENDERERS;
 
-  let appState = {
+  const appState = {
     currentRole: 'acceso',
     currentScreen: 'A01',
     currentVariant: 'principal',
-    currentTheme: 'tren_maya',
     florFilter: 'todas'
   };
   CooperaLote.appState = appState;
@@ -206,7 +205,7 @@
     const syncText = document.getElementById('syncText');
 
     const roleConfig = ROLE_NAV[appState.currentRole] || ROLE_NAV.productor;
-    let currentItem = roleConfig.items.find(i => i.id === appState.currentScreen);
+    const currentItem = roleConfig.items.find(i => i.id === appState.currentScreen);
 
     if (topbarSpace) topbarSpace.textContent = roleConfig.roleTitle;
     if (topbarScreen) {

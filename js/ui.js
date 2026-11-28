@@ -14,7 +14,6 @@
   const renderCurrentScreen = () => CooperaLote.renderCurrentScreen();
   const getRoleNav = () => CooperaLote.ROLE_NAV || {};
   const getAppState = () => CooperaLote.appState || { currentScreen: 'A01', currentVariant: 'principal' };
-  const getMockupFiles = () => CooperaLote.MOCKUP_FILES || {};
 
   function showToast(message) {
     const toast = document.getElementById('appToast');
@@ -241,8 +240,6 @@
       </div>
     `;
   }
-  const renderBeelinSvg = renderBeelinAvatar;
-
   function openApicolaGuideModal(activeTab = 'productor') {
     const icons = CooperaLote.ICONS || {};
     const renderGuideContent = (tab) => {
@@ -1156,26 +1153,6 @@
     });
   }
 
-  function syncOfflineRecord(recordId) {
-    const store = getStore();
-    const idx = (store.organizacion.offlineQueue || []).findIndex(r => r.id === recordId);
-    if (idx !== -1) {
-      store.organizacion.offlineQueue.splice(idx, 1);
-      saveStore(store);
-      showToast(`¡Registro ${recordId} sincronizado con el servidor de la cooperativa!`);
-      renderCurrentScreen();
-    }
-  }
-
-  function syncAllOfflineQueue() {
-    const store = getStore();
-    const count = store.organizacion.offlineQueue?.length || 0;
-    store.organizacion.offlineQueue = [];
-    saveStore(store);
-    showToast(`¡Sincronización completada! ${count} registros integrados en la base de datos central.`);
-    renderCurrentScreen();
-  }
-
   function toggleMobileSheet(force) {
     const backdrop = document.getElementById('mobileSheetBackdrop');
     const sheet = document.getElementById('mobileTabsSheet');
@@ -1185,11 +1162,13 @@
     const targetState = typeof force === 'boolean' ? force : !isOpen;
 
     if (targetState) {
-      const roleConfig = ROLE_NAV[appState.currentRole] || ROLE_NAV.productor;
+      const nav = getRoleNav();
+      const state = getAppState();
+      const roleConfig = nav[state.currentRole] || nav.productor;
       if (title) title.textContent = `Pantallas de ${roleConfig.roleTitle}`;
       if (list) {
         list.innerHTML = roleConfig.items.map(item => `
-          <button type="button" class="navbar-dropdown-item ${item.id === appState.currentScreen ? 'active' : ''}" onclick="window.CooperaLote.navigateTo('${item.id}'); window.CooperaLote.toggleMobileSheet(false);" style="padding: 10px 14px; font-size: 14px;">
+          <button type="button" class="navbar-dropdown-item ${item.id === state.currentScreen ? 'active' : ''}" onclick="window.CooperaLote.navigateTo('${item.id}'); window.CooperaLote.toggleMobileSheet(false);" style="padding: 10px 14px; font-size: 14px;">
             <span style="display: inline-flex; align-items: center; color: #0F3D30;">${item.icon}</span>
             <div>
               <div style="font-weight: 750;">${escapeHtml(item.title)}</div>

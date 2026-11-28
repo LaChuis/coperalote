@@ -1,7 +1,9 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const {pathToFileURL} = require('node:url');
-const {chromium} = require('C:/Users/madox/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
+// La ruta de playwright debe venir del entorno: la version anterior fijaba una ruta
+// absoluta de otra maquina y hacia imposible ejecutar la comprobacion fuera de ella.
+const {chromium} = require(process.env.PLAYWRIGHT_PATH || 'playwright');
 const assert = require('node:assert/strict');
 (async () => {
   const root=__dirname;
