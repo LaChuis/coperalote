@@ -217,6 +217,9 @@
       if (appState.currentVariant === 'offline') {
         syncText.textContent = 'Sin conexión (Offline)';
         syncDot.style.background = '#F59E0B';
+      } else if (CooperaLote.dbEngine === 'mysql') {
+        syncText.textContent = 'En línea · Base MySQL activa';
+        syncDot.style.background = '#10B981';
       } else {
         syncText.textContent = 'En línea · Datos al día';
         syncDot.style.background = '#10B981';
@@ -230,6 +233,11 @@
     const store = getStore();
     const prod = store.productor || {};
     const org = store.organizacion || {};
+
+    const dropProdName = document.getElementById('navDropdownProdName');
+    const dropOrgName = document.getElementById('navDropdownOrgName');
+    if (dropProdName) dropProdName.textContent = prod.nombre || 'Productor Apícola';
+    if (dropOrgName) dropOrgName.textContent = org.nombre || 'Cooperativa Apícola del Mayab';
 
     if (appState.currentRole === 'productor') {
       const pName = prod.nombre || 'Mateo Pech Chan';

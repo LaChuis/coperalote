@@ -1,7 +1,8 @@
 /**
- * CooperaLote - Pantallas de Autenticación y Acceso
- * A01: Acceso / Login (Diseño Split con Panal 3D y Glifos Mayas)
- * A02: Selector Maestro de Espacios de Trabajo
+ * CooperaLote - Pantallas de Acceso y Selección de Espacio (A01 y A02)
+ * Fiel a la especificación oficial en mockups/sistema.md (§2 y §6) y láminas v2:
+ * - A01: Acceso y recuperación ("Organiza tu producción, entregas y ventas", Correo, Contraseña, Mostrar, Entrar, Recuperar acceso).
+ * - A02: Elegir o iniciar espacio (Estado "Primera vez / Espacio sin vincular" con guía de orientación inicial, y estado "Espacios activos").
  */
 (function (root) {
   'use strict';
@@ -9,345 +10,445 @@
   CooperaLote.SCREEN_RENDERERS = CooperaLote.SCREEN_RENDERERS || {};
 
   const getStore = () => CooperaLote.getStore();
+  const saveStore = (s) => CooperaLote.saveStore(s);
   const escapeHtml = (str) => CooperaLote.escapeHtml(str);
 
-CooperaLote.SCREEN_RENDERERS['A01'] = function (variant) {
-      const isError = variant === 'conflicto' || variant === 'error';
-      return `
-        <div class="login-split-wrapper">
-          <!-- Columna Izquierda: Panel Institucional en Verde Jade con Glifos y Propuesta de Valor Fiel -->
-          <div class="login-brand-pane">
-            <div class="login-brand-pane-inner">
-              <div class="login-brand-tag">
-                <svg viewBox="0 0 24 24" class="login-hex-svg" fill="none" stroke="#E5C365" stroke-width="2.2" stroke-linejoin="round">
-                  <polygon points="12,2 22,7.5 22,17.5 12,23 2,17.5 2,7.5"/>
-                  <circle cx="12" cy="12.5" r="3" fill="#E5C365"/>
-                </svg>
-                <span>CooperaLote · Versión 2</span>
-              </div>
+  let showRecoveryPanel = false;
 
-              <h2 class="login-brand-title">Trazabilidad apícola certificada de la colmena a la exportación</h2>
-              <p class="login-brand-desc">Plataforma peninsular de pesaje, acopio y liquidación transparente para apicultores y organizaciones cooperativas.</p>
+  function toggleRecoveryPanel(force) {
+    showRecoveryPanel = typeof force === 'boolean' ? force : !showRecoveryPanel;
+    CooperaLote.renderCurrentScreen?.();
+  }
 
-              <div class="login-feature-list">
-                <div class="login-feature-item">
-                  <div class="login-feature-icon-circle">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                      <polyline points="20 6 9 17 4 12"></polyline>
-                    </svg>
-                  </div>
-                  <div class="login-feature-info">
-                    <strong>Control de cosecha en colmena</strong>
-                    <p>Registra apiarios, floraciones y kilogramos propios aún sin señal celular.</p>
-                  </div>
-                </div>
+  function handleRecoverySubmit(form) {
+    const email = (new FormData(form).get('emailRecuperacion') || '').trim();
+    showRecoveryPanel = false;
+    CooperaLote.showToast?.(`Si ${email || 'el correo'} está registrado, recibirás instrucciones para recuperar el acceso.`);
+    CooperaLote.renderCurrentScreen?.();
+  }
 
-                <div class="login-feature-item">
-                  <div class="login-feature-icon-circle">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                      <polyline points="20 6 9 17 4 12"></polyline>
-                    </svg>
-                  </div>
-                  <div class="login-feature-info">
-                    <strong>Certificación física en báscula de acopio</strong>
-                    <p>Comprobantes foliados con conciliación de peso en tiempo real.</p>
-                  </div>
-                </div>
+  function handleLoginSubmit(form) {
+    const formData = new FormData(form);
+    const email = (formData.get('identificador') || '').trim();
+    const modoIngreso = formData.get('modoIngreso') || 'actual';
 
-                <div class="login-feature-item">
-                  <div class="login-feature-icon-circle">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                      <polyline points="20 6 9 17 4 12"></polyline>
-                    </svg>
-                  </div>
-                  <div class="login-feature-info">
-                    <strong>Trazabilidad botánica verificable</strong>
-                    <p>Historial transparente de floración y calidad de miel para el comprador final.</p>
-                  </div>
-                </div>
-              </div>
+    if (!email) {
+      CooperaLote.showToast?.('Ingresa tu correo electrónico para continuar');
+      return;
+    }
+
+    if (modoIngreso === 'primera_vez') {
+      CooperaLote.startFirstTimeFlow?.(email);
+      CooperaLote.showToast?.('Primer ingreso iniciado: configura o vincula tu espacio de trabajo');
+      CooperaLote.navigateTo?.('A02');
+      return;
+    }
+
+    const store = getStore();
+    if (store.sesion) {
+      store.sesion.activa = true;
+      store.sesion.email = email;
+      saveStore(store);
+    }
+    CooperaLote.navigateTo?.('A02');
+  }
+
+  function selectInitialOrientation(orientacion) {
+    const store = getStore();
+    if (!store.sesion) store.sesion = {};
+    store.sesion.orientacionInicial = orientacion;
+    saveStore(store);
+    CooperaLote.renderCurrentScreen?.();
+  }
+
+  function startFirstTimeFromA02() {
+    const store = getStore();
+    CooperaLote.startFirstTimeFlow?.(store?.sesion?.email || 'productor@ejemplo.mx');
+    CooperaLote.showToast?.('Estado de primer ingreso activado (Sin espacios vinculados · 0.00 kg)');
+    CooperaLote.renderCurrentScreen?.();
+  }
+
+  CooperaLote.toggleRecoveryPanel = toggleRecoveryPanel;
+  CooperaLote.handleRecoverySubmit = handleRecoverySubmit;
+  CooperaLote.handleLoginSubmit = handleLoginSubmit;
+  CooperaLote.selectInitialOrientation = selectInitialOrientation;
+  CooperaLote.startFirstTimeFromA02 = startFirstTimeFromA02;
+
+  CooperaLote.SCREEN_RENDERERS['A01'] = function (variant) {
+    const isError = variant === 'conflicto' || variant === 'error';
+    const store = getStore();
+
+    return `
+      <div class="login-split-wrapper">
+        <!-- Columna Izquierda: Fiel a A01-principal-desktop-r2.png y sistema.md §6 -->
+        <div class="login-brand-pane">
+          <div class="login-brand-pane-inner">
+            <div class="login-brand-tag">
+              <svg viewBox="0 0 24 24" class="login-hex-svg" fill="none" stroke="#E5C365" stroke-width="2.2" stroke-linejoin="round">
+                <polygon points="12,2 22,7.5 22,17.5 12,23 2,17.5 2,7.5"/>
+                <circle cx="12" cy="12.5" r="3" fill="#E5C365"/>
+              </svg>
+              <span>CooperaLote</span>
             </div>
 
-            <div class="login-brand-footer">
-              <div class="login-location-pill">
-                <span>Red Peninsular de Cooperativas Apícolas · México</span>
-              </div>
+            <h2 class="login-brand-title">Organiza tu producción, entregas y ventas.</h2>
+            <p class="login-brand-desc">Gestiona tus lotes, coordina entregas y lleva el control de tus ventas en un solo lugar.</p>
+
+            <!-- Símbolo de 3 hexágonos limpio (sin sellos de certificación, conforme a sistema.md §3) -->
+            <div style="margin-top: 28px; display: flex; justify-content: flex-start;">
+              <svg width="110" height="100" viewBox="0 0 120 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <polygon points="60,6 88,22 88,54 60,70 32,54 32,22" fill="#E5C365" fill-opacity="0.92"/>
+                <polygon points="30,52 58,68 58,100 30,116 2,100 2,68" transform="translate(0,-8)" fill="#E5C365" fill-opacity="0.75"/>
+                <polygon points="90,52 118,68 118,100 90,116 62,100 62,68" transform="translate(0,-8)" fill="#E5C365" fill-opacity="0.75"/>
+              </svg>
             </div>
           </div>
 
-          <!-- Columna Derecha: Formulario Limpio con Textura de Glifos Mayas -->
-          <div class="login-form-pane">
-            <div>
-              <div class="login-brand-row">
-                <div class="login-brand-icon">
-                  <svg viewBox="0 0 24 24">
-                    <polygon points="12,2 22,7.5 22,17.5 12,23 2,17.5 2,7.5" fill="none" stroke="#E5C365" stroke-width="2" stroke-linejoin="round"/>
-                    <circle cx="12" cy="12.5" r="3" fill="#E5C365"/>
-                  </svg>
-                </div>
+          <div class="login-brand-footer">
+            <div class="login-location-pill">
+              <span>Producción propia · Recepción en organización · Ventas</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Columna Derecha: Formulario A01 (Correo, Contraseña, Mostrar, Entrar, Recuperar acceso) -->
+        <div class="login-form-pane">
+          <div>
+            <div class="login-brand-row">
+              <div class="login-brand-icon">
+                <svg viewBox="0 0 24 24">
+                  <polygon points="12,2 22,7.5 22,17.5 12,23 2,17.5 2,7.5" fill="none" stroke="#E5C365" stroke-width="2" stroke-linejoin="round"/>
+                  <circle cx="12" cy="12.5" r="3" fill="#E5C365"/>
+                </svg>
+              </div>
+              <div>
+                <div class="login-brand-text">CooperaLote</div>
+              </div>
+            </div>
+
+            <div class="login-form-header">
+              <h1 class="login-form-title">Entrar a CooperaLote</h1>
+              <p class="login-form-subtitle">Accede a tu espacio de producción propia o a las organizaciones vinculadas a tu cuenta.</p>
+            </div>
+
+            ${isError ? `
+              <div class="notice-box notice-error" style="margin-bottom: 18px;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="12" y1="8" x2="12" y2="12"></line>
+                  <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                </svg>
                 <div>
-                  <div class="login-brand-text">CooperaLote</div>
+                  <strong>No pudimos iniciar sesión con esos datos</strong>
+                  <p style="margin-top: 2px; font-size: 12.5px;">Verifica tu correo electrónico y contraseña. Tu correo se conserva para que reintentes.</p>
                 </div>
               </div>
+            ` : ''}
 
-              <div class="login-form-header">
-                <h1 class="login-form-title">Acceso al sistema</h1>
-                <p class="login-form-subtitle">Entra con tu cuenta registrada para acceder a tus espacios apícolas.</p>
-              </div>
-
-              ${isError ? `
-                <div class="notice-box notice-error" style="margin-bottom: 18px;">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;">
-                    <circle cx="12" cy="10"></circle>
-                    <line x1="12" y1="8" x2="12" y2="12"></line>
-                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
-                  </svg>
-                  <div>
-                    <strong>Correo o contraseña incorrectos</strong>
-                    <p style="margin-top: 2px; font-size: 12.5px;">Revisa tus datos e inténtalo de nuevo.</p>
+            ${showRecoveryPanel ? `
+              <!-- Panel breve de recuperación de acceso con respuesta neutral (sistema.md §6 A01) -->
+              <div style="background: #FAF8F4; border: 1.5px solid #D9DED8; border-radius: 12px; padding: 18px; margin-bottom: 18px;">
+                <h3 style="font-size: 16px; font-weight: 800; color: #163C35; margin: 0 0 6px 0;">Recuperar acceso</h3>
+                <p style="font-size: 13px; color: #52635D; margin: 0 0 14px 0; line-height: 1.45;">
+                  Ingresa tu correo electrónico. Si existe una cuenta asociada, enviaremos las instrucciones para restablecer tu contraseña.
+                </p>
+                <form onsubmit="event.preventDefault(); window.CooperaLote.handleRecoverySubmit(this);">
+                  <div class="form-group" style="margin-bottom: 12px;">
+                    <label class="form-label" for="recEmailInput">Correo electrónico</label>
+                    <input type="email" id="recEmailInput" name="emailRecuperacion" class="form-control" placeholder="Ingresa tu correo electrónico" required>
                   </div>
-                </div>
-              ` : ''}
-
-              <form onsubmit="event.preventDefault(); window.CooperaLote.navigateTo('A02');">
+                  <div style="display: flex; gap: 8px; justify-content: flex-end;">
+                    <button type="button" class="btn-secondary btn-sm" onclick="window.CooperaLote.toggleRecoveryPanel(false);">Volver</button>
+                    <button type="submit" class="btn-primary btn-sm">Enviar instrucciones</button>
+                  </div>
+                </form>
+              </div>
+            ` : `
+              <form onsubmit="event.preventDefault(); window.CooperaLote.handleLoginSubmit(this);">
                 <div class="login-input-field">
                   <label class="form-label" for="loginEmailField">
-                    <span>Correo o teléfono registrado</span>
+                    <span>Correo electrónico</span>
                   </label>
-                  <input type="text" id="loginEmailField" class="form-control" placeholder="apicultor@cooperativa.mx" autocomplete="username" required>
+                  <input type="email" id="loginEmailField" name="identificador" class="form-control" value="${escapeHtml(store.sesion?.email || 'productor@ejemplo.mx')}" placeholder="Ingresa tu correo electrónico" autocomplete="username" required>
                 </div>
 
                 <div class="login-input-field">
                   <label class="form-label" for="loginPasswordField">
                     <span>Contraseña</span>
-                    <a href="#" style="color: var(--primary); font-weight: 600; font-size: 12px; text-decoration: none;" onclick="window.CooperaLote.showToast('Te enviamos un enlace a tu correo para restablecer tu contraseña'); return false;">
-                      ¿Olvidaste tu contraseña?
-                    </a>
                   </label>
-                  <input type="password" id="loginPasswordField" class="form-control" placeholder="Ingresa tu contraseña" autocomplete="current-password" required>
+                  <input type="password" id="loginPasswordField" name="password" class="form-control" value="••••••••" placeholder="Ingresa tu contraseña" autocomplete="current-password" required>
                   <button type="button" class="password-toggle-btn" onclick="const f = document.getElementById('loginPasswordField'); const isPass = f.type === 'password'; f.type = isPass ? 'text' : 'password'; this.querySelector('span').textContent = isPass ? 'Ocultar' : 'Mostrar';">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                      <circle cx="12" cy="12" r="3"></circle>
-                    </svg>
                     <span>Mostrar</span>
                   </button>
                 </div>
 
+                <div class="form-group" style="margin-bottom: 16px;">
+                  <label class="form-label" for="modoIngresoSelect" style="font-size: 12.5px; color: #52635D;">Modalidad de ingreso para el recorrido</label>
+                  <select id="modoIngresoSelect" name="modoIngreso" class="form-control" style="min-height: 42px; font-size: 13px;">
+                    <option value="actual">Continuar con mis espacios actuales</option>
+                    <option value="primera_vez">Primer ingreso · Iniciar sin espacio vinculado (Desde 0.00 kg)</option>
+                  </select>
+                </div>
+
                 <button type="submit" class="login-submit-btn">
-                  <span>Entrar a mis espacios</span>
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="16" height="16">
-                    <line x1="5" y1="12" x2="19" y2="12"></line>
-                    <polyline points="12 5 19 12 12 19"></polyline>
-                  </svg>
+                  <span>Entrar</span>
                 </button>
+
+                <div style="text-align: center; margin-top: 14px;">
+                  <a href="#" onclick="window.CooperaLote.toggleRecoveryPanel(true); return false;" style="color: #163C35; font-weight: 700; font-size: 13.5px; text-decoration: underline;">
+                    Recuperar acceso
+                  </a>
+                </div>
               </form>
+            `}
+          </div>
 
-              <!-- Perfiles de prueba guiados -->
-              <div class="login-divider">
-                <span>O EXPLORAR CON PERFIL DEMO:</span>
-              </div>
-
-              <div class="demo-roles-pills">
-                <button type="button" class="demo-role-pill" onclick="window.CooperaLote.setRole('productor'); window.CooperaLote.navigateTo('P01');" title="Entrar como Productor apícola">
-                  <svg viewBox="0 0 24 24">
-                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                    <circle cx="12" cy="7" r="4"></circle>
-                  </svg>
-                  <span>Productor</span>
-                </button>
-                <button type="button" class="demo-role-pill" onclick="window.CooperaLote.setRole('organizacion'); window.CooperaLote.navigateTo('O01');" title="Entrar como Operador de Centro de Acopio">
-                  <svg viewBox="0 0 24 24">
-                    <rect x="4" y="2" width="16" height="20" rx="2" ry="2"></rect>
-                    <line x1="9" y1="22" x2="9" y2="22.01"></line>
-                    <line x1="15" y1="22" x2="15" y2="22.01"></line>
-                    <line x1="9" y1="6" x2="9" y2="6.01"></line>
-                    <line x1="15" y1="6" x2="15" y2="6.01"></line>
-                    <line x1="9" y1="10" x2="9" y2="10.01"></line>
-                    <line x1="15" y1="10" x2="15" y2="10.01"></line>
-                  </svg>
-                  <span>Acopio Org</span>
-                </button>
-                <button type="button" class="demo-role-pill" onclick="window.CooperaLote.setRole('comercial'); window.CooperaLote.navigateTo('V01');" title="Entrar como Responsable Comercial">
-                  <svg viewBox="0 0 24 24">
-                    <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
-                    <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
-                  </svg>
-                  <span>Ventas</span>
-                </button>
-              </div>
-            </div>
-
-            <div class="login-form-footer">
-              <a href="#" style="color: var(--muted); text-decoration: none;" onclick="window.CooperaLote.showToast('Soporte técnico: contacto@cooperalote.mx'); return false;">¿Tienes problemas para entrar? Contáctanos</a>
-            </div>
+          <div class="login-form-footer" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+            <a href="#" style="color: var(--muted); text-decoration: none; font-weight: 600;" onclick="window.CooperaLote.resetSimulation(); window.CooperaLote.navigateTo('A02'); return false;">
+              Explorar recorrido base (100 kg → 80 kg)
+            </a>
+            <a href="#" style="color: var(--primary); font-weight: 700; text-decoration: none;" onclick="window.CooperaLote.navigateTo('C01b'); return false;">
+              Consulta pública QR →
+            </a>
           </div>
         </div>
-      `;
-    };
+      </div>
+    `;
+  };
 
-CooperaLote.SCREEN_RENDERERS['A02'] = function () {
-      const store = getStore();
-      return `
-        <div class="space-selector-screen-wrapper">
-          <div class="space-selector-master-card">
-            <!-- Barra Superior del Panel -->
-            <div class="space-master-topbar">
-              <div class="space-master-brand">
-                <div class="space-master-logo-icon">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="#C59B27" stroke-width="2.2" stroke-linejoin="round">
-                    <polygon points="12,2 22,7.5 22,17.5 12,23 2,17.5 2,7.5"/>
-                    <circle cx="12" cy="12.5" r="3" fill="#C59B27"/>
-                  </svg>
-                </div>
-                <div class="space-master-brand-name">CooperaLote</div>
+  CooperaLote.SCREEN_RENDERERS['A02'] = function (variant) {
+    const store = getStore();
+    const prod = store.productor || {};
+    const org = store.organizacion || {};
+    const sesion = store.sesion || {};
+    const extras = store.espaciosAdicionales || [];
+    const orientacion = sesion.orientacionInicial || 'produccion';
+
+    const sinEspacios = variant === 'vacio' || (!sesion.tieneEspacioPropio && !sesion.tieneOrganizacionVinculada);
+
+    return `
+      <div class="space-selector-screen-wrapper">
+        <div class="space-selector-master-card">
+          <!-- Barra Superior del Panel -->
+          <div class="space-master-topbar">
+            <div class="space-master-brand">
+              <div class="space-master-logo-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#B47C24" stroke-width="2.2" stroke-linejoin="round">
+                  <polygon points="12,2 22,7.5 22,17.5 12,23 2,17.5 2,7.5"/>
+                  <circle cx="12" cy="12.5" r="3" fill="#B47C24"/>
+                </svg>
               </div>
+              <div class="space-master-brand-name">CooperaLote</div>
+            </div>
 
-              <div class="space-master-top-actions">
-                <button type="button" class="btn-guide-trigger" onclick="window.CooperaLote.openApicolaGuideModal();" style="height: 32px; padding: 0 10px; font-size: 12px;" title="Abrir guía paso a paso">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-                  <span>¿Cómo funciona?</span>
+            <div class="space-master-top-actions">
+              <button type="button" class="btn-guide-trigger" onclick="window.CooperaLote.openApicolaGuideModal();" style="height: 32px; padding: 0 10px; font-size: 12px;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                <span>Guía de tareas</span>
+              </button>
+
+              ${!sinEspacios ? `
+                <button type="button" class="space-change-account-btn" onclick="window.CooperaLote.startFirstTimeFromA02();" title="Probar estado Primera vez (A02 vacío)">
+                  <span>Probar 1ª vez (Sin espacio)</span>
+                </button>
+              ` : `
+                <button type="button" class="space-change-account-btn" onclick="window.CooperaLote.resetSimulation();" title="Restaurar espacios del caso base">
+                  <span>Cargar caso base (100 kg)</span>
+                </button>
+              `}
+
+              <button type="button" class="space-change-account-btn" onclick="window.CooperaLote.navigateTo('A01');">
+                <span>Salir</span>
+              </button>
+            </div>
+          </div>
+
+          ${sinEspacios ? `
+            <!-- ESTADO PRIMERA VEZ / ESPACIO SIN VINCULAR (Fiel a A02-vacío-desktop-r3.png y sistema.md §2 y §6) -->
+            <div class="space-master-header">
+              <h1 class="space-master-title">Elige tu espacio de trabajo</h1>
+              <p class="space-master-subtitle">Elige un espacio de trabajo para continuar en CooperaLote.</p>
+            </div>
+
+            <!-- Guía inicial de primer ingreso especificada en mockups/sistema.md §2 y §6 -->
+            <div style="background: #F8F6EF; border: 1.5px solid #D9DED8; border-radius: 12px; padding: 18px 20px; margin-bottom: 22px;">
+              <div style="font-size: 13px; font-weight: 800; color: #163C35; margin-bottom: 4px;">
+                Orientación de primer ingreso · ¿Qué necesitas hacer?
+              </div>
+              <p style="font-size: 12.5px; color: #52635D; margin: 0 0 12px 0; line-height: 1.45;">
+                Selecciona tu tarea principal para conocer cómo comenzar. Esta selección orienta tu recorrido; no concede permisos automáticos sobre una organización ajena.
+              </p>
+
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px;">
+                <button type="button" onclick="window.CooperaLote.selectInitialOrientation('produccion');" style="text-align: left; padding: 12px; border-radius: 8px; cursor: pointer; border: ${orientacion === 'produccion' ? '2px solid #163C35' : '1px solid #D9DED8'}; background: ${orientacion === 'produccion' ? '#E9F2EB' : '#FFFFFF'};">
+                  <div style="font-weight: 800; font-size: 13.5px; color: #163C35;">1. Registrar producción propia</div>
+                  <div style="font-size: 12px; color: #52635D; margin-top: 3px;">Crea un espacio propio independiente sin necesidad de inventar una cooperativa.</div>
                 </button>
 
-                <button type="button" class="space-change-account-btn" onclick="window.CooperaLote.navigateTo('A01');">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="19" y1="12" x2="5" y2="12"></line>
-                    <polyline points="12 19 5 12 12 5"></polyline>
-                  </svg>
-                  <span>Cambiar de cuenta</span>
+                <button type="button" onclick="window.CooperaLote.selectInitialOrientation('recepcion');" style="text-align: left; padding: 12px; border-radius: 8px; cursor: pointer; border: ${orientacion === 'recepcion' ? '2px solid #163C35' : '1px solid #D9DED8'}; background: ${orientacion === 'recepcion' ? '#E9F2EB' : '#FFFFFF'};">
+                  <div style="font-weight: 800; font-size: 13.5px; color: #163C35;">2. Gestionar recepciones</div>
+                  <div style="font-size: 12px; color: #52635D; margin-top: 3px;">Participar en una organización requiere aceptar una invitación o vinculación explícita.</div>
                 </button>
 
-                <div class="space-master-date-pill">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                    <line x1="16" y1="2" x2="16" y2="6"></line>
-                    <line x1="8" y1="2" x2="8" y2="6"></line>
-                    <line x1="3" y1="10" x2="21" y2="10"></line>
-                  </svg>
-                  <span>05 nov 2026</span>
-                </div>
+                <button type="button" onclick="window.CooperaLote.selectInitialOrientation('ventas');" style="text-align: left; padding: 12px; border-radius: 8px; cursor: pointer; border: ${orientacion === 'ventas' ? '2px solid #163C35' : '1px solid #D9DED8'}; background: ${orientacion === 'ventas' ? '#E9F2EB' : '#FFFFFF'};">
+                  <div style="font-weight: 800; font-size: 13.5px; color: #163C35;">3. Gestionar ventas</div>
+                  <div style="font-size: 12px; color: #52635D; margin-top: 3px;">Puedes vender desde tu espacio propio independiente o con permiso comercial en una organización.</div>
+                </button>
               </div>
             </div>
 
-            <!-- Encabezado Principal -->
+            <!-- Tarjeta Central de A02 Vacío (Fiel a A02-vacío-desktop-r3.png) -->
+            <div style="background: #FFFFFF; border: 1.5px solid #D9DED8; border-radius: 12px; padding: 40px 24px; text-align: center;">
+              <div style="width: 72px; height: 72px; border-radius: 50%; background: #E9F2EB; color: #163C35; display: flex; align-items: center; justify-content: center; margin: 0 auto 18px;">
+                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="9" cy="7" r="4"></circle>
+                  <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                </svg>
+              </div>
+
+              <h2 style="font-size: 24px; font-weight: 800; color: #163C35; margin: 0 0 10px 0;">
+                Aún no tienes un espacio vinculado.
+              </h2>
+              <p style="font-size: 15px; color: #52635D; max-width: 520px; margin: 0 auto 26px; line-height: 1.5;">
+                Para usar CooperaLote, puedes crear tu propio espacio independiente o revisar una invitación de un espacio existente.
+              </p>
+
+              <div style="display: flex; justify-content: center; gap: 14px; flex-wrap: wrap;">
+                <button type="button" class="btn-primary" onclick="window.CooperaLote.openCreateSpaceModal();" style="min-height: 48px; padding: 0 24px; font-size: 15px;">
+                  + Crear espacio independiente
+                </button>
+                <button type="button" class="btn-secondary" onclick="window.CooperaLote.openCheckInviteModal();" style="min-height: 48px; padding: 0 24px; font-size: 15px;">
+                  ✉ Revisar invitación
+                </button>
+              </div>
+            </div>
+          ` : `
+            <!-- ESTADO PRINCIPAL CON ESPACIOS ACTIVOS (Fiel a A02-principal-desktop-r2.png y sistema.md §6) -->
             <div class="space-master-header">
               <h1 class="space-master-title">Mis espacios de trabajo</h1>
               <p class="space-master-subtitle">Accede a tus espacios en CooperaLote para registrar tu producción, recibir productos y llevar tu inventario.</p>
             </div>
 
-            <!-- Banner Guiado Amigable para el Productor -->
-            <div class="guide-offline-banner" style="margin-bottom: 20px; cursor: pointer; border-radius: 10px;" onclick="window.CooperaLote.openApicolaGuideModal();">
-              <div style="width: 36px; height: 36px; border-radius: 50%; background: #0F3D30; color: #E5C365; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 16px;">
-                🧭
-              </div>
-              <div style="flex: 1;">
-                <strong style="color: #0F3D30; font-size: 14px;">¿Cómo funciona CooperaLote? Guía paso a paso</strong>
-                <p style="margin: 2px 0 0 0; font-size: 12.5px; color: #475569;">
-                  Toca aquí para ver el recorrido de tu miel: desde la colmena en el monte hasta la báscula y tu comprobante oficial.
-                </p>
-              </div>
-              <span style="font-size: 12.5px; font-weight: 750; color: #0F3D30; white-space: nowrap;">Ver guía →</span>
-            </div>
-
-            <!-- Sección: Espacios Activos con punto ámbar (Fiel a Imagen 3) -->
             <div class="space-section-indicator">
               <span class="space-section-dot"></span>
-              <span>ESPACIOS ACTIVOS</span>
+              <span>ESPACIOS ACTIVOS · Selecciona un espacio para continuar</span>
             </div>
 
-            <!-- Tarjeta 1: Mi Producción Personal (Verde Jade Peninsular con Icono Llave) -->
-            <div class="space-row-card">
-              <div class="space-row-left">
-                <div class="space-row-icon">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="8" cy="15" r="4"></circle>
-                    <path d="m10.85 12.15 7.65-7.65a1.5 1.5 0 0 1 2.12 0l1.38 1.38a1.5 1.5 0 0 1 0 2.12l-7.65 7.65"></path>
-                    <path d="m15.5 7.5 2 2"></path>
-                    <path d="m13.5 9.5 2 2"></path>
-                  </svg>
-                </div>
-                <div class="space-row-details">
-                  <h3>Mi producción · Mateo Pech</h3>
-                  <p>Producción y registros de cosechas en apiarios vinculados.</p>
-                  <div class="space-row-tags">
-                    <span class="space-row-tag-amber">
-                      <span class="tag-dot"></span>
-                      <span>${store.productor.disponibleKg.toFixed(2)} kg disponibles en apiario</span>
-                    </span>
-                    <span class="space-row-tag-translucent">Cuenta personal</span>
+            ${sesion.tieneEspacioPropio ? `
+              <!-- Tarjeta 1: Mi producción (Espacio propio del productor) -->
+              <div class="space-row-card">
+                <div class="space-row-left">
+                  <div class="space-row-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 22v-9"/>
+                      <path d="M12 13a5 5 0 0 0 5-5c0-4-5-6-5-6s-5 2-5 6a5 5 0 0 0 5 5z"/>
+                    </svg>
+                  </div>
+                  <div class="space-row-details">
+                    <h3>Mi producción · ${escapeHtml(prod.nombre)}</h3>
+                    <p>Producción y ventas propias (${escapeHtml(prod.procedencia || 'Othón P. Blanco')}).</p>
+                    <div class="space-row-tags">
+                      <span class="space-row-tag-amber">
+                        <span class="tag-dot"></span>
+                        <span>Disponible propio: ${prod.disponibleKg.toFixed(2)} kg</span>
+                      </span>
+                      <span class="space-row-tag-translucent">${prod.modalidad === 'independiente' ? 'Productor independiente' : 'Espacio propio del productor'}</span>
+                    </div>
                   </div>
                 </div>
-              </div>
-              <button type="button" class="space-open-btn" onclick="window.CooperaLote.setRole('productor'); window.CooperaLote.navigateTo('P01');">
-                <span>Abrir espacio</span>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                  <line x1="5" y1="12" x2="19" y2="12"></line>
-                  <polyline points="12 5 19 12 12 19"></polyline>
-                </svg>
-              </button>
-            </div>
-
-            <!-- Tarjeta 2: Cooperativa y Centro de Acopio -->
-            <div class="space-row-card">
-              <div class="space-row-left">
-                <div class="space-row-icon">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
-                    <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                <button type="button" class="space-open-btn" onclick="window.CooperaLote.setRole('productor'); window.CooperaLote.navigateTo('P01');">
+                  <span>Abrir espacio</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                    <polyline points="12 5 19 12 12 19"></polyline>
                   </svg>
-                </div>
-                <div class="space-row-details">
-                  <h3>Organización Demo del Mayab</h3>
-                  <p>Centro de acopio en báscula, formación de lotes e inventario general.</p>
-                  <div class="space-row-tags">
-                    <span class="space-row-tag-amber">
-                      <span class="tag-dot"></span>
-                      <span>${store.organizacion.bodegaKg.toFixed(2)} kg en bodega para venta</span>
-                    </span>
-                    <span class="space-row-tag-translucent">${store.organizacion.productoresVinculados} apicultores vinculados</span>
+                </button>
+              </div>
+            ` : ''}
+
+            ${sesion.tieneOrganizacionVinculada ? `
+              <!-- Tarjeta 2: Operación de Organización -->
+              <div class="space-row-card">
+                <div class="space-row-left">
+                  <div class="space-row-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                      <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                    </svg>
+                  </div>
+                  <div class="space-row-details">
+                    <h3>${escapeHtml(org.nombre)}</h3>
+                    <p>Recepción e inventario (${escapeHtml(org.acopioUbicacion || 'Othón P. Blanco')}).</p>
+                    <div class="space-row-tags">
+                      <span class="space-row-tag-amber">
+                        <span class="tag-dot"></span>
+                        <span>Existencia física: ${org.bodegaKg.toFixed(2)} kg</span>
+                      </span>
+                      <span class="space-row-tag-translucent">Operación de organización</span>
+                    </div>
                   </div>
                 </div>
-              </div>
-              <button type="button" class="space-open-btn" onclick="window.CooperaLote.setRole('organizacion'); window.CooperaLote.navigateTo('O01');">
-                <span>Abrir espacio</span>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                  <line x1="5" y1="12" x2="19" y2="12"></line>
-                  <polyline points="12 5 19 12 12 19"></polyline>
-                </svg>
-              </button>
-            </div>
-
-            <!-- Tarjeta 3: Área Comercial y Ventas -->
-            <div class="space-row-card">
-              <div class="space-row-left">
-                <div class="space-row-icon" style="background: rgba(197, 155, 39, 0.12); color: #B47C24;">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
-                    <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+                <button type="button" class="space-open-btn" onclick="window.CooperaLote.setRole('organizacion'); window.CooperaLote.navigateTo('O01');">
+                  <span>Abrir espacio</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                    <polyline points="12 5 19 12 12 19"></polyline>
                   </svg>
-                </div>
-                <div class="space-row-details">
-                  <h3>Comercialización y Ventas · Mayab</h3>
-                  <p>Métricas de exportación, acuerdos con envasadores y cobranza.</p>
-                  <div class="space-row-tags">
-                    <span class="space-row-tag-amber">
-                      <span class="tag-dot"></span>
-                      <span>Pedidos y contratos activos</span>
-                    </span>
-                    <span class="space-row-tag-translucent">Equipo comercial</span>
+                </button>
+              </div>
+
+              <!-- Tarjeta 3: Recorrido Comercial de la Organización -->
+              <div class="space-row-card">
+                <div class="space-row-left">
+                  <div class="space-row-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+                      <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+                    </svg>
+                  </div>
+                  <div class="space-row-details">
+                    <h3>${escapeHtml(org.nombre)} · Comercial</h3>
+                    <p>Clientes, pedidos, entregas comerciales y cobros registrados.</p>
+                    <div class="space-row-tags">
+                      <span class="space-row-tag-amber">
+                        <span class="tag-dot"></span>
+                        <span>Disponible para venta: ${Math.max(0, org.bodegaKg - (org.comprometidoKg || 0)).toFixed(2)} kg</span>
+                      </span>
+                      <span class="space-row-tag-translucent">Responsabilidad comercial</span>
+                    </div>
                   </div>
                 </div>
+                <button type="button" class="space-open-btn" onclick="window.CooperaLote.setRole('comercial'); window.CooperaLote.navigateTo('V01');">
+                  <span>Abrir espacio</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                    <polyline points="12 5 19 12 12 19"></polyline>
+                  </svg>
+                </button>
               </div>
-              <button type="button" class="space-open-btn" onclick="window.CooperaLote.setRole('comercial'); window.CooperaLote.navigateTo('V01');">
-                <span>Abrir espacio</span>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                  <line x1="5" y1="12" x2="19" y2="12"></line>
-                  <polyline points="12 5 19 12 12 19"></polyline>
-                </svg>
-              </button>
-            </div>
+            ` : ''}
 
-            <!-- Botones Inferiores de Acción (Idénticos a Imagen 3 con Modales Reales) -->
+            ${extras.map((sp) => `
+              <div class="space-row-card">
+                <div class="space-row-left">
+                  <div class="space-row-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22v-9"/><path d="M12 13a5 5 0 0 0 5-5c0-4-5-6-5-6s-5 2-5 6a5 5 0 0 0 5 5z"/></svg>
+                  </div>
+                  <div class="space-row-details">
+                    <h3>${escapeHtml(sp.nombre)}</h3>
+                    <p>Producción y ventas propias (${escapeHtml(sp.ubicacion)}).</p>
+                  </div>
+                </div>
+                <button type="button" class="space-open-btn" onclick="window.CooperaLote.activateAdditionalSpace('${escapeHtml(sp.id)}');">
+                  <span>Abrir espacio</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                </button>
+              </div>
+            `).join('')}
+
+            <!-- Botones Inferiores de Acción (Fiel a A02-principal-desktop-r2.png) -->
             <div class="space-footer-actions">
               <button type="button" class="space-secondary-btn" onclick="window.CooperaLote.openCreateSpaceModal();">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
@@ -365,8 +466,9 @@ CooperaLote.SCREEN_RENDERERS['A02'] = function () {
                 <span>Revisar invitación</span>
               </button>
             </div>
-          </div>
+          `}
         </div>
-      `;
-    };
+      </div>
+    `;
+  };
 })(typeof window !== 'undefined' ? window : globalThis);

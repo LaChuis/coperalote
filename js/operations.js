@@ -1,6 +1,8 @@
 /**
- * CooperaLote - Operaciones y Transacciones
- * Cosechas, entregas físicas, pesaje y certificación en báscula, sincronización offline.
+ * CooperaLote - Operaciones y Transacciones (Fiel a mockups/sistema.md §6 y §7)
+ * - Producción propia (P02): Confirmado vs Borrador provisional (C02).
+ * - Preparar entrega (P03): Estados Borrador, Enviada, En revisión, Recibida, Con diferencia.
+ * - Recepción de entregas (O03): Confirmación de peso recibido o diferencia por revisar con motivo.
  */
 (function (root) {
   'use strict';
@@ -8,6 +10,7 @@
 
   const getStore = () => CooperaLote.getStore();
   const saveStore = (s) => CooperaLote.saveStore(s);
+  const generateFolio = (t) => CooperaLote.generateFolio(t);
   const escapeHtml = (str) => CooperaLote.escapeHtml(str);
   const showToast = (m, e) => CooperaLote.showToast(m, e);
   const openModal = (opts) => CooperaLote.openModal(opts);
@@ -15,23 +18,73 @@
   const navigateTo = (s, v) => CooperaLote.navigateTo(s, v);
   const renderCurrentScreen = () => CooperaLote.renderCurrentScreen();
 
+  function guardarBorradorOffline(tipo, detalle, payload) {
+    const store = getStore();
+    if (!store.organizacion.offlineQueue) store.organizacion.offlineQueue = [];
+    const refId = `TMP-${String(store.organizacion.offlineQueue.length + 1).padStart(3, '0')}`;
+    store.organizacion.offlineQueue.unshift({
+      id: refId,
+      tipo: tipo,
+      detalle: detalle,
+      hora: '05 nov 2026',
+      estado: 'Por enviar (Provisional)',
+      payload: payload || null
+    });
+    saveStore(store);
+    showToast(`Borrador ${refId} guardado en este dispositivo; todavía no afecta tus saldos.`);
+    navigateTo('C02');
+  }
+
   function syncOfflineRecord(recordId) {
     const store = getStore();
     const idx = (store.organizacion.offlineQueue || []).findIndex(r => r.id === recordId);
     if (idx !== -1) {
-      store.organizacion.offlineQueue.splice(idx, 1);
+      const item = store.organizacion.offlineQueue.splice(idx, 1)[0];
+      if (item.payload && item.payload.action === 'produccion') {
+        const kg = parseFloat(item.payload.kg) || 0;
+        const newId = generateFolio('produccion');
+        store.productor.disponibleKg += kg;
+        store.productor.cosechas.unshift({
+          id: newId,
+          fecha: item.payload.fecha || '05 nov 2026',
+          tipo: item.payload.tipo || 'Miel de abeja',
+          apiario: item.payload.procedencia || 'Othón P. Blanco',
+          kg: kg,
+          disponibleKg: kg,
+          notas: item.payload.notas || '',
+          estado: 'Disponible propio'
+        });
+      }
       saveStore(store);
-      showToast(`¡Registro ${recordId} sincronizado con el servidor de la cooperativa!`);
+      showToast(`Registro ${recordId} revisado y confirmado.`);
       renderCurrentScreen();
     }
   }
 
   function syncAllOfflineQueue() {
     const store = getStore();
-    const count = store.organizacion.offlineQueue?.length || 0;
+    const queue = store.organizacion.offlineQueue || [];
+    const count = queue.length;
+    queue.forEach(item => {
+      if (item.payload && item.payload.action === 'produccion') {
+        const kg = parseFloat(item.payload.kg) || 0;
+        const newId = generateFolio('produccion');
+        store.productor.disponibleKg += kg;
+        store.productor.cosechas.unshift({
+          id: newId,
+          fecha: item.payload.fecha || '05 nov 2026',
+          tipo: item.payload.tipo || 'Miel de abeja',
+          apiario: item.payload.procedencia || 'Othón P. Blanco',
+          kg: kg,
+          disponibleKg: kg,
+          notas: item.payload.notas || '',
+          estado: 'Disponible propio'
+        });
+      }
+    });
     store.organizacion.offlineQueue = [];
     saveStore(store);
-    showToast(`¡Sincronización completada! ${count} registros integrados en la base de datos central.`);
+    showToast(`${count} registro(s) provisional(es) confirmado(s).`);
     renderCurrentScreen();
   }
 
@@ -40,68 +93,62 @@
     const formData = new FormData(form);
     const kg = parseFloat(formData.get('kg')) || 0;
     if (kg <= 0) {
-      showToast('Por favor ingresa una cantidad válida mayor a 0 kg');
+      showToast('Ingresa una cantidad neta válida mayor a 0 kg');
       return;
     }
-    const fecha = formData.get('fecha') || '06 nov 2026';
-    const tipo = formData.get('tipo') || 'Miel Multiflora (Tajonal / Dzidzilché)';
-    const apiario = formData.get('apiario') || 'Apiario Principal · Lote 4';
+    const fecha = formData.get('fecha') || '05 nov 2026';
+    const tipo = formData.get('tipo') || 'Miel de abeja';
+    const procedencia = formData.get('apiario') || store.productor.procedencia || 'Othón P. Blanco';
+    const notas = formData.get('notas') || '';
 
-    const newId = generateFolio('cosecha');
+    const newId = generateFolio('produccion');
     const newRecord = {
       id: newId,
       fecha: fecha,
       tipo: tipo,
-      apiario: apiario,
+      apiario: procedencia,
       kg: kg,
       disponibleKg: kg,
-      humedad: 18.2,
-      estado: 'Disponible en apiario'
+      notas: notas,
+      estado: 'Disponible propio'
     };
 
     store.productor.disponibleKg += kg;
     store.productor.cosechas.unshift(newRecord);
     saveStore(store);
 
-    // Momento ceremonial P4: Ticket troquelado impreso
     openModal({
-      title: 'Cosecha sellada con éxito',
-      subtitle: 'Comprobante de entrada a almacén de colmenas',
+      title: 'Producción registrada',
+      subtitle: `Folio ${newId} · Espacio: Mi producción · ${store.productor.nombre}`,
       contentHtml: `
         <div class="ticket-receipt" style="margin-bottom: 0;">
           <div class="ticket-header">
             <div>
               <div class="ticket-folio">${newId}</div>
-              <div class="ticket-date">${fecha} · ${apiario}</div>
+              <div class="ticket-date">${escapeHtml(fecha)} · ${escapeHtml(procedencia)}</div>
             </div>
-            <div class="glyph-seal">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                <path d="M12 22v-9"/>
-                <path d="M12 13a5 5 0 0 0 5-5c0-4-5-6-5-6s-5 2-5 6a5 5 0 0 0 5 5z"/>
-              </svg>
-              <span>Apiario OK</span>
-            </div>
+            <span class="badge badge-success">Confirmado</span>
           </div>
           <div class="ticket-mono-row">
-            <span class="label">Kilos cosechados:</span>
-            <span class="value" style="color: var(--miel-viva); font-size: 20px;">+${kg.toFixed(2)} kg</span>
-          </div>
-          <div class="ticket-mono-row">
-            <span class="label">Floración:</span>
+            <span class="label">Producto:</span>
             <span class="value">${escapeHtml(tipo)}</span>
           </div>
           <div class="ticket-mono-row">
-            <span class="label">Nuevo saldo disponible:</span>
-            <span class="value" style="color: var(--jade-selva);">${store.productor.disponibleKg.toFixed(2)} kg</span>
+            <span class="label">Cantidad registrada:</span>
+            <span class="value" style="color: var(--jade-selva); font-size: 18px;">+${kg.toFixed(2)} kg</span>
+          </div>
+          <div class="ticket-mono-row">
+            <span class="label">Disponible propio resultante:</span>
+            <span class="value" style="color: var(--jade-selva); font-weight: 800;">${store.productor.disponibleKg.toFixed(2)} kg</span>
           </div>
         </div>
       `,
-      primaryBtnText: 'Preparar entrega a cooperativa',
+      primaryBtnText: 'Preparar entrega',
       onPrimary: () => {
         closeModal();
         navigateTo('P03');
       },
-      secondaryBtnText: 'Ver en mi resumen'
+      secondaryBtnText: 'Ir a Mi resumen'
     });
   }
 
@@ -110,30 +157,31 @@
     const formData = new FormData(form);
     const kg = parseFloat(formData.get('kg')) || 0;
     if (kg <= 0) {
-      showToast('Por favor ingresa una cantidad mayor a 0 kg');
+      showToast('Ingresa una cantidad declarada mayor a 0 kg');
       return;
     }
-    if (kg > store.productor.disponibleKg) {
-      showToast(`No tienes suficiente miel disponible (${store.productor.disponibleKg.toFixed(2)} kg disponibles)`);
+    if (kg > store.productor.disponibleKg && store.productor.cosechas.length > 0) {
+      showToast(`La cantidad supera tu disponible propio (${store.productor.disponibleKg.toFixed(2)} kg)`);
       return;
     }
-    const destino = formData.get('destino') || 'Organización Demo del Mayab';
-    const vehiculo = formData.get('vehiculo') || 'Camioneta particular · Placas YR-4821';
-    const notas = formData.get('notas') || 'Tambores sellados con precinto de apiario';
+    const destino = formData.get('destino') || store.organizacion.nombre || 'Cooperativa Apícola del Mayab';
+    const procedencia = formData.get('procedencia') || store.productor.procedencia || 'Othón P. Blanco';
+    const notas = formData.get('notas') || '';
+    const fecha = '05 nov 2026';
 
     const newId = generateFolio('entrega');
 
-    store.productor.disponibleKg -= kg;
+    // Mientras se revisa, queda comprometida para entrega sin permitir venderla otra vez como libre (sistema.md §7)
+    store.productor.disponibleKg = Math.max(0, store.productor.disponibleKg - kg);
     store.productor.enRevisionKg += kg;
 
-    // Actualizar cosechas del productor para reflejar entrega
     let remainingToDeduct = kg;
     for (const c of store.productor.cosechas) {
       if ((c.disponibleKg || 0) > 0) {
         if (c.disponibleKg <= remainingToDeduct) {
           remainingToDeduct -= c.disponibleKg;
           c.disponibleKg = 0;
-          c.estado = 'Entregada a cooperativa';
+          c.estado = 'Comprometida en entrega';
         } else {
           c.disponibleKg -= remainingToDeduct;
           c.estado = `Disponible (${c.disponibleKg.toFixed(2)} de ${c.kg.toFixed(2)} kg)`;
@@ -145,196 +193,236 @@
 
     const deliveryRecord = {
       id: newId,
-      fecha: '06 nov 2026',
+      fecha: fecha,
       destino: destino,
+      procedencia: procedencia,
       kgDeclarados: kg,
-      kg: kg,
-      humedad: 18.1,
-      vehiculo: vehiculo,
+      kgBascula: null,
+      diferenciaKg: 0.00,
+      motivoDiferencia: '',
       notas: notas,
-      estado: 'En revisión de entrega',
-      ticket: `TCK-MAYAB-${Math.floor(1000 + Math.random() * 9000)}`
+      estado: 'Enviada',
+      ticket: `COMP-${newId.split('-')[1] || '0001'}`
     };
 
     store.productor.entregas.unshift(deliveryRecord);
 
     store.organizacion.recepcionesPendientes.unshift({
       id: newId,
-      productor: 'Mateo Pech Chan (PROD-001)',
-      fecha: '06 nov 2026',
+      productor: store.productor.nombre,
+      productorId: store.productor.id || 'PR-001',
+      procedencia: procedencia,
+      fecha: fecha,
       kgDeclarados: kg,
       kgBascula: kg,
-      humedad: 18.1,
-      bascula: 'Báscula de Piso Torrey 500kg (#02)',
-      vehiculo: vehiculo,
       notas: notas,
-      estado: 'Esperando pesaje'
+      estado: 'Por recibir'
     });
 
     saveStore(store);
 
-    showToast(`¡Remisión ${newId} generada! Folio remitido a báscula de ${destino}.`);
+    showToast(`Entrega ${newId} enviada a ${destino}. Estado: Enviada (en espera de recepción).`);
     navigateTo('P03');
   }
 
-  function aceptarRecepcionBascula(entregaId, kgInput, humedadInput, basculaInput) {
+  function aceptarRecepcionBascula(entregaId, kgInput, motivoInput) {
     const store = getStore();
     const index = store.organizacion.recepcionesPendientes.findIndex(r => r.id === entregaId);
     if (index === -1) {
-      showToast('No se encontró la entrega en la cola');
+      showToast('No se encontró la entrega en la lista Por recibir');
       return;
     }
     const pending = store.organizacion.recepcionesPendientes.splice(index, 1)[0];
     const kgFinal = parseFloat(kgInput);
     if (!kgFinal || kgFinal <= 0) {
-      showToast('Por favor ingresa un peso válido mayor a 0 kg');
+      showToast('Ingresa un peso recibido válido mayor a 0 kg');
       return;
     }
-    const humedad = parseFloat(humedadInput) || pending.humedad || 18.2;
-    const bascula = basculaInput || pending.bascula || 'Báscula de Piso Torrey 500kg (#02)';
-
-    store.organizacion.bodegaKg += kgFinal;
-    pending.kgBascula = kgFinal;
-    pending.humedad = humedad;
-    pending.bascula = bascula;
 
     const declared = pending.kgDeclarados || kgFinal;
     const diff = declared - kgFinal;
+    const motivo = (motivoInput || '').trim();
+
+    if (Math.abs(diff) > 0.01 && !motivo) {
+      // Devolver a pendientes hasta que capture el motivo de la diferencia (sistema.md §6 O03)
+      store.organizacion.recepcionesPendientes.splice(index, 0, pending);
+      showToast('Cuando hay diferencia de peso, debes indicar el motivo u observación antes de confirmar.');
+      return;
+    }
+
+    store.organizacion.entradasKg = (store.organizacion.entradasKg || 0) + kgFinal;
+    store.organizacion.bodegaKg = (store.organizacion.bodegaKg || 0) + kgFinal;
+    pending.kgBascula = kgFinal;
 
     const prodDelivery = store.productor.entregas.find(e => e.id === entregaId);
 
+    // Actualizar o crear lote LOT-0001 sin duplicar entradas (sistema.md §7)
+    if (!store.organizacion.lotesList || store.organizacion.lotesList.length === 0) {
+      store.organizacion.lotesList = [{
+        id: 'LOT-0001',
+        producto: 'Miel de abeja',
+        fecha: pending.fecha || '05 nov 2026',
+        procedencia: pending.procedencia || 'Othón P. Blanco',
+        entradaKg: kgFinal,
+        salidaKg: 0.00,
+        existenciaKg: kgFinal,
+        condicion: 'Disponible',
+        publicadoQr: true,
+        aportaciones: [{
+          productorId: pending.productorId || 'PR-001',
+          productorNombre: pending.productor,
+          entregaId: entregaId,
+          fecha: pending.fecha || '05 nov 2026',
+          kg: kgFinal
+        }]
+      }];
+      store.organizacion.lotesFormados = 1;
+    } else {
+      const lot = store.organizacion.lotesList[0];
+      lot.entradaKg = (lot.entradaKg || 0) + kgFinal;
+      lot.existenciaKg = (lot.existenciaKg || 0) + kgFinal;
+      if (!lot.aportaciones) lot.aportaciones = [];
+      lot.aportaciones.unshift({
+        productorId: pending.productorId || 'PR-001',
+        productorNombre: pending.productor,
+        entregaId: entregaId,
+        fecha: pending.fecha || '05 nov 2026',
+        kg: kgFinal
+      });
+    }
+
+    if (!store.organizacion.historialEventos) store.organizacion.historialEventos = [];
+
     if (Math.abs(diff) > 0.01) {
-      // Hubo diferencia entre lo declarado y lo pesado
-      pending.estado = 'Recibida con diferencia';
+      // Diferencia pendiente de aclarar: no se convierte automáticamente en merma ni en saldo propio disponible (sistema.md §7)
+      pending.estado = 'Con diferencia';
       pending.diferenciaKg = diff;
-      pending.notasDiferencia = `Diferencia de ${diff.toFixed(2)} kg por aclarar con productor. Declarado: ${declared.toFixed(2)} kg, Pesado: ${kgFinal.toFixed(2)} kg.`;
+      pending.motivoDiferencia = motivo;
       store.organizacion.recepcionesHistorial.unshift(pending);
 
       store.productor.enRevisionKg = Math.max(0, store.productor.enRevisionKg - declared);
       store.productor.recibidaKg += kgFinal;
-      store.productor.enAclaracionKg = (store.productor.enAclaracionKg || 0) + diff;
+      store.productor.enAclaracionKg = (store.productor.enAclaracionKg || 0) + Math.abs(diff);
 
       if (prodDelivery) {
-        prodDelivery.estado = 'Recibida con diferencia';
+        prodDelivery.estado = 'Con diferencia';
         prodDelivery.kgBascula = kgFinal;
         prodDelivery.diferenciaKg = diff;
-        prodDelivery.humedad = humedad;
-        prodDelivery.bascula = bascula;
-        prodDelivery.notasDiferencia = pending.notasDiferencia;
+        prodDelivery.motivoDiferencia = motivo;
       }
+
+      store.organizacion.historialEventos.unshift({
+        fecha: '05 nov 2026',
+        persona: 'Operación de organización',
+        accion: 'Recepción con diferencia',
+        objeto: entregaId,
+        motivo: motivo,
+        cambio: `Declarado: ${declared.toFixed(2)} kg → Recibido: ${kgFinal.toFixed(2)} kg (Diferencia por revisar: ${diff.toFixed(2)} kg)`
+      });
 
       saveStore(store);
 
-      // Ticket ceremonial de báscula con conciliación
       openModal({
-        title: 'Certificación de báscula emitida',
-        subtitle: 'Recepción sellada con conciliación de pesaje',
+        title: 'Recepción registrada con diferencia por revisar',
+        subtitle: `Folio ${entregaId} · Organización: ${store.organizacion.nombre}`,
         contentHtml: `
           <div class="ticket-receipt" style="margin-bottom: 0;">
             <div class="ticket-header">
               <div>
                 <div class="ticket-folio">${entregaId}</div>
-                <div class="ticket-date">${pending.fecha} · Báscula Torrey 500kg #02</div>
+                <div class="ticket-date">${escapeHtml(pending.fecha)} · ${escapeHtml(pending.procedencia || 'Othón P. Blanco')}</div>
               </div>
-              <div class="glyph-seal seal-amber">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                  <polygon points="12,2 22,7.5 22,17.5 12,23 2,17.5 2,7.5"/>
-                  <circle cx="12" cy="12.5" r="2.5"/>
-                </svg>
-                <span>Aclaración</span>
-              </div>
+              <span class="badge badge-warning">Con diferencia</span>
             </div>
             <div class="ticket-mono-row">
-              <span class="label">Peso acreditado a bodega:</span>
+              <span class="label">Peso declarado por productor:</span>
+              <span class="value">${declared.toFixed(2)} kg</span>
+            </div>
+            <div class="ticket-mono-row">
+              <span class="label">Peso recibido por organización:</span>
               <span class="value" style="color: var(--jade-selva); font-size: 18px;">+${kgFinal.toFixed(2)} kg</span>
             </div>
             <div class="ticket-mono-row">
-              <span class="label">Declarado por productor:</span>
-              <span class="value">${declared.toFixed(2)} kg</span>
-            </div>
-            <div class="ticket-mono-row" style="color: var(--tierra-roja);">
-              <span class="label">Kilos en conciliación:</span>
-              <span class="value" style="color: var(--tierra-roja); font-weight: 800;">${diff.toFixed(2)} kg</span>
+              <span class="label">Diferencia pendiente de aclarar:</span>
+              <span class="value" style="color: #8A2E22; font-weight: 800;">${diff.toFixed(2)} kg</span>
             </div>
             <div class="ticket-mono-row">
-              <span class="label">Humedad certificada:</span>
-              <span class="value">${humedad}% (Cumple exportación)</span>
-            </div>
-            <div style="margin-top: 10px; padding: 8px 12px; background: var(--tierra-subtle); border-radius: 6px; font-size: 11.5px; color: var(--tierra-roja);">
-              Pesador responsable: Don Donaciano · Nota enviada al productor Mateo Pech
+              <span class="label">Motivo registrado:</span>
+              <span class="value">${escapeHtml(motivo)}</span>
             </div>
           </div>
         `,
-        primaryBtnText: 'Ver almacén general',
+        primaryBtnText: 'Ver resumen de operación',
         onPrimary: () => {
           closeModal();
           navigateTo('O01');
         },
-        secondaryBtnText: 'Continuar en báscula'
+        secondaryBtnText: 'Seguir en recepción'
       });
     } else {
-      // Peso coincide exactamente
-      pending.estado = 'Aceptada en bodega';
+      pending.estado = 'Recibida';
+      pending.diferenciaKg = 0.00;
       store.organizacion.recepcionesHistorial.unshift(pending);
 
       store.productor.enRevisionKg = Math.max(0, store.productor.enRevisionKg - declared);
       store.productor.recibidaKg += kgFinal;
 
       if (prodDelivery) {
-        prodDelivery.estado = 'Recibida completa';
+        prodDelivery.estado = 'Recibida';
         prodDelivery.kgBascula = kgFinal;
-        prodDelivery.humedad = humedad;
-        prodDelivery.bascula = bascula;
+        prodDelivery.diferenciaKg = 0.00;
       }
+
+      store.organizacion.historialEventos.unshift({
+        fecha: '05 nov 2026',
+        persona: 'Operación de organización',
+        accion: 'Recepción confirmada',
+        objeto: entregaId,
+        motivo: 'Confirmación de entrega sin diferencia',
+        cambio: `Declarado: ${declared.toFixed(2)} kg → Recibido: ${kgFinal.toFixed(2)} kg`
+      });
 
       saveStore(store);
 
-      // Ticket ceremonial de báscula completa
       openModal({
-        title: 'Certificación de báscula emitida',
-        subtitle: 'Pesaje idéntico acreditado a bodega general',
+        title: 'Recepción confirmada',
+        subtitle: `Folio ${entregaId} · Organización: ${store.organizacion.nombre}`,
         contentHtml: `
           <div class="ticket-receipt" style="margin-bottom: 0;">
             <div class="ticket-header">
               <div>
                 <div class="ticket-folio">${entregaId}</div>
-                <div class="ticket-date">${pending.fecha} · Báscula Torrey 500kg #02</div>
+                <div class="ticket-date">${escapeHtml(pending.fecha)} · ${escapeHtml(pending.procedencia || 'Othón P. Blanco')}</div>
               </div>
-              <div class="glyph-seal">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                  <polygon points="12,2 22,7.5 22,17.5 12,23 2,17.5 2,7.5"/>
-                  <circle cx="12" cy="12.5" r="2.5"/>
-                </svg>
-                <span>Certificado</span>
-              </div>
+              <span class="badge badge-success">Recibida</span>
             </div>
             <div class="ticket-mono-row">
-              <span class="label">Peso acreditado a bodega:</span>
-              <span class="value" style="color: var(--jade-selva); font-size: 20px;">+${kgFinal.toFixed(2)} kg</span>
-            </div>
-            <div class="ticket-mono-row">
-              <span class="label">Apicultor acreditado:</span>
+              <span class="label">Productor:</span>
               <span class="value">${escapeHtml(pending.productor)}</span>
             </div>
             <div class="ticket-mono-row">
-              <span class="label">Humedad de lote:</span>
-              <span class="value">${humedad}% (Cumple norma)</span>
+              <span class="label">Cantidad aceptada en inventario:</span>
+              <span class="value" style="color: var(--jade-selva); font-size: 19px;">+${kgFinal.toFixed(2)} kg</span>
+            </div>
+            <div class="ticket-mono-row">
+              <span class="label">Lote vinculado:</span>
+              <span class="value">LOT-0001</span>
             </div>
           </div>
         `,
-        primaryBtnText: 'Ver almacén general',
+        primaryBtnText: 'Ver lote LOT-0001',
         onPrimary: () => {
           closeModal();
-          navigateTo('O01');
+          navigateTo('O04');
         },
-        secondaryBtnText: 'Continuar en báscula'
+        secondaryBtnText: 'Ver resumen de operación'
       });
     }
 
     renderCurrentScreen();
   }
 
-
+  CooperaLote.guardarBorradorOffline = guardarBorradorOffline;
   CooperaLote.syncOfflineRecord = syncOfflineRecord;
   CooperaLote.syncAllOfflineQueue = syncAllOfflineQueue;
   CooperaLote.submitNuevaCosecha = submitNuevaCosecha;

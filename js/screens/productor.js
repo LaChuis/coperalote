@@ -20,21 +20,22 @@ CooperaLote.SCREEN_RENDERERS['P01'] = function (variant) {
 
       if (variant === 'vacio' || (p.cosechas.length === 0 && p.disponibleKg === 0 && p.entregas.length === 0)) {
         return `
-          <div class="card p01-card-watermark" style="text-align: center; padding: 48px 24px; max-width: 600px; margin: 30px auto;">
-            <div style="width: 72px; height: 72px; border-radius: 50%; background: var(--cera); border: 1.5px solid var(--cera-border); display: flex; align-items: center; justify-content: center; margin: 0 auto 18px; color: var(--jade-selva);">
+          <div class="card p01-card-watermark" style="text-align: center; padding: 48px 24px; max-width: 580px; margin: 24px auto;">
+            <div style="width: 72px; height: 72px; border-radius: 50%; background: #E9F2EB; display: flex; align-items: center; justify-content: center; margin: 0 auto 18px; color: #163C35;">
               <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M12 22v-9"/>
                 <path d="M12 13a5 5 0 0 0 5-5c0-4-5-6-5-6s-5 2-5 6a5 5 0 0 0 5 5z"/>
-                <path d="M12 17c2 0 4-1 5-3"/>
               </svg>
             </div>
-            <h2 style="font-size: 24px; font-weight: 700; color: var(--jade-selva); font-family: var(--font-display);">Aún no tienes cosechas registradas</h2>
-            <p style="color: var(--muted); font-size: 14.5px; margin: 8px auto 24px; max-width: 440px; line-height: 1.5;">
-              Registra tu primera extracción de miel en colmenas para controlar tus kilogramos netos y poder preparar entregas a la cooperativa.
+            <h2 style="font-size: 24px; font-weight: 800; color: #163C35; margin: 0 0 8px 0;">
+              Todavía no registras producción.
+            </h2>
+            <p style="color: #52635D; font-size: 14.5px; margin: 0 auto 24px; max-width: 440px; line-height: 1.5;">
+              Registra tu primera producción para llevar el control de lo que produces y planificar tus entregas.
             </p>
-            <button class="btn-primary" onclick="window.CooperaLote.navigateTo('P02');" style="display: inline-flex; align-items: center; gap: 8px;">
+            <button class="btn-primary" onclick="window.CooperaLote.navigateTo('P02');" style="display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 24px;">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-              <span>Registrar mi primera cosecha</span>
+              <span>Registrar producción</span>
             </button>
           </div>
         `;
@@ -125,7 +126,7 @@ CooperaLote.SCREEN_RENDERERS['P01'] = function (variant) {
                 <span style="font-size: 12px; color: var(--muted);">· Registros apícolas actualizados</span>
               </div>
               <h2 style="font-family: var(--font-display); font-size: 26px; font-weight: 800; color: var(--jade-selva); margin: 0;">
-                Buenos días, Mateo Pech
+                Buenos días, ${escapeHtml(p.nombre)}
               </h2>
             </div>
 
@@ -335,39 +336,39 @@ CooperaLote.SCREEN_RENDERERS['P01'] = function (variant) {
               <!-- P5. Tu siguiente paso -->
               ${nextStepHtml}
 
-              <!-- Ficha Técnica del Apiario -->
+              <!-- Contexto de Espacio del Productor (Fiel a sistema.md §2 y §6 P01) -->
               <div class="apiario-card-widget">
                 <div class="apiario-card-header">
                   <div>
-                    <h4 class="apiario-name">${escapeHtml(p.apiarioPrincipal)}</h4>
-                    <span class="apiario-location">Zona de Producción · Registro Certificado</span>
+                    <h4 class="apiario-name">Mi producción · ${escapeHtml(p.nombre)}</h4>
+                    <span class="apiario-location">Procedencia general: ${escapeHtml(p.procedencia || 'Othón P. Blanco')}</span>
                   </div>
-                  <span class="space-row-tag">24 colmenas</span>
+                  <span class="space-row-tag">${escapeHtml(p.id || 'PR-001')}</span>
                 </div>
 
                 <div class="apiario-specs-grid">
                   <div class="apiario-spec-box">
-                    <div class="apiario-spec-label">Humedad Refractómetro</div>
-                    <div class="apiario-spec-val" style="color: #10B981;">18.2%</div>
-                    <div style="font-size: 10.5px; color: var(--muted); margin-top: 2px;">Norma EU: ≤ 19.0%</div>
+                    <div class="apiario-spec-label">Disponible propio</div>
+                    <div class="apiario-spec-val" style="color: #163C35;">${p.disponibleKg.toFixed(2)} kg</div>
+                    <div style="font-size: 10.5px; color: var(--muted); margin-top: 2px;">En espacio propio</div>
                   </div>
 
                   <div class="apiario-spec-box">
-                    <div class="apiario-spec-label">Floración Activa</div>
-                    <div class="apiario-spec-val" style="font-size: 13.5px; color: var(--miel-viva);">Tajonal</div>
-                    <div style="font-size: 10.5px; color: var(--muted); margin-top: 2px;">Dzidzilché en brote</div>
+                    <div class="apiario-spec-label">En revisión</div>
+                    <div class="apiario-spec-val" style="font-size: 13.5px; color: #694500;">${p.enRevisionKg.toFixed(2)} kg</div>
+                    <div style="font-size: 10.5px; color: var(--muted); margin-top: 2px;">Entregas remitidas</div>
                   </div>
 
                   <div class="apiario-spec-box">
-                    <div class="apiario-spec-label">Báscula Habitual</div>
-                    <div class="apiario-spec-val" style="font-size: 12.5px;">Torrey #02</div>
-                    <div style="font-size: 10.5px; color: var(--muted); margin-top: 2px;">Calibrada 500kg</div>
+                    <div class="apiario-spec-label">Recibida</div>
+                    <div class="apiario-spec-val" style="font-size: 13.5px; color: #163C35;">${p.recibidaKg.toFixed(2)} kg</div>
+                    <div style="font-size: 10.5px; color: var(--muted); margin-top: 2px;">Confirmada por organización</div>
                   </div>
 
                   <div class="apiario-spec-box">
-                    <div class="apiario-spec-label">Certificación</div>
-                    <div class="apiario-spec-val" style="font-size: 12.5px; color: var(--jade-selva);">Peninsular</div>
-                    <div style="font-size: 10.5px; color: var(--muted); margin-top: 2px;">Libre de pesticidas</div>
+                    <div class="apiario-spec-label">Modalidad</div>
+                    <div class="apiario-spec-val" style="font-size: 12.5px; color: var(--jade-selva);">${p.modalidad === 'independiente' ? 'Independiente' : 'Integrante'}</div>
+                    <div style="font-size: 10.5px; color: var(--muted); margin-top: 2px;">Registros propios separados</div>
                   </div>
                 </div>
               </div>
@@ -511,31 +512,40 @@ CooperaLote.SCREEN_RENDERERS['P02'] = function (variant) {
 
               <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px;">
                 <div class="form-group">
-                  <label class="form-label" for="cosechaFecha">¿En qué fecha se cosechó? <span class="req">*</span></label>
-                  <input type="date" id="cosechaFecha" name="fecha" class="form-control" value="2026-11-06" required>
+                  <label class="form-label" for="cosechaFecha">Fecha <span class="req">*</span></label>
+                  <input type="text" id="cosechaFecha" name="fecha" class="form-control" value="05 nov 2026" required>
                 </div>
 
                 <div class="form-group">
-                  <label class="form-label" for="cosechaTipo">Tipo de floración <span class="req">*</span></label>
+                  <label class="form-label" for="cosechaTipo">Producto <span class="req">*</span></label>
                   <select id="cosechaTipo" name="tipo" class="form-control" required>
-                    <option selected>Miel Multiflora (Tajonal / Dzidzilché)</option>
-                    <option>Miel Monofloral de Dzidzilché</option>
-                    <option>Miel de Enredaderas de Monte</option>
+                    <option value="Miel de abeja" selected>Miel de abeja</option>
                   </select>
                 </div>
 
                 <div class="form-group">
-                  <label class="form-label" for="cosechaApiario">¿De qué apiario procede? <span class="req">*</span></label>
-                  <input type="text" id="cosechaApiario" name="apiario" class="form-control" value="Apiario Principal · Lote 4" required>
-                  <div class="form-hint">Usamos tu apiario registrado activo</div>
+                  <label class="form-label" for="cosechaApiario">Procedencia general <span class="req">*</span></label>
+                  <select id="cosechaApiario" name="apiario" class="form-control" required>
+                    <option value="Othón P. Blanco" ${store.productor.procedencia === 'Othón P. Blanco' ? 'selected' : ''}>Othón P. Blanco</option>
+                    <option value="Bacalar" ${store.productor.procedencia === 'Bacalar' ? 'selected' : ''}>Bacalar</option>
+                    <option value="Felipe Carrillo Puerto" ${store.productor.procedencia === 'Felipe Carrillo Puerto' ? 'selected' : ''}>Felipe Carrillo Puerto</option>
+                    <option value="José María Morelos" ${store.productor.procedencia === 'José María Morelos' ? 'selected' : ''}>José María Morelos</option>
+                  </select>
+                  <div class="form-hint">Municipio de procedencia declarada (README.md §5.4)</div>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="cosechaNotas">Evidencia o notas (opcional)</label>
+                  <input type="text" id="cosechaNotas" name="notas" class="form-control" placeholder="Observaciones o referencia de archivo (JPG, PNG o PDF)">
                 </div>
               </div>
 
-              <div style="display: flex; justify-content: flex-end; align-items: center; gap: 12px; margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--line);">
-                <button class="btn-secondary" type="button" onclick="window.CooperaLote.navigateTo('P01');">Regresar a mi resumen</button>
+              <div style="display: flex; justify-content: flex-end; align-items: center; gap: 12px; margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--line); flex-wrap: wrap;">
+                <button class="btn-secondary" type="button" onclick="window.CooperaLote.guardarBorradorOffline('Producción propia', (document.getElementById('inputCosechaKg')?.value || '50') + ' kg de Miel de abeja', { action: 'produccion', kg: document.getElementById('inputCosechaKg')?.value, fecha: document.getElementById('cosechaFecha')?.value, tipo: 'Miel de abeja', procedencia: document.getElementById('cosechaApiario')?.value });">
+                  Guardar borrador
+                </button>
                 <button class="btn-primary" type="submit" style="display: inline-flex; align-items: center; gap: 8px;">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-                  <span>Sellar ticket de producción</span>
+                  <span>Revisar y confirmar producción</span>
                 </button>
               </div>
             </form>
@@ -653,12 +663,24 @@ CooperaLote.SCREEN_RENDERERS['P03'] = function (variant) {
               <span class="space-row-tag">Acreditación directa</span>
             </div>
 
+            ${store.productor.disponibleKg <= 0 ? `
+              <div class="notice-box notice-warning" style="margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+                <div>
+                  <strong>No tienes kilogramos disponibles en tu apiario (0.00 kg)</strong>
+                  <p style="margin: 2px 0 0 0; font-size: 13px;">Para poder enviar miel a la báscula de la cooperativa, primero registra tu cosecha en colmenas.</p>
+                </div>
+                <button type="button" class="btn-primary btn-sm" onclick="window.CooperaLote.navigateTo('P02');">
+                  Ir a Paso 1: Anotar cosecha →
+                </button>
+              </div>
+            ` : ''}
+
             <form onsubmit="event.preventDefault(); window.CooperaLote.submitNuevaEntrega(this);" style="padding: 10px 0;">
               <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px;">
                 <div class="form-group">
                   <label class="form-label" for="entregaDestino">¿A qué cooperativa entregas? <span class="req">*</span></label>
                   <select id="entregaDestino" name="destino" class="form-control" required>
-                    <option selected>Cooperativa Apícola Central (Acopio Principal)</option>
+                    <option selected>${escapeHtml(store.organizacion.nombre || 'Cooperativa Apícola del Mayab')}</option>
                     <option>Cooperativa Apícola Peninsular R.L.</option>
                   </select>
                 </div>
@@ -700,7 +722,11 @@ CooperaLote.SCREEN_RENDERERS['P03'] = function (variant) {
               <span class="space-row-tag">${store.productor.entregas.length} remisión(es)</span>
             </div>
             
-            ${store.productor.entregas.map(ent => {
+            ${store.productor.entregas.length === 0 ? `
+              <div style="text-align: center; padding: 32px 20px; color: var(--muted);">
+                <p style="margin: 0; font-size: 14px;">Aún no has generado remisiones hacia el centro de acopio. Cuando envíes tu primera entrega arriba, aquí verás su avance en las 4 paradas físicas.</p>
+              </div>
+            ` : store.productor.entregas.map(ent => {
               const isReceived = ent.estado === 'Recibida completa' || ent.estado === 'Recibida con diferencia';
               const hasDiff = ent.diferenciaKg && ent.diferenciaKg > 0;
               
@@ -791,6 +817,12 @@ CooperaLote.SCREEN_RENDERERS['P04'] = function () {
               <h3 class="card-title">Comprobantes y recibos de báscula</h3>
               <span class="space-row-tag">${entregas.length} registrado(s)</span>
             </div>
+            ${entregas.length === 0 ? `
+              <div style="text-align: center; padding: 32px 20px; color: var(--muted);">
+                <p style="margin: 0 0 12px 0; font-size: 14px;">Todavía no tienes comprobantes de báscula emitidos. Se generan automáticamente cuando entregas miel a la cooperativa.</p>
+                <button class="btn-secondary btn-sm" onclick="window.CooperaLote.navigateTo('P03');">Ir a mis entregas →</button>
+              </div>
+            ` : `
             <div class="table-container">
               <table class="data-table">
                 <thead>
@@ -823,47 +855,47 @@ CooperaLote.SCREEN_RENDERERS['P04'] = function () {
                 </tbody>
               </table>
             </div>
+            `}
           </div>
 
-          <!-- Certificados Sanitarios y de Calidad -->
-          <div class="card p01-card-watermark">
-            <div class="card-header">
-              <h3 class="card-title">Certificados de calidad y pureza botánica</h3>
-              <span class="badge badge-success">Vigentes 2026</span>
+            <!-- Alcance compartido en lotes colectivos (sistema.md §2 y §6 P04) -->
+            <div class="card p01-card-watermark">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Mi actividad y aportación en lotes colectivos</h3>
+                  <p style="font-size: 12.5px; color: var(--muted); margin: 2px 0 0 0;">En un lote colectivo ves tu aportación y los datos compartidos, no identidades, contactos ni cobros de otros miembros (sistema.md §2).</p>
+                </div>
+                <span class="badge badge-success">Alcance propio</span>
+              </div>
+              <div class="table-container">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Lote</th>
+                      <th>Producto</th>
+                      <th>Entrega vinculada</th>
+                      <th>Mi aportación</th>
+                      <th>Visibilidad</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${entregas.filter(e => e.estado === 'Recibida' || e.estado === 'Recibida completa' || e.estado === 'Con diferencia').map(e => `
+                      <tr>
+                        <td><strong style="font-family: var(--font-mono); color: var(--jade-selva);">LOT-0001</strong></td>
+                        <td>Miel de abeja</td>
+                        <td><span style="font-family: var(--font-mono);">${escapeHtml(e.id)}</span></td>
+                        <td><strong>${(e.kgBascula || e.kgDeclarados || 0).toFixed(2)} kg</strong></td>
+                        <td><span class="badge badge-info">Sólo mi aportación (Privado)</span></td>
+                      </tr>
+                    `).join('') || `
+                      <tr>
+                        <td colspan="5" style="text-align: center; padding: 20px; color: var(--muted);">Tus aportaciones a lotes aparecerán aquí cuando una organización confirme tu entrega.</td>
+                      </tr>
+                    `}
+                  </tbody>
+                </table>
+              </div>
             </div>
-            <div class="table-container">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>Código de Análisis</th>
-                    <th>Tipo de Dictamen</th>
-                    <th>Parámetro Evaluado</th>
-                    <th>Fecha de Emisión</th>
-                    <th>Dictamen</th>
-                    <th>Acción</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td><strong style="font-family: var(--font-mono); color: var(--jade-selva);">LAB-HUM-2026-03</strong></td>
-                    <td>Análisis fisicoquímico (Humedad)</td>
-                    <td>18.2% (Norma EU ≤ 19.0%)</td>
-                    <td>04/Nov/2026</td>
-                    <td><span class="p01-badge-success">Aprobado</span></td>
-                    <td><button class="btn-secondary btn-sm" onclick="window.CooperaLote.openLabCertModal('LAB-HUM-2026-03');">Ver dictamen</button></td>
-                  </tr>
-                  <tr>
-                    <td><strong style="font-family: var(--font-mono); color: var(--jade-selva);">CERT-POL-2026-01</strong></td>
-                    <td>Pureza polínica y botánica</td>
-                    <td>Multiflora Tajonal / Dzidzilché (85%)</td>
-                    <td>01/Nov/2026</td>
-                    <td><span class="p01-badge-success">Certificado</span></td>
-                    <td><button class="btn-secondary btn-sm" onclick="window.CooperaLote.openLabCertModal('CERT-POL-2026-01');">Ver dictamen</button></td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
         </div>
       `;
     };

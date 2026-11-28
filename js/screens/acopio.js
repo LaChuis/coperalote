@@ -119,10 +119,10 @@ CooperaLote.SCREEN_RENDERERS['O01'] = function (variant) {
                   <tr>
                     <td><strong>LOT-2026-MAYA-001</strong></td>
                     <td>Miel Multiflora Chenes Extra</td>
-                    <td>100.00 kg</td>
-                    <td>20.00 kg</td>
+                    <td>${totalEntradas.toFixed(2)} kg</td>
+                    <td>${totalSalidas.toFixed(2)} kg</td>
                     <td><strong style="color: #0F3D30;">${bodegaKg.toFixed(2)} kg</strong></td>
-                    <td><span class="p01-badge-success">Aprobado para venta</span></td>
+                    <td><span class="${bodegaKg > 0 ? 'p01-badge-success' : 'badge badge-warning'}">${bodegaKg > 0 ? 'Aprobado para venta' : 'Esperando acopio en báscula'}</span></td>
                   </tr>
                 </tbody>
               </table>
@@ -139,23 +139,23 @@ CooperaLote.SCREEN_RENDERERS['O02'] = function (variant) {
         return `
           <div class="card" style="text-align: center; padding: 48px 24px; max-width: 600px; margin: 30px auto;">
             <div style="margin-bottom: 12px; color: var(--text-muted); display: flex; justify-content: center;">${ICONS.users}</div>
-            <h2 style="font-size: 22px; font-weight: 800; color: var(--ink);">No hay productores en el padrón</h2>
+            <h2 style="font-size: 22px; font-weight: 800; color: var(--ink);">Todavía no hay productores registrados.</h2>
             <p style="color: var(--muted); font-size: 14px; margin: 8px auto 20px;">
-              Agrega a los productores que entregan miel en la cooperativa. Esto les permite certificar sus entregas en báscula.
+              El padrón está vacío. Registra un productor para empezar a gestionar lotes, acopios y entregas.
             </p>
-            <button class="btn-primary" onclick="window.CooperaLote.openNewProductorModal();">+ Registrar primer productor</button>
+            <button class="btn-primary" onclick="window.CooperaLote.openNewProductorModal();">+ Registrar productor</button>
           </div>
         `;
       }
 
       return `
         <div>
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
             <div>
-              <h2 style="font-size: 20px; font-weight: 800; color: var(--ink);">Padrón de Productores Apícolas</h2>
-              <p style="font-size: 13.5px; color: var(--muted);">Directorio de apicultores, localidades y vinculación de cuentas.</p>
+              <h2 style="font-size: 20px; font-weight: 800; color: var(--ink);">Padrón de productores</h2>
+              <p style="font-size: 13.5px; color: var(--muted);">Registrar a alguien en el padrón no equivale a otorgarle acceso al sistema. Vincular acceso es una acción separada (sistema.md §2 y §6 O02).</p>
             </div>
-            <button class="btn-primary" onclick="window.CooperaLote.openNewProductorModal();">+ Registrar Productor</button>
+            <button class="btn-primary" onclick="window.CooperaLote.openNewProductorModal();">+ Registrar productor</button>
           </div>
 
           <div class="card">
@@ -164,10 +164,10 @@ CooperaLote.SCREEN_RENDERERS['O02'] = function (variant) {
                 <thead>
                   <tr>
                     <th>ID</th>
-                    <th>Nombre del Productor</th>
-                    <th>Comunidad / Municipio</th>
-                    <th>Aportación Histórica</th>
-                    <th>Acceso al Sistema</th>
+                    <th>Nombre del productor</th>
+                    <th>Procedencia</th>
+                    <th>Aportación acumulada</th>
+                    <th>Acceso al sistema</th>
                     <th>Acciones</th>
                   </tr>
                 </thead>
@@ -177,9 +177,18 @@ CooperaLote.SCREEN_RENDERERS['O02'] = function (variant) {
                       <td><strong style="font-family: var(--font-mono); color: var(--jade-selva);">${escapeHtml(prod.id)}</strong></td>
                       <td><strong>${escapeHtml(prod.nombre)}</strong></td>
                       <td>${escapeHtml(prod.ubicacion)}</td>
-                      <td><strong style="font-family: var(--font-mono);">${prod.aportacionKg.toFixed(2)} kg</strong></td>
-                      <td><span class="${prod.estado === 'Cuenta vinculada' ? 'badge badge-success' : 'badge badge-warning'}">${escapeHtml(prod.estado)}</span></td>
-                      <td><button class="btn-secondary btn-sm" onclick="window.CooperaLote.openProductorFichaModal('${prod.id}');">Ficha</button></td>
+                      <td><strong style="font-family: var(--font-mono);">${(prod.aportacionKg || 0).toFixed(2)} kg</strong></td>
+                      <td>
+                        <span class="${prod.accesoVinculado || prod.estado === 'Cuenta vinculada' ? 'badge badge-success' : 'badge badge-warning'}">
+                          ${prod.accesoVinculado || prod.estado === 'Cuenta vinculada' ? 'Acceso vinculado' : 'Sólo en padrón (Sin acceso)'}
+                        </span>
+                      </td>
+                      <td style="display: flex; gap: 6px;">
+                        <button class="btn-secondary btn-sm" onclick="window.CooperaLote.openProductorFichaModal('${prod.id}');">Ficha</button>
+                        ${!prod.accesoVinculado && prod.estado !== 'Cuenta vinculada' ? `
+                          <button class="btn-primary btn-sm" onclick="window.CooperaLote.openVincularProductorModal('${prod.id}');">Vincular acceso</button>
+                        ` : ''}
+                      </td>
                     </tr>
                   `).join('')}
                 </tbody>
@@ -193,54 +202,19 @@ CooperaLote.SCREEN_RENDERERS['O02'] = function (variant) {
 CooperaLote.SCREEN_RENDERERS['O03'] = function (variant) {
       const store = getStore();
       const isOffline = variant === 'offline' || variant === 'sin-conexion';
-      const pendientes = store.organizacion.recepcionesPendientes;
+      const pendientes = store.organizacion.recepcionesPendientes || [];
 
       return `
         <div>
-          <!-- Cabecera de Página "El camino de la miel" -->
-          <div class="cockpit-box">
-            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
-              <div>
-                <h2 class="cockpit-title" style="font-family: var(--font-display); font-size: 22px;">Báscula y recepción de miel en centro de acopio</h2>
-                <p class="cockpit-subtitle">Pesa, valida refractómetro y certifica los kilogramos que ingresan a bodega.</p>
-              </div>
-              <div style="display: flex; align-items: center; gap: 10px;">
-                <button type="button" class="btn-guide-trigger" onclick="window.CooperaLote.openApicolaGuideModal('acopio');">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-                  <span>Guía de báscula</span>
-                </button>
-                <span class="space-row-tag-amber">
-                  <span class="tag-dot"></span>
-                  <span>Miel en bodega hoy: ${store.organizacion.bodegaKg.toFixed(2)} kg</span>
-                </span>
-              </div>
+          <!-- Cabecera de Recepción de entregas (Fiel a O03-principal-desktop-r2.png y sistema.md §6 O03) -->
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; flex-wrap: wrap; gap: 12px;">
+            <div>
+              <h2 style="font-size: 22px; font-weight: 800; color: var(--ink); margin: 0;">Entregas · Recepción de productores</h2>
+              <p style="font-size: 13.5px; color: var(--muted); margin: 4px 0 0 0;">La entrega remitida llega con sus datos sin recaptura. Diferencia de peso solicita motivo y revisión sin sobrescribir lo declarado.</p>
             </div>
-          </div>
-
-          <!-- Barra de Pasos Guiados para la Báscula de Acopio -->
-          <div class="wizard-steps-bar">
-            <div class="wizard-step-item active">
-              <div class="wizard-step-num">1</div>
-              <div class="wizard-step-text">
-                <span class="wizard-step-label">Paso 1</span>
-                <span class="wizard-step-title">Pesar tambor (Bruto y Tara)</span>
-              </div>
-            </div>
-            <div class="wizard-step-arrow">→</div>
-            <div class="wizard-step-item">
-              <div class="wizard-step-num">2</div>
-              <div class="wizard-step-text">
-                <span class="wizard-step-label">Paso 2</span>
-                <span class="wizard-step-title">Humedad Refractómetro (&le; 19.5%)</span>
-              </div>
-            </div>
-            <div class="wizard-step-arrow">→</div>
-            <div class="wizard-step-item">
-              <div class="wizard-step-num">3</div>
-              <div class="wizard-step-text">
-                <span class="wizard-step-label">Paso 3</span>
-                <span class="wizard-step-title">Sellar ticket al apicultor</span>
-              </div>
+            <div style="display: flex; gap: 8px; align-items: center;">
+              <span class="badge badge-success">Por recibir (${pendientes.length})</span>
+              <span class="badge badge-neutral">Recibidas (${(store.organizacion.recepcionesHistorial || []).length})</span>
             </div>
           </div>
 
@@ -248,175 +222,140 @@ CooperaLote.SCREEN_RENDERERS['O03'] = function (variant) {
             <div class="diff-alert-box">
               ${ICONS.clock}
               <div>
-                <h4>Modo sin conexión activo</h4>
-                <p>Las certificaciones de pesaje se sellarán localmente en la báscula y se sincronizarán al recuperar enlace.</p>
+                <h4>Modo sin conexión · Guardado provisional</h4>
+                <p>Las recepciones capturadas sin conexión se guardan provisionalmente en este dispositivo (C02) hasta recuperar conexión.</p>
               </div>
             </div>
           ` : ''}
 
-          <!-- Entregas Pendientes por Pesar -->
+          <!-- Entregas Por recibir -->
           <div style="margin-bottom: 24px;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-              <div>
-                <h3 style="font-size: 17px; font-weight: 800; color: var(--jade-selva);">Cola de báscula en turno (${pendientes.length})</h3>
-                <p style="font-size: 13px; color: var(--muted); margin: 0;">Entregas físicas recibidas en plataforma esperando lectura</p>
-              </div>
-              <span class="space-row-tag">${pendientes.length > 0 ? 'Vehículo en rampa' : 'Báscula despejada'}</span>
-            </div>
-
             ${pendientes.length === 0 ? `
-              <div class="card p01-card-watermark" style="padding: 36px 24px; text-align: center; color: var(--muted);">
-                <div style="width: 60px; height: 60px; border-radius: 50%; background: var(--cera); border: 1.5px solid var(--cera-border); display: flex; align-items: center; justify-content: center; margin: 0 auto 14px; color: var(--jade-selva);">
-                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="3" x2="12" y2="21"/><path d="M5 8h14"/><path d="M3 13l2-5 2 5a3 3 0 0 1-4 0z"/><path d="M17 13l2-5 2 5a3 3 0 0 1-4 0z"/></svg>
-                </div>
-                <strong style="color: var(--jade-selva); font-size: 17px; font-family: var(--font-display);">No hay vehículos en plataforma de báscula</strong>
-                <p style="font-size: 13.5px; margin: 8px auto 18px; max-width: 480px; line-height: 1.5;">
-                  Cuando un apicultor prepare una remisión desde su apiario, se registrará automáticamente en esta cola para ser pesado y certificado.
+              <div class="card" style="padding: 36px 24px; text-align: center; color: var(--muted);">
+                <strong style="color: var(--jade-selva); font-size: 17px; display: block; margin-bottom: 6px;">No hay entregas pendientes por recibir</strong>
+                <p style="font-size: 13.5px; margin: 0 auto 18px; max-width: 480px; line-height: 1.5;">
+                  Cuando un productor envíe una entrega desde Mis entregas (P03), aparecerá en esta pestaña Por recibir con sus datos declarados.
                 </p>
                 <button class="btn-secondary btn-sm" onclick="window.CooperaLote.setRole('productor'); window.CooperaLote.navigateTo('P03');">
-                  Ir al espacio de productor para remitir miel
+                  Ir a Mis entregas (P03) para remitir una entrega
                 </button>
               </div>
             ` : pendientes.map(rec => `
-              <div class="card p01-card-watermark" style="margin-bottom: 24px; border: 2px solid var(--line); border-radius: var(--radius-lg); overflow: hidden;">
-                
-                <!-- Barra superior de la entrega -->
-                <div style="background: var(--cera); padding: 16px 24px; border-bottom: 1.5px solid var(--cera-border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-                  <div style="display: flex; align-items: center; gap: 12px;">
-                    <span class="view-code-tag" style="font-family: var(--font-mono); font-size: 13.5px;">${escapeHtml(rec.id)}</span>
-                    <div>
-                      <strong style="color: var(--jade-selva); font-size: 16px;">${escapeHtml(rec.productor)}</strong>
-                      <span style="font-size: 12.5px; color: var(--muted); margin-left: 8px;">· ${escapeHtml(rec.apiario || 'Apiario Principal')}</span>
-                    </div>
+              <div class="card" style="margin-bottom: 20px; border: 1.5px solid var(--line);">
+                <div class="card-header">
+                  <div>
+                    <span class="view-code-tag" style="font-family: var(--font-mono);">${escapeHtml(rec.id)}</span>
+                    <strong style="font-size: 16px; color: var(--ink); margin-left: 8px;">Entrega ${escapeHtml(rec.id)}</strong>
                   </div>
-                  <span class="badge badge-warning" style="font-family: var(--font-mono);">Turno en plataforma</span>
+                  <span class="badge badge-warning">Por recibir</span>
                 </div>
 
-                <div style="padding: 24px;">
-                  
-                  <!-- P3. Display LCD de la Báscula Torrey 500kg -->
-                  <div class="scale-lcd-card">
-                    <div class="scale-lcd-header">
-                      <span class="scale-lcd-brand">BÁSCULA INDUSTRIAL DE PISO · TORREY 500KG #02</span>
-                      <span class="scale-lcd-status">
-                        <span class="scale-lcd-status-dot"></span>
-                        CALIBRADA Y ESTABLE
-                      </span>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
+                  <!-- Detalle de recepción -->
+                  <div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px;">
+                      <div>
+                        <label class="form-label">Productor</label>
+                        <input type="text" class="form-control" value="${escapeHtml(rec.productor)}" readonly style="background: var(--surface-alt);">
+                      </div>
+                      <div>
+                        <label class="form-label">Origen</label>
+                        <input type="text" class="form-control" value="${escapeHtml(rec.procedencia || 'Othón P. Blanco')}" readonly style="background: var(--surface-alt);">
+                      </div>
                     </div>
 
-                    <div class="scale-lcd-display">
-                      <span class="scale-lcd-digits" id="lcdDigits_${rec.id}">${rec.kgDeclarados.toFixed(2)}</span>
-                      <span class="scale-lcd-unit">KG NETOS</span>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 14px;">
+                      <div>
+                        <label class="form-label">Peso declarado</label>
+                        <input type="text" class="form-control" value="${rec.kgDeclarados.toFixed(2)} kg" readonly style="background: var(--surface-alt); font-weight: 700;">
+                      </div>
+                      <div>
+                        <label class="form-label" for="basculaKg_${rec.id}">Peso recibido (kg) *</label>
+                        <input type="number" id="basculaKg_${rec.id}" class="form-control" value="${rec.kgDeclarados.toFixed(2)}" step="0.5" min="0.1" style="font-weight: 800; color: var(--jade-selva);" oninput="window.CooperaLote.onBasculaWeightChange('${rec.id}', ${rec.kgDeclarados}, this.value);" required>
+                      </div>
+                      <div>
+                        <label class="form-label">Diferencia</label>
+                        <input type="text" id="compVal_${rec.id}" class="form-control" value="0.00 kg" readonly style="background: var(--surface-alt); font-weight: 700;">
+                      </div>
                     </div>
 
-                    <div style="display: flex; justify-content: space-between; align-items: center; font-family: var(--font-mono); font-size: 11.5px; color: #7ECBA8; border-top: 1px solid #1E352F; padding-top: 10px; margin-top: 8px;">
-                      <span>TARA: 0.00 KG (TAMBORES DESTILADOS)</span>
-                      <span>OPERADOR: DON DONACIANO (PESADOR CERTIFICADO)</span>
+                    <div class="form-group" style="margin-bottom: 14px;">
+                      <label class="form-label" for="motivoDiff_${rec.id}">Observación / Motivo de diferencia (obligatorio si hay diferencia)</label>
+                      <input type="text" id="motivoDiff_${rec.id}" class="form-control" placeholder="Indica el motivo si el peso recibido difiere del declarado">
+                      <div class="form-hint" id="compDiffMsg_${rec.id}">Sin diferencia entre peso declarado y peso recibido.</div>
+                    </div>
+
+                    <div id="diffAlertLive_${rec.id}" style="display: none; margin-bottom: 14px; padding: 12px 14px; background: #FFF3D6; border: 1.5px solid #E5C365; border-radius: 8px; color: #694500; font-size: 13px;">
+                      <div id="diffAlertText_${rec.id}"></div>
                     </div>
                   </div>
 
-                  <!-- Comparador en Vivo Declarado vs Báscula -->
-                  <div class="scale-comparator-box">
-                    <div class="scale-comparator-grid">
-                      <div class="comparator-col">
-                        <div class="comparator-label">1. Declarado por apicultor</div>
-                        <div class="comparator-val" style="color: var(--muted); font-size: 22px;">${rec.kgDeclarados.toFixed(2)} kg</div>
-                        <div style="font-size: 11.5px; color: var(--muted-light); margin-top: 3px;">Folio de salida de apiario</div>
-                      </div>
+                  <!-- Resumen de revisión lateral (Fiel a O03-principal-desktop-r2.png) -->
+                  <div style="background: var(--surface-alt); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: flex; flex-direction: column; justify-content: space-between;">
+                    <div>
+                      <h4 style="font-size: 15px; font-weight: 800; color: var(--ink); margin: 0 0 12px 0;">Resumen de revisión</h4>
+                      <div style="font-size: 12.5px; color: var(--muted); margin-bottom: 4px;">Organización receptora</div>
+                      <div style="font-size: 14px; font-weight: 750; color: var(--ink); margin-bottom: 12px;">${escapeHtml(store.organizacion.nombre)}</div>
 
-                      <div class="comparator-arrow">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-                      </div>
+                      <div style="font-size: 12.5px; color: var(--muted); margin-bottom: 4px;">Total a recibir en inventario</div>
+                      <div style="font-size: 22px; font-weight: 850; color: var(--jade-selva); margin-bottom: 12px;" id="lcdDigits_${rec.id}">${rec.kgDeclarados.toFixed(2)} kg</div>
 
-                      <div class="comparator-col">
-                        <div class="comparator-label" style="color: var(--jade-selva);">2. Peso certificado báscula</div>
-                        <div class="comparator-val" id="compVal_${rec.id}">${rec.kgDeclarados.toFixed(2)} kg</div>
-                        <div style="font-size: 11.5px; color: var(--jade-selva); margin-top: 3px;" id="compDiffMsg_${rec.id}">Pesaje idéntico sin diferencias</div>
+                      <div style="font-size: 12px; color: var(--muted); line-height: 1.45; background: #FFFFFF; padding: 10px; border-radius: 8px; border: 1px solid var(--line);">
+                        Revisa los datos de la entrega y confirma la recepción. El productor verá el resultado en Mis entregas (P03).
                       </div>
                     </div>
-                  </div>
 
-                  <!-- Campos de Ajuste Físico y Humedad -->
-                  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; margin-bottom: 20px;">
-                    <div class="form-group">
-                      <label class="form-label" for="basculaKg_${rec.id}">
-                        Ajuste de peso en báscula (kg) <span class="req">*</span>
-                      </label>
-                      <input type="number" id="basculaKg_${rec.id}" class="form-control" value="${rec.kgDeclarados.toFixed(2)}" step="0.5" min="0.1" style="font-family: var(--font-mono); font-size: 18px; font-weight: 800; color: var(--jade-selva);" oninput="window.CooperaLote.onBasculaWeightChange('${rec.id}', ${rec.kgDeclarados}, this.value);" required>
-                      <div class="form-hint">Puedes probar variaciones (ej. 48.00 kg para ver conciliación)</div>
+                    <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px;">
+                      <button type="button" class="btn-secondary btn-sm" onclick="window.CooperaLote.guardarBorradorOffline('Recepción provisional', 'Entrega ${escapeHtml(rec.id)} de ${escapeHtml(rec.productor)}');">
+                        Guardar borrador
+                      </button>
+                      <button class="btn-primary btn-sm" type="button" id="btnConfirmBascula_${rec.id}" onclick="window.CooperaLote.aceptarRecepcionBascula('${rec.id}', document.getElementById('basculaKg_${rec.id}').value, document.getElementById('motivoDiff_${rec.id}').value);">
+                        <span id="btnTextBascula_${rec.id}">Confirmar recepción</span>
+                      </button>
                     </div>
-
-                    <div class="form-group">
-                      <label class="form-label" for="humedad_${rec.id}">
-                        Lectura de refractómetro (%) <span class="req">*</span>
-                      </label>
-                      <input type="number" id="humedad_${rec.id}" class="form-control" value="${rec.humedad || 18.2}" step="0.1" style="font-family: var(--font-mono); font-weight: 700;">
-                      <div class="form-hint">Norma de exportación europea: ≤ 19.0%</div>
-                    </div>
-
-                    <div class="form-group">
-                      <label class="form-label" for="basculaSel_${rec.id}">Equipo de pesaje</label>
-                      <select id="basculaSel_${rec.id}" class="form-control">
-                        <option selected>Báscula de Piso Torrey 500kg (#02)</option>
-                        <option>Báscula Mecánica #01 (Respaldo)</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  <!-- Explicación humana de diferencia en tiempo real -->
-                  <div id="diffAlertLive_${rec.id}" style="display: none; margin-bottom: 20px; padding: 14px 18px; background: var(--tierra-subtle); border: 1.5px solid var(--tierra-border); border-radius: var(--radius); color: var(--tierra-roja); font-size: 13.5px;">
-                    <div style="display: flex; gap: 10px; align-items: flex-start;">
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="flex-shrink: 0; margin-top: 1px;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                      <div id="diffAlertText_${rec.id}">
-                        <!-- Inyectado dinámicamente -->
-                      </div>
-                    </div>
-                  </div>
-
-                  <div style="display: flex; justify-content: flex-end; align-items: center; gap: 12px; padding-top: 18px; border-top: 1px solid var(--line);">
-                    <button class="btn-primary" type="button" id="btnConfirmBascula_${rec.id}" onclick="window.CooperaLote.aceptarRecepcionBascula('${rec.id}', document.getElementById('basculaKg_${rec.id}').value, document.getElementById('humedad_${rec.id}').value, document.getElementById('basculaSel_${rec.id}').value);" style="display: inline-flex; align-items: center; gap: 8px;">
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-                      <span id="btnTextBascula_${rec.id}">Certificar pesaje completo y acreditar a bodega</span>
-                    </button>
                   </div>
                 </div>
               </div>
             `).join('')}
           </div>
 
-          <!-- Historial de Recepciones en Báscula -->
-          <div class="card p01-card-watermark">
+          <!-- Pestaña Recibidas -->
+          <div class="card">
             <div class="card-header">
               <div>
-                <h3 class="card-title" style="font-family: var(--font-display); font-size: 18px;">Historial de tickets certificados en báscula</h3>
-                <p style="font-size: 13px; color: var(--muted); margin: 2px 0 0 0;">Certificaciones emitidas con sello de pesador oficial</p>
+                <h3 class="card-title">Entregas recibidas</h3>
+                <p style="font-size: 13px; color: var(--muted); margin: 2px 0 0 0;">Entregas confirmadas por la organización</p>
               </div>
-              <span class="space-row-tag">Total acumulado en bodega: ${store.organizacion.bodegaKg.toFixed(2)} kg</span>
+              <span class="space-row-tag">Existencia actual: ${store.organizacion.bodegaKg.toFixed(2)} kg</span>
             </div>
             <div class="table-container">
               <table class="data-table">
                 <thead>
                   <tr>
                     <th>Folio</th>
-                    <th>Apicultor</th>
+                    <th>Productor</th>
+                    <th>Origen</th>
                     <th>Fecha</th>
-                    <th>Declarado</th>
-                    <th>Báscula Torrey</th>
-                    <th>Humedad</th>
-                    <th>Certificación</th>
+                    <th>Peso declarado</th>
+                    <th>Peso recibido</th>
+                    <th>Estado</th>
                   </tr>
                 </thead>
                 <tbody>
-                  ${store.organizacion.recepcionesHistorial.map(h => `
+                  ${(store.organizacion.recepcionesHistorial || []).length === 0 ? `
+                    <tr>
+                      <td colspan="7" style="text-align: center; padding: 22px; color: var(--muted);">Aún no hay entregas confirmadas en este periodo.</td>
+                    </tr>
+                  ` : store.organizacion.recepcionesHistorial.map(h => `
                     <tr>
                       <td><strong style="color: var(--jade-selva); font-family: var(--font-mono);">${escapeHtml(h.id)}</strong></td>
                       <td>${escapeHtml(h.productor)}</td>
+                      <td>${escapeHtml(h.procedencia || 'Othón P. Blanco')}</td>
                       <td>${escapeHtml(h.fecha)}</td>
                       <td>${(h.kgDeclarados || h.kgBascula).toFixed(2)} kg</td>
                       <td><strong style="color: var(--jade-selva); font-family: var(--font-mono);">${h.kgBascula.toFixed(2)} kg</strong></td>
-                      <td>${h.humedad}%</td>
                       <td>
-                        <span class="${h.estado === 'Aceptada en bodega' ? 'p01-badge-success' : 'badge badge-warning'}" style="font-family: var(--font-mono);">
+                        <span class="${h.estado === 'Recibida' || h.estado === 'Aceptada en bodega' ? 'p01-badge-success' : 'badge badge-warning'}">
                           ${escapeHtml(h.estado)}
                         </span>
                       </td>
@@ -431,12 +370,19 @@ CooperaLote.SCREEN_RENDERERS['O03'] = function (variant) {
     };
 
 CooperaLote.SCREEN_RENDERERS['O04'] = function () {
+      const store = getStore();
+      const org = store.organizacion || {};
+      const recepciones = org.recepcionesHistorial || [];
+      const totalRecibido = recepciones.reduce((sum, r) => sum + (r.kgBascula || 0), 0);
+      const totalDespachado = (org.salidasHistorial || []).reduce((sum, s) => sum + (s.kg || 0), 0);
+      const bodegaActual = org.bodegaKg || 0;
+
       return `
         <div>
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
             <div>
               <h2 style="font-size: 20px; font-weight: 800; color: var(--ink);">Detalle del Lote LOT-2026-MAYA-001</h2>
-              <p style="font-size: 13.5px; color: var(--muted);">Genealogía, aportaciones, movimientos y certificados asociados.</p>
+              <p style="font-size: 13.5px; color: var(--muted);">Genealogía, aportaciones reales en báscula, movimientos y certificados asociados.</p>
             </div>
             <div style="display: flex; gap: 8px;">
               <button class="btn-secondary btn-sm" onclick="window.CooperaLote.navigateTo('C01a');">${ICONS.link} Compartir QR</button>
@@ -448,47 +394,59 @@ CooperaLote.SCREEN_RENDERERS['O04'] = function () {
           <div class="card" style="margin-bottom: 20px;">
             <div class="card-header">
               <h3 class="card-title">Composición y aportaciones de productores</h3>
-              <span class="badge badge-success">Lote Homogéneo Chenes</span>
+              <span class="badge badge-success">Lote Homogéneo · ${escapeHtml(org.nombre)}</span>
             </div>
-            <div class="table-container">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>Productor</th>
-                    <th>Entrega</th>
-                    <th>Fecha</th>
-                    <th>Aportación</th>
-                    <th>% del Lote</th>
-                    <th>Calidad / Humedad</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td><strong>Mateo Pech Chan</strong></td>
-                    <td>ENT-2026-015</td>
-                    <td>05/Nov/2026</td>
-                    <td><strong>100.00 kg</strong></td>
-                    <td>100.00%</td>
-                    <td>18.2% de humedad (Extra)</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+            ${recepciones.length === 0 ? `
+              <div style="padding: 28px 18px; text-align: center; color: var(--muted);">
+                <p style="margin: 0 0 12px 0; font-size: 14px;">Aún no hay entregas pesadas en báscula para conformar este lote.</p>
+                <button class="btn-primary btn-sm" onclick="window.CooperaLote.navigateTo('O03');">Ir a báscula de recepción →</button>
+              </div>
+            ` : `
+              <div class="table-container">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Productor</th>
+                      <th>Entrega</th>
+                      <th>Fecha</th>
+                      <th>Aportación</th>
+                      <th>% del Lote</th>
+                      <th>Calidad / Humedad</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${recepciones.map(rec => {
+                      const pct = totalRecibido > 0 ? ((rec.kgBascula / totalRecibido) * 100).toFixed(1) : '100.0';
+                      return `
+                        <tr>
+                          <td><strong>${escapeHtml(rec.productor)}</strong></td>
+                          <td><span style="font-family: var(--font-mono); color: var(--jade-selva); font-weight: 700;">${escapeHtml(rec.id)}</span></td>
+                          <td>${escapeHtml(rec.fecha)}</td>
+                          <td><strong>${rec.kgBascula.toFixed(2)} kg</strong></td>
+                          <td>${pct}%</td>
+                          <td>${rec.humedad || 18.2}% de humedad (Grado Exportación)</td>
+                        </tr>
+                      `;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+            `}
           </div>
 
           <!-- Estado Físico y Movimientos del Lote -->
           <div class="stats-grid">
             <div class="stat-card">
-              <div class="stat-label">Volumen original</div>
-              <div class="stat-value">100.00 <span class="unit">kg</span></div>
+              <div class="stat-label">Volumen acopiado en lote</div>
+              <div class="stat-value">${totalRecibido.toFixed(2)} <span class="unit">kg</span></div>
             </div>
             <div class="stat-card">
               <div class="stat-label">Despachado en ventas</div>
-              <div class="stat-value">20.00 <span class="unit">kg</span></div>
+              <div class="stat-value">${totalDespachado.toFixed(2)} <span class="unit">kg</span></div>
             </div>
             <div class="stat-card">
-              <div class="stat-label">Existencia actual</div>
-              <div class="stat-value" style="color: var(--primary);">80.00 <span class="unit">kg</span></div>
+              <div class="stat-label">Existencia actual en tanque</div>
+              <div class="stat-value" style="color: var(--primary);">${bodegaActual.toFixed(2)} <span class="unit">kg</span></div>
             </div>
           </div>
         </div>
@@ -592,64 +550,51 @@ CooperaLote.SCREEN_RENDERERS['O05'] = function (variant) {
     };
 
 CooperaLote.SCREEN_RENDERERS['O06'] = function () {
+      const store = getStore();
+      const evidencias = store.organizacion?.evidenciasList || [];
+
       return `
         <div>
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
             <div>
-              <h2 style="font-size: 20px; font-weight: 800; color: var(--ink);">Archivo de Evidencias y Documentos</h2>
-              <p style="font-size: 13.5px; color: var(--muted);">Comprobantes de pesada, análisis de laboratorio y remisiones sanitarias auditables.</p>
+              <h2 style="font-size: 20px; font-weight: 800; color: var(--ink);">Evidencias y revisión documental</h2>
+              <p style="font-size: 13.5px; color: var(--muted);">Revisado no significa certificación. Los archivos privados nunca se publican automáticamente por QR (sistema.md §6 O06).</p>
             </div>
-            <button class="btn-primary" onclick="window.CooperaLote.showToast('Subida de archivos inmutables habilitada para personal de báscula y calidad.');">+ Subir archivo</button>
+            <button class="btn-primary" onclick="window.CooperaLote.showToast('Selecciona tipo, fecha, archivo (JPG, PNG o PDF, máx. 10 MB) y registro vinculado.');">+ Adjuntar evidencia</button>
           </div>
 
           <div class="card">
             <div class="card-header">
-              <h3 class="card-title">Evidencias del Lote LOT-2026-MAYA-001</h3>
-              <span class="badge badge-success">2 comprobantes inmutables</span>
+              <h3 class="card-title">Archivos y comprobantes vinculados</h3>
+              <span class="badge badge-neutral">${evidencias.length} documento(s)</span>
             </div>
             <div class="table-container">
               <table class="data-table">
                 <thead>
                   <tr>
-                    <th>Archivo / Folio</th>
-                    <th>Tipo de Evidencia</th>
-                    <th>Registro Asociado</th>
-                    <th>Subido por</th>
-                    <th>Estado de Revisión</th>
-                    <th>Acción</th>
+                    <th>Archivo</th>
+                    <th>Tipo</th>
+                    <th>Registro vinculado</th>
+                    <th>Autor y fecha</th>
+                    <th>Estado de revisión</th>
+                    <th>Privacidad</th>
                   </tr>
                 </thead>
                 <tbody>
-                  <tr>
-                    <td>
-                      <strong>ticket_bascula_015.jpg</strong>
-                      <div style="font-size: 11px; font-family: var(--font-mono); color: var(--muted);">SHA256: 8f9b...a12c</div>
-                    </td>
-                    <td>Comprobante de báscula</td>
-                    <td>Entrega ENT-015 (100.00 kg)</td>
-                    <td>Operador de Báscula</td>
-                    <td><span class="badge badge-success">Certificado</span></td>
-                    <td>
-                      <button class="btn-secondary btn-sm" onclick="window.CooperaLote.openViewTicketModal({ folio: 'ENT-2026-015', fecha: '05 Nov 2026', tipo: 'Comprobante Oficial de Báscula', kg: 100.00, origen: 'Apiario El Tajonal · Mateo Pech', sello: 'Báscula Certificada' });">
-                        Ver ticket
-                      </button>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td>
-                      <strong>analisis_lab_ciad_lote1.pdf</strong>
-                      <div style="font-size: 11px; font-family: var(--font-mono); color: var(--muted);">Norma EU · Humedad 18.2%</div>
-                    </td>
-                    <td>Dictamen de laboratorio</td>
-                    <td>Lote LOT-2026-MAYA-001</td>
-                    <td>Inspector de Calidad</td>
-                    <td><span class="badge badge-success">Aprobado QR</span></td>
-                    <td>
-                      <button class="btn-secondary btn-sm" onclick="window.CooperaLote.openLabCertModal('CIAD-LAB-2026-01');">
-                        Ver dictamen
-                      </button>
-                    </td>
-                  </tr>
+                  ${evidencias.map(ev => `
+                    <tr>
+                      <td><strong>${escapeHtml(ev.archivo)}</strong></td>
+                      <td>${escapeHtml(ev.tipo)}</td>
+                      <td><span style="font-family: var(--font-mono); font-weight: 700; color: var(--jade-selva);">${escapeHtml(ev.vinculo)}</span></td>
+                      <td>${escapeHtml(ev.autor)} · ${escapeHtml(ev.fecha)}</td>
+                      <td>
+                        <span class="badge ${ev.estadoRevision === 'Revisado' ? 'badge-success' : 'badge-warning'}">
+                          ${escapeHtml(ev.estadoRevision)}
+                        </span>
+                      </td>
+                      <td><span class="badge badge-info">${escapeHtml(ev.privacidad)}</span></td>
+                    </tr>
+                  `).join('')}
                 </tbody>
               </table>
             </div>

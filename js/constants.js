@@ -38,170 +38,7 @@
   };
 
   // ==========================================
-  // 1. TEMAS Y PRESETS DE DISEÑO
-  // ==========================================
-  const THEME_PRESETS = {
-    tren_maya: {
-      name: 'Jade & Oro Peninsular',
-      vars: {
-        '--bg': '#F7F5EE',
-        '--surface': '#FFFFFF',
-        '--surface-alt': '#EFECE2',
-        '--ink': '#0C2822',
-        '--muted': '#456057',
-        '--primary': '#0D3B32',
-        '--primary-hover': '#07241E',
-        '--primary-ink': '#FFFFFF',
-        '--accent': '#C59B27',
-        '--line': '#D8DCD5',
-        '--border-control': '#5A756C',
-        '--radius': '12px',
-        '--font-sans': "'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif"
-      }
-    },
-    mayab: {
-      name: 'Mayab Clásico (Mockup)',
-      vars: {
-        '--bg': '#F8F6EF',
-        '--surface': '#FFFFFF',
-        '--surface-alt': '#F3F1E7',
-        '--ink': '#163C35',
-        '--muted': '#52635D',
-        '--primary': '#163C35',
-        '--primary-hover': '#0E2924',
-        '--primary-ink': '#FFFFFF',
-        '--accent': '#B47C24',
-        '--line': '#D9DED8',
-        '--border-control': '#6B7C73',
-        '--radius': '10px',
-        '--font-sans': "'Inter', -apple-system, sans-serif"
-      }
-    },
-    ambar: {
-      name: 'Ámbar & Miel Pura',
-      vars: {
-        '--bg': '#FCF9F2',
-        '--surface': '#FFFFFF',
-        '--surface-alt': '#F6EEDB',
-        '--ink': '#3B2314',
-        '--muted': '#785A46',
-        '--primary': '#B45309',
-        '--primary-hover': '#92400E',
-        '--primary-ink': '#FFFFFF',
-        '--accent': '#F59E0B',
-        '--line': '#EADCC9',
-        '--border-control': '#8C6D58',
-        '--radius': '12px',
-        '--font-sans': "'Plus Jakarta Sans', 'Inter', sans-serif"
-      }
-    },
-    selva: {
-      name: 'Selva & Botánica',
-      vars: {
-        '--bg': '#F1F7F4',
-        '--surface': '#FFFFFF',
-        '--surface-alt': '#E4EFEA',
-        '--ink': '#0F2E23',
-        '--muted': '#406356',
-        '--primary': '#065F46',
-        '--primary-hover': '#044432',
-        '--primary-ink': '#FFFFFF',
-        '--accent': '#10B981',
-        '--line': '#D0E3D9',
-        '--border-control': '#527A6B',
-        '--radius': '8px',
-        '--font-sans': "'Inter', sans-serif"
-      }
-    },
-    tierra: {
-      name: 'Tierra Maya & Terracota',
-      vars: {
-        '--bg': '#FAF5F0',
-        '--surface': '#FFFFFF',
-        '--surface-alt': '#EFE4DA',
-        '--ink': '#382218',
-        '--muted': '#73574A',
-        '--primary': '#853216',
-        '--primary-hover': '#65240E',
-        '--primary-ink': '#FFFFFF',
-        '--accent': '#D97706',
-        '--line': '#E6D7CB',
-        '--border-control': '#87695B',
-        '--radius': '10px',
-        '--font-sans': "'Inter', sans-serif"
-      }
-    },
-    pizarra: {
-      name: 'Azul Pizarra Moderno',
-      vars: {
-        '--bg': '#F8FAFC',
-        '--surface': '#FFFFFF',
-        '--surface-alt': '#F1F5F9',
-        '--ink': '#0F172A',
-        '--muted': '#475569',
-        '--primary': '#1E3A8A',
-        '--primary-hover': '#172554',
-        '--primary-ink': '#FFFFFF',
-        '--accent': '#2563EB',
-        '--line': '#E2E8F0',
-        '--border-control': '#64748B',
-        '--radius': '10px',
-        '--font-sans': "'Inter', sans-serif"
-      }
-    },
-    noche: {
-      name: 'Modo Noche Apícola (Dark)',
-      vars: {
-        '--bg': '#0F1A17',
-        '--surface': '#182924',
-        '--surface-alt': '#213630',
-        '--ink': '#E2EBE7',
-        '--muted': '#96ADA4',
-        '--primary': '#2DD4BF',
-        '--primary-hover': '#14B8A6',
-        '--primary-ink': '#0F1A17',
-        '--accent': '#FBBF24',
-        '--line': '#2E4941',
-        '--border-control': '#4E7367',
-        '--radius': '12px',
-        '--font-sans': "'Inter', sans-serif"
-      }
-    }
-  };
-
-  // ==========================================
-  // 2. MAPA DE ARCHIVOS DE MOCKUP ORIGINALES
-  // ==========================================
-  const MOCKUP_FILES = {
-    'A01': 'mockups/imgs/v2/A01-principal-desktop-r2.png',
-    'A02': 'mockups/imgs/v2/A02-principal-desktop-r2.png',
-    'P01': 'mockups/imgs/v2/P01-principal-mobile-r2.png',
-    'P02': 'mockups/imgs/v2/P02-principal-mobile-r2.png',
-    'P03': 'mockups/imgs/v2/P03-principal-mobile-r3.png',
-    'P04': 'mockups/imgs/v2/P04-principal-mobile-r2.png',
-    'O01': 'mockups/imgs/v2/O01-principal-desktop-r2.png',
-    'O02': 'mockups/imgs/v2/O02-principal-desktop-r2.png',
-    'O03': 'mockups/imgs/v2/O03-principal-desktop-r2.png',
-    'O04': 'mockups/imgs/v2/O04-principal-desktop-r2.png',
-    'O05': 'mockups/imgs/v2/O05-principal-desktop-r3.png',
-    'O06': 'mockups/imgs/v2/O06-principal-desktop-r2.png',
-    'V01': 'mockups/imgs/v2/V01-principal-desktop-r2.png',
-    'V02': 'mockups/imgs/v2/V02-principal-desktop-r2.png',
-    'V03': 'mockups/imgs/v2/V03-principal-desktop-r2.png',
-    'V04': 'mockups/imgs/v2/V04-principal-desktop-r3.png',
-    'V05': 'mockups/imgs/v2/V05-principal-desktop-r3.png',
-    'V06': 'mockups/imgs/v2/V06-principal-desktop-r2.png',
-    'C01a': 'mockups/imgs/v2/C01a-principal-desktop-r2.png',
-    'C01b': 'mockups/imgs/v2/C01b-principal-mobile-r2.png',
-    'C02': 'mockups/imgs/v2/C02-principal-mobile-r3.png',
-    'C03a': 'mockups/imgs/v2/C03a-principal-desktop-r2.png',
-    'C03b': 'mockups/imgs/v2/C03b-principal-desktop-r2.png',
-    'G01': 'mockups/imgs/v2/G01-principal-desktop-r3.png',
-    'G02': 'mockups/imgs/v2/G02-principal-desktop-r3.png'
-  };
-
-  // ==========================================
-  // 3. ESTRUCTURA DE NAVEGACIÓN POR ROL (CERO EMOJIS)
+  // ESTRUCTURA DE NAVEGACIÓN POR ROL
   // ==========================================
   const ROLE_NAV = {
     acceso: {
@@ -210,13 +47,13 @@
       icon: ICONS.lock,
       defaultScreen: 'A01',
       items: [
-        { id: 'A01', title: 'Entrar a CooperaLote', icon: ICONS.lock, desc: 'Inicio de sesión' },
+        { id: 'A01', title: 'Entrar a CooperaLote', icon: ICONS.lock, desc: 'Inicio de sesión y registro' },
         { id: 'A02', title: 'Elegir espacio de trabajo', icon: ICONS.compass, desc: 'Producción propia vs Organización' }
       ]
     },
     productor: {
       roleTitle: 'Espacio Productor',
-      workspaceName: 'Mi producción · Mateo Pech',
+      workspaceName: 'Mi producción apícola',
       icon: ICONS.leaf,
       defaultScreen: 'P01',
       items: [
@@ -229,7 +66,7 @@
     },
     organizacion: {
       roleTitle: 'Operación Organización',
-      workspaceName: 'Organización Demo del Mayab',
+      workspaceName: 'Cooperativa Apícola del Mayab',
       icon: ICONS.building,
       defaultScreen: 'O01',
       items: [
@@ -400,7 +237,6 @@
   // ==========================================
 
   CooperaLote.ICONS = ICONS;
-  CooperaLote.MOCKUP_FILES = MOCKUP_FILES;
   CooperaLote.ROLE_NAV = ROLE_NAV;
   CooperaLote.ROLE_SIDEBAR_GROUPS = ROLE_SIDEBAR_GROUPS;
 })(typeof window !== 'undefined' ? window : globalThis);

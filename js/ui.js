@@ -60,88 +60,153 @@
   }
 
   function openCreateSpaceModal() {
+    const store = getStore();
+    const defaultName = store.productor?.nombre || 'Productor 01';
     openModal({
       title: 'Crear espacio independiente',
-      subtitle: 'Configura un espacio personal o para tu grupo de trabajo apícola.',
+      subtitle: 'Trabajar independientemente crea un espacio propio para producir, llevar inventario y vender, sin obligar a configurar una cooperativa (sistema.md §2).',
       contentHtml: `
         <div style="display: flex; flex-direction: column; gap: 14px;">
           <div class="form-group">
-            <label class="form-label" for="newSpaceName">Nombre del nuevo apiario o espacio <span class="req">*</span></label>
-            <input type="text" id="newSpaceName" class="form-control" placeholder="Ej. Apiario San Antonio" value="Apiario Dzidzilché Oriente">
+            <label class="form-label" for="newSpaceTitular">Nombre del productor o titular <span class="req">*</span></label>
+            <input type="text" id="newSpaceTitular" class="form-control" placeholder="Ej. Productor 01" value="${escapeHtml(defaultName)}">
           </div>
           <div class="form-group">
-            <label class="form-label" for="newSpaceLocation">Municipio y Estado <span class="req">*</span></label>
-            <input type="text" id="newSpaceLocation" class="form-control" placeholder="Ej. Municipio o Región" value="Región Apícola Centro">
+            <label class="form-label" for="newSpaceLocation">Procedencia general (Municipio) <span class="req">*</span></label>
+            <select id="newSpaceLocation" class="form-control">
+              <option value="Othón P. Blanco" selected>Othón P. Blanco</option>
+              <option value="Bacalar">Bacalar</option>
+              <option value="Felipe Carrillo Puerto">Felipe Carrillo Puerto</option>
+              <option value="José María Morelos">José María Morelos</option>
+            </select>
           </div>
-          <div class="form-hint" style="color: #64748B;">
-            Este espacio te permitirá registrar cosechas, medir humedad y generar remisiones trazables.
+          <div class="form-group">
+            <label class="form-label" for="newSpaceModalidad">¿Qué tareas realizarás en este espacio?</label>
+            <select id="newSpaceModalidad" class="form-control">
+              <option value="independiente">Producción propia, inventario y ventas directas</option>
+              <option value="integrante">Producción propia y entregas a organizaciones</option>
+            </select>
           </div>
         </div>
       `,
       primaryBtnText: 'Crear y abrir espacio',
       onPrimary: () => {
-        const name = document.getElementById('newSpaceName')?.value.trim();
+        const titular = document.getElementById('newSpaceTitular')?.value.trim() || 'Productor 01';
+        const procedencia = document.getElementById('newSpaceLocation')?.value || 'Othón P. Blanco';
+        const modalidad = document.getElementById('newSpaceModalidad')?.value || 'independiente';
+        const st = getStore();
+        if (!st.sesion) st.sesion = {};
+        st.sesion.tieneEspacioPropio = true;
+        st.sesion.nombre = titular;
+        st.productor.nombre = titular;
+        st.productor.procedencia = procedencia;
+        st.productor.espacioNombre = `Mi producción · ${titular}`;
+        st.productor.modalidad = modalidad;
+        saveStore(st);
         closeModal();
-        showToast(`Espacio "${name || 'Nuevo Apiario'}" creado con éxito`);
+        showToast(`Espacio "Mi producción · ${titular}" creado con éxito`);
         setRole('productor');
         navigateTo('P01');
       }
     });
   }
 
+  function activateAdditionalSpace(spaceId) {
+    const store = getStore();
+    const found = (store.espaciosAdicionales || []).find(s => s.id === spaceId);
+    if (found) {
+      store.productor.espacioNombre = found.nombre;
+      store.productor.procedencia = found.ubicacion;
+      saveStore(store);
+      showToast(`Espacio activo: ${found.nombre}`);
+    }
+    setRole('productor');
+    navigateTo('P01');
+  }
+
   function openCheckInviteModal() {
+    const store = getStore();
+    const currentCoop = store.organizacion?.nombre || 'Cooperativa Apícola del Mayab';
+    const currentCode = store.organizacion?.codigoInvitacion || 'INV-MAYAB-2026';
     openModal({
-      title: 'Revisar invitación a organización',
-      subtitle: 'Ingresa la clave de vinculación que te entregó tu centro de acopio o cooperativa.',
+      title: 'Revisar invitación',
+      subtitle: 'Participar en una organización requiere una vinculación o invitación explícita (sistema.md §2 y §6).',
       contentHtml: `
         <div style="display: flex; flex-direction: column; gap: 14px;">
           <div class="form-group">
-            <label class="form-label" for="inviteCode">Clave de invitación <span class="req">*</span></label>
-            <input type="text" id="inviteCode" class="form-control" value="INV-MAYAB-2026" style="text-transform: uppercase; font-weight: 800; letter-spacing: 1px;">
+            <label class="form-label" for="inviteCode">Código o referencia de invitación <span class="req">*</span></label>
+            <input type="text" id="inviteCode" class="form-control" value="${escapeHtml(currentCode)}" placeholder="Ej. INV-MAYAB-2026">
+            <div class="form-hint">Si ingresas un código inválido, el sistema mostrará ayuda sin exponer registros ajenos.</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="inviteOrgName">Organización que emite la invitación</label>
+            <input type="text" id="inviteOrgName" class="form-control" value="${escapeHtml(currentCoop)}">
           </div>
           <div class="notice-box notice-info" style="margin: 0; padding: 12px;">
             <p style="font-size: 13px; margin: 0; color: #163C35;">
-              Invitación activa: <strong>Organización Demo del Mayab</strong>. Permite enviar entregas a báscula de acopio y consultar liquidaciones.
+              <strong>Alcance de la invitación:</strong> Permite remitir entregas a <strong>${escapeHtml(currentCoop)}</strong> y consultar los registros autorizados según tu rol, manteniendo separados tus registros propios.
             </p>
           </div>
         </div>
       `,
-      primaryBtnText: 'Vincularme a la organización',
+      primaryBtnText: 'Aceptar invitación y vincular espacio',
       onPrimary: () => {
+        const codeVal = (document.getElementById('inviteCode')?.value || '').trim();
+        const orgVal = (document.getElementById('inviteOrgName')?.value || '').trim() || currentCoop;
+        if (!codeVal || codeVal.length < 4) {
+          showToast('Código de invitación inválido. Verifica con el responsable de la organización.');
+          return;
+        }
+        const st = getStore();
+        if (!st.sesion) st.sesion = {};
+        st.sesion.tieneOrganizacionVinculada = true;
+        st.organizacion.nombre = orgVal;
+        st.organizacion.codigoInvitacion = codeVal;
+        saveStore(st);
         closeModal();
-        showToast('¡Vinculación confirmada con Organización Demo del Mayab!');
-        setRole('organizacion');
-        navigateTo('O01');
+        showToast(`Invitación aceptada: espacio "${orgVal}" vinculado a tu cuenta`);
+        renderCurrentScreen();
       }
     });
   }
 
   function openProfileModal() {
+    const store = getStore();
+    const prod = store.productor || {};
+    const org = store.organizacion || {};
+    const initials = (prod.nombre || 'AP').split(' ').map(n => n[0]).slice(0, 2).join('').toUpperCase();
+
     openModal({
-      title: 'Mi cuenta de usuario',
-      subtitle: 'Sesión activa y credenciales de trazabilidad apícola.',
+      title: 'Mi cuenta y configuración de prueba',
+      subtitle: 'Perfil activo, credenciales y control de datos locales.',
       contentHtml: `
         <div style="display: flex; flex-direction: column; gap: 14px;">
-          <div style="display: flex; align-items: center; gap: 14px; padding: 14px; background: #F8FAFC; border-radius: 12px;">
+          <div style="display: flex; align-items: center; gap: 14px; padding: 14px; background: #F8FAFC; border-radius: 12px; border: 1px solid #E2E8F0;">
             <div style="width: 48px; height: 48px; border-radius: 50%; background: #0F3D30; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800;">
-              MP
+              ${escapeHtml(initials)}
             </div>
             <div>
-              <div style="font-size: 16px; font-weight: 850; color: #0F3D30;">Mateo Pech Chan</div>
-              <div style="font-size: 13px; color: #64748B;">mateo.pech@cooperalote.mx</div>
-              <div style="font-size: 12px; color: #065F46; font-weight: 700; margin-top: 3px;">Padrón de Apicultores: PROD-CAM-0042</div>
+              <div style="font-size: 16px; font-weight: 850; color: #0F3D30;">${escapeHtml(prod.nombre)}</div>
+              <div style="font-size: 13px; color: #64748B;">${escapeHtml(prod.email)} · ${escapeHtml(prod.telefono || 'Sin teléfono')}</div>
+              <div style="font-size: 12px; color: #065F46; font-weight: 700; margin-top: 3px;">ID Padrón: ${escapeHtml(prod.id || 'PROD-001')} · ${escapeHtml(prod.ubicacion || 'Península de Yucatán')}</div>
             </div>
           </div>
           <div style="font-size: 13px; color: #475569; line-height: 1.5;">
-            Espacios vinculados:
+            <strong>Espacios vinculados actualmente:</strong>
             <ul style="margin: 6px 0 0 18px; padding: 0;">
-              <li><strong>Mi producción</strong> (Titular personal)</li>
-              <li><strong>Organización Demo del Mayab</strong> (Miembro cooperativa / Operador)</li>
+              <li><strong>${escapeHtml(prod.apiarioPrincipal)}</strong> (${prod.numColmenas || 24} colmenas · ${prod.disponibleKg.toFixed(2)} kg en apiario)</li>
+              <li><strong>${escapeHtml(org.nombre)}</strong> (${org.bodegaKg.toFixed(2)} kg en bodega)</li>
             </ul>
+          </div>
+          <div style="border-top: 1px solid #E2E8F0; padding-top: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+            <span style="font-size: 12px; color: #64748B;">¿Quieres probar registrando una cuenta nueva desde cero?</span>
+            <button type="button" class="btn-secondary btn-sm" onclick="window.CooperaLote.closeModal(); window.CooperaLote.navigateTo('A01'); window.CooperaLote.switchAuthTab('registro');">
+              Crear nueva cuenta desde 0 kg →
+            </button>
           </div>
         </div>
       `,
-      primaryBtnText: 'Entendido',
+      primaryBtnText: 'Guardar y cerrar',
       onPrimary: () => closeModal(),
       secondaryBtnText: 'Cerrar'
     });
@@ -432,25 +497,24 @@
   const BEELIN_CONTEXT_HELP = {
     'A01': {
       pose: 'waving',
-      bubble: '¡Hola! Soy BeeLin 🐝 Entra con tu correo o toca un perfil demo abajo para probar.',
-      title: 'Acceso a CooperaLote',
+      bubble: '¡Hola! Soy BeeLin 🐝 Puedes iniciar sesión o tocar "Crear cuenta nueva" para registrarte desde cero.',
+      title: 'Acceso y Creación de Cuenta',
       steps: [
-        'Escribe tu correo registrado o tu teléfono para entrar a tu cuenta.',
-        '¿Quieres probar rápido? Toca uno de los 3 perfiles demo abajo: 1. Productor, 2. Acopio Org, o 3. Ventas.',
-        'Si olvidaste tu contraseña, toca "¿Olvidaste tu contraseña?" para enviarte ayuda.'
+        'Si es tu primera vez, toca la pestaña "Crear cuenta nueva" arriba del formulario.',
+        'Escribe tu nombre, teléfono o correo, el nombre de tu apiario y marca "Iniciar desde 0.00 kg".',
+        'Si ya tienes cuenta registrada, ingresa tu correo o teléfono y toca "Entrar a mis espacios".'
       ],
-      actionLabel: 'Entrar como Productor',
-      actionScreen: 'P01',
-      actionRole: 'productor'
+      actionLabel: 'Crear cuenta nueva',
+      actionScreen: 'A01'
     },
     'A02': {
       pose: 'pointing',
       bubble: '¡Elige tu espacio! Toca "Mi producción" si vas a registrar miel de tus colmenas.',
       title: 'Tus Espacios de Trabajo',
       steps: [
-        'Cada tarjeta verde es un lugar de trabajo diferente.',
-        'Si eres apicultor individual, toca "Abrir espacio" en "Mi producción · Mateo Pech".',
-        'Si operas en el centro de acopio o báscula, entra a "Organización Demo del Mayab".'
+        'Cada tarjeta verde representa un área operativa vinculada a tu cuenta.',
+        'Si eres apicultor, toca "Abrir espacio" en "Mi producción" para anotar tu cosecha.',
+        'Si operas en el centro de acopio o báscula, abre el espacio de la Cooperativa.'
       ],
       actionLabel: 'Abrir Mi Producción',
       actionScreen: 'P01',
@@ -771,27 +835,22 @@
 
   function openNewProductorModal() {
     openModal({
-      title: 'Registrar nuevo productor apícola',
-      subtitle: 'Ingreso al padrón oficial de la cooperativa regional.',
+      title: 'Registrar productor en el padrón',
+      subtitle: 'Registrar a una persona en el padrón identifica sus entregas, pero no le concede acceso automático al sistema (sistema.md §2 y §6 O02).',
       contentHtml: `
         <div style="display: flex; flex-direction: column; gap: 14px;">
           <div class="form-group">
-            <label class="form-label" for="newProdName">Nombre completo del apicultor <span class="req">*</span></label>
-            <input type="text" id="newProdName" class="form-control" placeholder="Ej. Don Marcelino Canché" value="">
-          </div>
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
-            <div class="form-group">
-              <label class="form-label" for="newProdLoc">Comunidad / Municipio <span class="req">*</span></label>
-              <input type="text" id="newProdLoc" class="form-control" placeholder="Ej. Santa Elena" value="">
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="newProdApiario">Nombre de su apiario</label>
-              <input type="text" id="newProdApiario" class="form-control" placeholder="Ej. Apiario El Tajonal" value="">
-            </div>
+            <label class="form-label" for="newProdName">Nombre o razón social <span class="req">*</span></label>
+            <input type="text" id="newProdName" class="form-control" placeholder="Ej. Productor 03" value="">
           </div>
           <div class="form-group">
-            <label class="form-label" for="newProdPhone">Teléfono de contacto</label>
-            <input type="tel" id="newProdPhone" class="form-control" placeholder="Ej. 981 123 4567" value="">
+            <label class="form-label" for="newProdLoc">Procedencia (Municipio) <span class="req">*</span></label>
+            <select id="newProdLoc" class="form-control">
+              <option value="Othón P. Blanco" selected>Othón P. Blanco</option>
+              <option value="Bacalar">Bacalar</option>
+              <option value="Felipe Carrillo Puerto">Felipe Carrillo Puerto</option>
+              <option value="José María Morelos">José María Morelos</option>
+            </select>
           </div>
         </div>
       `,
@@ -799,22 +858,58 @@
       onPrimary: () => {
         const nameInput = document.getElementById('newProdName');
         const locInput = document.getElementById('newProdLoc');
-        const name = nameInput?.value.trim() || 'Nuevo Apicultor';
-        const loc = locInput?.value.trim() || 'Región Apícola';
+        const name = nameInput?.value.trim() || 'Nuevo Productor';
+        const loc = locInput?.value || 'Othón P. Blanco';
         const store = getStore();
-        const newId = `PROD-${String((store.organizacion.productoresList?.length || 0) + 1).padStart(3, '0')}`;
+        const newId = `PR-${String((store.organizacion.productoresList?.length || 0) + 1).padStart(3, '0')}`;
         if (!store.organizacion.productoresList) store.organizacion.productoresList = [];
         store.organizacion.productoresList.push({
           id: newId,
           nombre: name,
           ubicacion: loc,
           aportacionKg: 0.00,
-          estado: 'Cuenta vinculada'
+          estado: 'Registrado en padrón',
+          accesoVinculado: false
         });
         store.organizacion.productoresVinculados = store.organizacion.productoresList.length;
         saveStore(store);
         closeModal();
-        showToast(`¡Productor ${name} (${newId}) registrado en el padrón!`);
+        showToast(`Productor ${name} (${newId}) dado de alta en el padrón (sin acceso automático al sistema).`);
+        renderCurrentScreen();
+      }
+    });
+  }
+
+  function openVincularProductorModal(prodId) {
+    const store = getStore();
+    const prod = (store.organizacion.productoresList || []).find(p => p.id === prodId);
+    if (!prod) return;
+
+    openModal({
+      title: `Vincular acceso del productor · ${prod.id}`,
+      subtitle: 'Revisa la persona, el espacio y el alcance de registros que podrá consultar antes de confirmar (sistema.md §6 O02).',
+      contentHtml: `
+        <div style="display: flex; flex-direction: column; gap: 14px;">
+          <div style="background: var(--surface-alt); border: 1px solid var(--line); border-radius: 10px; padding: 14px;">
+            <div style="font-size: 13px; margin-bottom: 6px;"><strong>Persona en padrón:</strong> ${escapeHtml(prod.nombre)} (${escapeHtml(prod.id)})</div>
+            <div style="font-size: 13px; margin-bottom: 6px;"><strong>Organización:</strong> ${escapeHtml(store.organizacion.nombre)}</div>
+            <div style="font-size: 13px; color: #163C35;"><strong>Registros que podrá consultar:</strong> Únicamente sus entregas remitidas, comprobantes propios y su aportación en lotes colectivos. No verá inventarios colectivos, contactos ni ventas de otros miembros.</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="vincularEmailInput">Correo electrónico de la cuenta del productor <span class="req">*</span></label>
+            <input type="email" id="vincularEmailInput" class="form-control" placeholder="productor@ejemplo.mx" value="${escapeHtml(prod.email || '')}">
+          </div>
+        </div>
+      `,
+      primaryBtnText: 'Confirmar vinculación de acceso',
+      onPrimary: () => {
+        const email = (document.getElementById('vincularEmailInput')?.value || '').trim() || 'productor@ejemplo.mx';
+        prod.accesoVinculado = true;
+        prod.estado = 'Cuenta vinculada';
+        prod.email = email;
+        saveStore(store);
+        closeModal();
+        showToast(`Acceso vinculado para ${prod.nombre} (${email}).`);
         renderCurrentScreen();
       }
     });
@@ -824,47 +919,40 @@
     const store = getStore();
     const prod = (store.organizacion.productoresList || []).find(p => p.id === prodId) || {
       id: prodId,
-      nombre: 'Mateo Pech Chan',
-      ubicacion: 'Región Apícola Centro',
+      nombre: 'Productor 01',
+      ubicacion: 'Othón P. Blanco',
       aportacionKg: 100.00,
-      estado: 'Cuenta vinculada'
+      estado: 'Activo',
+      accesoVinculado: true
     };
 
     openModal({
-      title: `Ficha Técnica · ${prod.nombre}`,
-      subtitle: `Registro oficial de productor apícola (${prod.id})`,
+      title: `Ficha de productor · ${prod.nombre}`,
+      subtitle: `Identificador en padrón: ${prod.id}`,
       contentHtml: `
         <div style="display: flex; flex-direction: column; gap: 16px;">
           <div class="ticket-receipt" style="margin-bottom: 0;">
             <div class="ticket-header">
               <div>
-                <div class="ticket-folio">${prod.id}</div>
-                <div class="ticket-date">${prod.ubicacion} · Padrón Vigente 2026</div>
+                <div class="ticket-folio">${escapeHtml(prod.id)}</div>
+                <div class="ticket-date">Procedencia: ${escapeHtml(prod.ubicacion)}</div>
               </div>
-              <div class="glyph-seal">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                <span>Socio Activo</span>
-              </div>
+              <span class="badge ${prod.accesoVinculado ? 'badge-success' : 'badge-warning'}">
+                ${prod.accesoVinculado ? 'Acceso vinculado' : 'Sólo en padrón'}
+              </span>
             </div>
             <div class="ticket-mono-row">
-              <span class="label">Apicultor titular:</span>
+              <span class="label">Nombre registrado:</span>
               <span class="value" style="color: var(--jade-selva); font-weight: 750;">${escapeHtml(prod.nombre)}</span>
             </div>
             <div class="ticket-mono-row">
-              <span class="label">Aportación histórica:</span>
-              <span class="value" style="color: var(--miel-viva); font-size: 17px; font-weight: 800;">${prod.aportacionKg.toFixed(2)} kg</span>
+              <span class="label">Aportación acumulada:</span>
+              <span class="value" style="font-size: 17px; font-weight: 800;">${(prod.aportacionKg || 0).toFixed(2)} kg</span>
             </div>
             <div class="ticket-mono-row">
-              <span class="label">Estatus de cuenta:</span>
-              <span class="value"><span class="badge badge-success">${escapeHtml(prod.estado)}</span></span>
+              <span class="label">Alcance de información:</span>
+              <span class="value">Entregas propias y aportaciones autorizadas</span>
             </div>
-            <div class="ticket-mono-row">
-              <span class="label">Certificación botánica:</span>
-              <span class="value">Miel de Selva sin agroquímicos</span>
-            </div>
-          </div>
-          <div style="font-size: 12.5px; color: var(--muted); line-height: 1.45;">
-            El apicultor cuenta con registro de trazabilidad en colmenas y verificación directa en báscula de acopio.
           </div>
         </div>
       `,
@@ -1127,8 +1215,8 @@
     document.getElementById('navbarUserDropdown')?.classList.remove('is-open');
     openModal({
       title: '¿Cerrar sesión en CooperaLote?',
-      subtitle: 'Podrás volver a ingresar seleccionando tu usuario o cambiando de cuenta.',
-      contentHtml: `<p style="margin: 0; color: #475569;">Tus datos de simulación locales se conservan intactos en este navegador.</p>`,
+      subtitle: 'Podrás volver a ingresar con tu cuenta o registrar un nuevo productor.',
+      contentHtml: `<p style="margin: 0; color: #475569;">Tus cosechas, entregas y lotes registrados quedan guardados de forma segura en este dispositivo.</p>`,
       primaryBtnText: 'Sí, salir a la pantalla de acceso',
       onPrimary: () => {
         closeModal();
@@ -1168,33 +1256,31 @@
     const diffAlertText = document.getElementById(`diffAlertText_${recId}`);
     const btnTextEl = document.getElementById(`btnTextBascula_${recId}`);
 
-    if (digitsEl) digitsEl.textContent = currentVal.toFixed(2);
-    if (compValEl) compValEl.textContent = `${currentVal.toFixed(2)} kg`;
-
     const diff = declaredKg - currentVal;
+
+    if (digitsEl) digitsEl.textContent = `${currentVal.toFixed(2)} kg`;
+    if (compValEl) compValEl.value = `${diff.toFixed(2)} kg`;
 
     if (Math.abs(diff) < 0.05) {
       if (compDiffMsgEl) {
-        compDiffMsgEl.textContent = 'Pesaje exacto sin diferencias';
+        compDiffMsgEl.textContent = 'Sin diferencia entre peso declarado y peso recibido.';
         compDiffMsgEl.style.color = 'var(--jade-selva)';
       }
       if (diffAlertBox) diffAlertBox.style.display = 'none';
-      if (btnTextEl) btnTextEl.textContent = 'Certificar pesaje completo y acreditar a bodega';
+      if (btnTextEl) btnTextEl.textContent = 'Confirmar recepción';
     } else {
-      const isMissing = diff > 0;
       if (compDiffMsgEl) {
-        compDiffMsgEl.textContent = `Diferencia de ${Math.abs(diff).toFixed(2)} kg (${isMissing ? 'falta' : 'excedente'})`;
-        compDiffMsgEl.style.color = 'var(--tierra-roja)';
+        compDiffMsgEl.textContent = `Diferencia de ${diff.toFixed(2)} kg. Indica el motivo antes de confirmar.`;
+        compDiffMsgEl.style.color = '#8A2E22';
       }
       if (diffAlertBox) diffAlertBox.style.display = 'block';
       if (diffAlertText) {
         diffAlertText.innerHTML = `
-          <strong>Diferencia de ${Math.abs(diff).toFixed(2)} kg detectada en báscula.</strong><br>
-          Declarado por apicultor: <strong>${declaredKg.toFixed(2)} kg</strong> · Pesado en plataforma: <strong>${currentVal.toFixed(2)} kg</strong>.<br>
-          ${isMissing ? `Faltan ${diff.toFixed(2)} kg. No se pierden: quedarán registrados en conciliación transparente con Don Donaciano.` : `Excedente de ${Math.abs(diff).toFixed(2)} kg a favor del apicultor.`}
+          <strong>Diferencia por revisar: ${diff.toFixed(2)} kg</strong> (Declarado: ${declaredKg.toFixed(2)} kg · Recibido: ${currentVal.toFixed(2)} kg).<br>
+          La diferencia no se convierte automáticamente en merma ni regresa al saldo propio disponible sin resolver su destino (sistema.md §7).
         `;
       }
-      if (btnTextEl) btnTextEl.textContent = `Certificar con diferencia de ${Math.abs(diff).toFixed(2)} kg y registrar conciliación`;
+      if (btnTextEl) btnTextEl.textContent = 'Confirmar con diferencia por revisar';
     }
   }
 
@@ -1214,11 +1300,13 @@
   CooperaLote.openModal = openModal;
   CooperaLote.closeModal = closeModal;
   CooperaLote.openCreateSpaceModal = openCreateSpaceModal;
+  CooperaLote.activateAdditionalSpace = activateAdditionalSpace;
   CooperaLote.openCheckInviteModal = openCheckInviteModal;
   CooperaLote.openProfileModal = openProfileModal;
   CooperaLote.openApicolaGuideModal = openApicolaGuideModal;
   CooperaLote.openAjusteModal = openAjusteModal;
   CooperaLote.openNewProductorModal = openNewProductorModal;
+  CooperaLote.openVincularProductorModal = openVincularProductorModal;
   CooperaLote.openProductorFichaModal = openProductorFichaModal;
   CooperaLote.openNewClienteModal = openNewClienteModal;
   CooperaLote.openInviteMemberModal = openInviteMemberModal;
