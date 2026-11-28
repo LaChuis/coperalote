@@ -22,7 +22,7 @@ CooperaLote.SCREEN_RENDERERS['G01'] = function () {
               <h2 style="font-size: 20px; font-weight: 800; color: var(--ink);">Equipo y Permisos del Espacio</h2>
               <p style="font-size: 13.5px; color: var(--muted);">Administrar accesos y responsabilidades operativas en la cooperativa.</p>
             </div>
-            <button class="btn-primary" onclick="window.CooperaLote.openInviteMemberModal();">+ Invitar Integrante</button>
+            <button class="btn-primary" data-action="open-team-invite">+ Invitar Integrante</button>
           </div>
 
           <div class="card">
@@ -30,7 +30,7 @@ CooperaLote.SCREEN_RENDERERS['G01'] = function () {
               <div style="text-align: center; padding: 36px 16px;">
                 <h3 style="font-size: 16px; font-weight: 750; color: var(--ink); margin-bottom: 6px;">No hay integrantes adicionales</h3>
                 <p style="font-size: 13px; color: var(--muted); margin-bottom: 16px;">Invita a encargados de báscula, almacén o comercialización.</p>
-                <button class="btn-primary btn-sm" onclick="window.CooperaLote.openInviteMemberModal();">+ Invitar primer integrante</button>
+                <button class="btn-primary btn-sm" data-action="open-team-invite">+ Invitar primer integrante</button>
               </div>
             ` : `
               <div class="table-container">
@@ -102,7 +102,7 @@ CooperaLote.SCREEN_RENDERERS['G02'] = function () {
             </div>
 
             <div style="margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); display: flex; justify-content: flex-end;">
-              <button class="btn-primary" onclick="window.CooperaLote.showToast('Preferencias guardadas');">Guardar preferencias</button>
+              <button class="btn-primary" data-action="show-toast" data-message="Preferencias guardadas">Guardar preferencias</button>
             </div>
           </div>
         </div>

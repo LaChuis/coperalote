@@ -40,7 +40,7 @@
     if (modalBody) modalBody.innerHTML = contentHtml;
     if (modalFooter) {
       modalFooter.innerHTML = `
-        <button type="button" class="btn-secondary" onclick="window.CooperaLote.closeModal();">${escapeHtml(secondaryBtnText)}</button>
+        <button type="button" class="btn-secondary" data-action="close-modal">${escapeHtml(secondaryBtnText)}</button>
         ${primaryBtnText ? `<button type="button" class="btn-primary" id="modalPrimaryBtn">${escapeHtml(primaryBtnText)}</button>` : ''}
       `;
       if (primaryBtnText && onPrimary) {
@@ -199,7 +199,7 @@
           </div>
           <div style="border-top: 1px solid #E2E8F0; padding-top: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
             <span style="font-size: 12px; color: #64748B;">¿Quieres probar registrando una cuenta nueva desde cero?</span>
-            <button type="button" class="btn-secondary btn-sm" onclick="window.CooperaLote.closeModal(); window.CooperaLote.navigateTo('A01'); window.CooperaLote.switchAuthTab('registro');">
+            <button type="button" class="btn-secondary btn-sm" data-action="navigate-to" data-close="modal" data-target="A01" data-auth-tab="registro">
               Crear nueva cuenta desde 0 kg →
             </button>
           </div>
@@ -264,13 +264,13 @@
             ${beelinHeaderHtml}
 
             <div class="guide-tabs-bar">
-              <button type="button" class="guide-tab-btn" onclick="window.CooperaLote.switchGuideTab('productor');">
+              <button type="button" class="guide-tab-btn" data-action="switch-guide-tab" data-tab="productor">
                 ${icons.leaf || '🌿'} 1. Para el Apicultor (Cosecha y Entrega)
               </button>
-              <button type="button" class="guide-tab-btn active" onclick="window.CooperaLote.switchGuideTab('acopio');">
+              <button type="button" class="guide-tab-btn active" data-action="switch-guide-tab" data-tab="acopio">
                 ${icons.scale || '⚖️'} 2. Para Báscula y Centro de Acopio
               </button>
-              <button type="button" class="guide-tab-btn" onclick="window.CooperaLote.switchGuideTab('ventas');">
+              <button type="button" class="guide-tab-btn" data-action="switch-guide-tab" data-tab="ventas">
                 ${icons.tag || '🏷️'} 3. Trazabilidad QR y Exportación
               </button>
             </div>
@@ -289,7 +289,7 @@
                     💡 <strong>Transparencia:</strong> Si existe diferencia con la remisión, se calcula en vivo y se genera una nota de aclaración compartida con el apicultor.
                   </div>
                 </div>
-                <button type="button" class="guided-card-btn guided-btn-primary" onclick="window.CooperaLote.closeModal(); window.CooperaLote.setRole('organizacion'); window.CooperaLote.navigateTo('O03');">
+                <button type="button" class="guided-card-btn guided-btn-primary" data-action="navigate-to" data-close="modal" data-role="organizacion" data-target="O03">
                   Ver Báscula en Vivo →
                 </button>
               </div>
@@ -307,7 +307,7 @@
                     🍯 Miel con 17.5% a 18.5% recibe clasificación de <strong>Grado Exportación Peninsular</strong>.
                   </div>
                 </div>
-                <button type="button" class="guided-card-btn guided-btn-amber" onclick="window.CooperaLote.closeModal(); window.CooperaLote.setRole('organizacion'); window.CooperaLote.navigateTo('O03');">
+                <button type="button" class="guided-card-btn guided-btn-amber" data-action="navigate-to" data-close="modal" data-role="organizacion" data-target="O03">
                   Revisar Refractómetro →
                 </button>
               </div>
@@ -325,7 +325,7 @@
                     📜 El padrón registra qué proporción aportó cada apicultor para garantizar su liquidación justa.
                   </div>
                 </div>
-                <button type="button" class="guided-card-btn guided-btn-secondary" onclick="window.CooperaLote.closeModal(); window.CooperaLote.setRole('organizacion'); window.CooperaLote.navigateTo('O04');">
+                <button type="button" class="guided-card-btn guided-btn-secondary" data-action="navigate-to" data-close="modal" data-role="organizacion" data-target="O04">
                   Ver Lotes de Acopio →
                 </button>
               </div>
@@ -338,13 +338,13 @@
             ${beelinHeaderHtml}
 
             <div class="guide-tabs-bar">
-              <button type="button" class="guide-tab-btn" onclick="window.CooperaLote.switchGuideTab('productor');">
+              <button type="button" class="guide-tab-btn" data-action="switch-guide-tab" data-tab="productor">
                 ${icons.leaf || '🌿'} 1. Para el Apicultor (Cosecha y Entrega)
               </button>
-              <button type="button" class="guide-tab-btn" onclick="window.CooperaLote.switchGuideTab('acopio');">
+              <button type="button" class="guide-tab-btn" data-action="switch-guide-tab" data-tab="acopio">
                 ${icons.scale || '⚖️'} 2. Para Báscula y Centro de Acopio
               </button>
-              <button type="button" class="guide-tab-btn active" onclick="window.CooperaLote.switchGuideTab('ventas');">
+              <button type="button" class="guide-tab-btn active" data-action="switch-guide-tab" data-tab="ventas">
                 ${icons.tag || '🏷️'} 3. Trazabilidad QR y Exportación
               </button>
             </div>
@@ -363,7 +363,7 @@
                     🚢 La miel peninsular con certificación botánica alcanza sobreprecio premium por su pureza natural.
                   </div>
                 </div>
-                <button type="button" class="guided-card-btn guided-btn-primary" onclick="window.CooperaLote.closeModal(); window.CooperaLote.setRole('comercial'); window.CooperaLote.navigateTo('V01');">
+                <button type="button" class="guided-card-btn guided-btn-primary" data-action="navigate-to" data-close="modal" data-role="comercial" data-target="V01">
                   Ver Contratos Comerciales →
                 </button>
               </div>
@@ -381,7 +381,7 @@
                     🔍 Muestra el apiario de origen, fecha de extracción, análisis de laboratorio y el rostro de los apicultores socios.
                   </div>
                 </div>
-                <button type="button" class="guided-card-btn guided-btn-amber" onclick="window.CooperaLote.closeModal(); window.CooperaLote.navigateTo('C01b');">
+                <button type="button" class="guided-card-btn guided-btn-amber" data-action="navigate-to" data-close="modal" data-target="C01b">
                   Ver Frasco con QR →
                 </button>
               </div>
@@ -395,13 +395,13 @@
           ${beelinHeaderHtml}
 
           <div class="guide-tabs-bar">
-            <button type="button" class="guide-tab-btn active" onclick="window.CooperaLote.switchGuideTab('productor');">
+            <button type="button" class="guide-tab-btn active" data-action="switch-guide-tab" data-tab="productor">
               ${icons.leaf || '🌿'} 1. Para el Apicultor (Cosecha y Entrega)
             </button>
-            <button type="button" class="guide-tab-btn" onclick="window.CooperaLote.switchGuideTab('acopio');">
+            <button type="button" class="guide-tab-btn" data-action="switch-guide-tab" data-tab="acopio">
               ${icons.scale || '⚖️'} 2. Para Báscula y Centro de Acopio
             </button>
-            <button type="button" class="guide-tab-btn" onclick="window.CooperaLote.switchGuideTab('ventas');">
+            <button type="button" class="guide-tab-btn" data-action="switch-guide-tab" data-tab="ventas">
               ${icons.tag || '🏷️'} 3. Trazabilidad QR y Exportación
             </button>
           </div>
@@ -428,7 +428,7 @@
                   🍯 <strong>Resultado:</strong> Tus kilos se suman a tu balance personal y quedan registrados en tu celular.
                 </div>
               </div>
-              <button type="button" class="guided-card-btn guided-btn-primary" onclick="window.CooperaLote.closeModal(); window.CooperaLote.setRole('productor'); window.CooperaLote.navigateTo('P02');">
+              <button type="button" class="guided-card-btn guided-btn-primary" data-action="navigate-to" data-close="modal" data-role="productor" data-target="P02">
                 Anotar Cosecha Ahora →
               </button>
             </div>
@@ -446,7 +446,7 @@
                   🚚 <strong>Seguridad:</strong> El folio (ej. <code>ENT-2026-016</code>) evita que se confunda tu miel con la de otros compañeros.
                 </div>
               </div>
-              <button type="button" class="guided-card-btn guided-btn-amber" onclick="window.CooperaLote.closeModal(); window.CooperaLote.setRole('productor'); window.CooperaLote.navigateTo('P03');">
+              <button type="button" class="guided-card-btn guided-btn-amber" data-action="navigate-to" data-close="modal" data-role="productor" data-target="P03">
                 Preparar Entrega →
               </button>
             </div>
@@ -464,7 +464,7 @@
                   ⚖️ <strong>Cuentas claras:</strong> Nunca se pierden kilos; si hay merma, queda asentada en acuerdo mutuo.
                 </div>
               </div>
-              <button type="button" class="guided-card-btn guided-btn-secondary" onclick="window.CooperaLote.closeModal(); window.CooperaLote.setRole('productor'); window.CooperaLote.navigateTo('P04');">
+              <button type="button" class="guided-card-btn guided-btn-secondary" data-action="navigate-to" data-close="modal" data-role="productor" data-target="P04">
                 Ver Mis Comprobantes →
               </button>
             </div>
@@ -763,11 +763,11 @@
 
             <div style="display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap;">
               ${helpData.actionLabel ? `
-                <button type="button" class="btn-primary btn-sm" onclick="window.CooperaLote.closeModal(); ${helpData.actionRole ? `window.CooperaLote.setRole('${helpData.actionRole}');` : ''} window.CooperaLote.navigateTo('${helpData.actionScreen}');" style="font-size: 13px;">
+                <button type="button" class="btn-primary btn-sm" data-action="navigate-to" data-close="modal" data-target="${helpData.actionScreen}" data-role="${helpData.actionRole || ''}" style="font-size: 13px;">
                   ${escapeHtml(helpData.actionLabel)} →
                 </button>
               ` : ''}
-              <button type="button" class="btn-secondary btn-sm" onclick="window.CooperaLote.closeModal(); window.CooperaLote.openApicolaGuideModal();" style="font-size: 13px;">
+              <button type="button" class="btn-secondary btn-sm" data-action="open-guide" data-close="modal" style="font-size: 13px;">
                 Ver guía completa de 3 pasos
               </button>
             </div>
@@ -1168,7 +1168,7 @@
       if (title) title.textContent = `Pantallas de ${roleConfig.roleTitle}`;
       if (list) {
         list.innerHTML = roleConfig.items.map(item => `
-          <button type="button" class="navbar-dropdown-item ${item.id === state.currentScreen ? 'active' : ''}" onclick="window.CooperaLote.navigateTo('${item.id}'); window.CooperaLote.toggleMobileSheet(false);" style="padding: 10px 14px; font-size: 14px;">
+          <button type="button" class="navbar-dropdown-item ${item.id === state.currentScreen ? 'active' : ''}" data-action="navigate-to" data-target="${item.id}" data-close="mobile-sheet" style="padding: 10px 14px; font-size: 14px;">
             <span style="display: inline-flex; align-items: center; color: #0F3D30;">${item.icon}</span>
             <div>
               <div style="font-weight: 750;">${escapeHtml(item.title)}</div>

@@ -23,7 +23,7 @@
     <aside class="app-sidebar" id="appSidebar">
       <div>
         <!-- Cabecera de Marca en Sidebar -->
-        <div class="sidebar-header-brand" onclick="window.CooperaLote.navigateTo('A02');" style="cursor: pointer;" title="Ir a Mis Espacios de Trabajo">
+        <div class="sidebar-header-brand" data-action="navigate-to" data-target="A02" style="cursor: pointer;" title="Ir a Mis Espacios de Trabajo">
           <div class="sidebar-brand-icon">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="22" height="22">
               <polygon points="12,2 22,7.5 22,17.5 12,23 2,17.5 2,7.5"/>
@@ -38,7 +38,7 @@
 
         <!-- Selector de Espacio Dropdown en Sidebar -->
         <div class="sidebar-space-card">
-          <button type="button" class="sidebar-space-trigger" id="navbarSpaceBtn" onclick="window.CooperaLote.toggleSpaceDropdown();">
+          <button type="button" class="sidebar-space-trigger" id="navbarSpaceBtn" data-action="toggle-space-dropdown">
             <div style="display: flex; align-items: center; gap: 10px; min-width: 0;">
               <div class="sidebar-space-icon-box" id="navbarSpaceIcon">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22v-9"/><path d="M12 13a5 5 0 0 0 5-5c0-4-5-6-5-6s-5 2-5 6a5 5 0 0 0 5 5z"/></svg>
@@ -53,14 +53,14 @@
 
           <div class="navbar-space-dropdown" id="navbarSpaceDropdown" style="width: 100%; left: 0; top: calc(100% + 4px);">
             <div class="navbar-dropdown-header">Cambiar de espacio</div>
-            <button type="button" class="navbar-dropdown-item" id="navDropdownProductor" onclick="window.CooperaLote.switchWorkspace('productor');">
+            <button type="button" class="navbar-dropdown-item" id="navDropdownProductor" data-action="switch-workspace" data-role="productor">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0F3D30" stroke-width="2"><path d="M12 22v-9"/><path d="M12 13a5 5 0 0 0 5-5c0-4-5-6-5-6s-5 2-5 6a5 5 0 0 0 5 5z"/></svg>
               <div>
                 <div style="font-weight: 750;">Mi producción</div>
                 <div style="font-size: 11.5px; color: #64748B;" id="navDropdownProdName">Productor Apícola</div>
               </div>
             </button>
-            <button type="button" class="navbar-dropdown-item" id="navDropdownOrganizacion" onclick="window.CooperaLote.switchWorkspace('organizacion');">
+            <button type="button" class="navbar-dropdown-item" id="navDropdownOrganizacion" data-action="switch-workspace" data-role="organizacion">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0F3D30" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
               <div>
                 <div style="font-weight: 750;" id="navDropdownOrgName">Cooperativa Apícola del Mayab</div>
@@ -68,11 +68,11 @@
               </div>
             </button>
             <div style="border-top: 1px solid #E2E8F0; margin: 4px 0;"></div>
-            <button type="button" class="navbar-dropdown-item" onclick="window.CooperaLote.navigateTo('A02');">
+            <button type="button" class="navbar-dropdown-item" data-action="navigate-to" data-target="A02">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
               <span>Mis espacios de trabajo</span>
             </button>
-            <button type="button" class="navbar-dropdown-item" onclick="window.CooperaLote.logout();" style="color: #DC2626;">
+            <button type="button" class="navbar-dropdown-item" data-action="logout" style="color: #DC2626;">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
               <span>Cerrar sesión</span>
             </button>
@@ -88,7 +88,7 @@
       <!-- Pie del Sidebar: Sincronización y Perfil -->
       <div class="sidebar-footer-widget">
         <!-- Botón de Guía en Sidebar -->
-        <button type="button" class="btn-guide-trigger" onclick="window.CooperaLote.openApicolaGuideModal();" style="width: 100%; justify-content: center; margin-bottom: 8px;" title="Ver cómo funciona CooperaLote">
+        <button type="button" class="btn-guide-trigger" data-action="open-guide" style="width: 100%; justify-content: center; margin-bottom: 8px;" title="Ver cómo funciona CooperaLote">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
           <span>Guía del Apicultor</span>
         </button>
@@ -104,7 +104,7 @@
 
         <!-- Usuario con Dropdown en Sidebar -->
         <div class="navbar-user-wrapper" style="width: 100%;">
-          <button type="button" class="navbar-user-btn" id="navbarUserBtn" onclick="window.CooperaLote.toggleUserMenu();" style="width: 100%; justify-content: space-between; background: #FFFFFF; border: 1.5px solid var(--cera-border); padding: 8px 12px; border-radius: var(--radius-sm);">
+          <button type="button" class="navbar-user-btn" id="navbarUserBtn" data-action="toggle-user-menu" style="width: 100%; justify-content: space-between; background: #FFFFFF; border: 1.5px solid var(--cera-border); padding: 8px 12px; border-radius: var(--radius-sm);">
             <div style="display: flex; align-items: center; gap: 8px;">
               <div class="navbar-user-avatar" id="navbarUserAvatar">--</div>
               <div style="text-align: left;">
@@ -121,20 +121,20 @@
               <div class="user-dropdown-email" id="userMenuEmail">usuario@cooperalote.mx</div>
               <span class="user-dropdown-badge" id="userMenuRole">Apicultor</span>
             </div>
-            <button type="button" class="navbar-dropdown-item" onclick="window.CooperaLote.navigateTo('A02');">
+            <button type="button" class="navbar-dropdown-item" data-action="navigate-to" data-target="A02">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
               <span>Mis espacios de trabajo</span>
             </button>
-            <button type="button" class="navbar-dropdown-item" onclick="window.CooperaLote.openApicolaGuideModal();">
+            <button type="button" class="navbar-dropdown-item" data-action="open-guide">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
               <span>Guía para el apicultor</span>
             </button>
-            <button type="button" class="navbar-dropdown-item" onclick="window.CooperaLote.openProfileModal();">
+            <button type="button" class="navbar-dropdown-item" data-action="open-profile">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
               <span>Mi cuenta y seguridad</span>
             </button>
             <div style="border-top: 1px solid #E2E8F0; margin: 4px 0;"></div>
-            <button type="button" class="navbar-dropdown-item" onclick="window.CooperaLote.logout();" style="color: #DC2626;">
+            <button type="button" class="navbar-dropdown-item" data-action="logout" style="color: #DC2626;">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
               <span>Cerrar sesión</span>
             </button>
@@ -149,7 +149,7 @@
       <!-- Barra Superior de Trabajo (Top Bar) con Dropdowns y Acciones -->
       <header class="app-main-navbar" id="appMainNavbar">
         <div style="display: flex; align-items: center; gap: 14px;">
-          <button class="sidebar-toggle-btn" id="btnToggleSidebar" aria-label="Abrir menú">
+          <button class="sidebar-toggle-btn" id="btnToggleSidebar" data-action="toggle-sidebar" aria-label="Abrir menú">
             <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
           </button>
           <div style="display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--muted);">
@@ -161,20 +161,20 @@
 
         <div style="display: flex; align-items: center; gap: 14px;">
           <!-- Botón de Guía Paso a Paso para el Apicultor -->
-          <button type="button" class="btn-guide-trigger" onclick="window.CooperaLote.openApicolaGuideModal();" title="Abrir guía paso a paso para el apicultor">
+          <button type="button" class="btn-guide-trigger" data-action="open-guide" title="Abrir guía paso a paso para el apicultor">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
             <span>Guía de uso</span>
           </button>
 
           <!-- Acceso Directo a Mis Espacios de Trabajo -->
-          <button type="button" class="btn-secondary btn-sm" onclick="window.CooperaLote.navigateTo('A02');" style="display: inline-flex; align-items: center; gap: 6px; font-weight: 700; height: 38px; padding: 0 14px; border-radius: var(--radius-sm);" title="Ir a Mis Espacios de Trabajo">
+          <button type="button" class="btn-secondary btn-sm" data-action="navigate-to" data-target="A02" style="display: inline-flex; align-items: center; gap: 6px; font-weight: 700; height: 38px; padding: 0 14px; border-radius: var(--radius-sm);" title="Ir a Mis Espacios de Trabajo">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
             <span>Mis Espacios</span>
           </button>
 
           <!-- Botón Dropdown de Acción Rápida para el Usuario -->
           <div class="drop-container" id="quickActionDropContainer">
-            <button type="button" class="drop-trigger-btn" onclick="window.CooperaLote.toggleQuickActionDrop();">
+            <button type="button" class="drop-trigger-btn" data-action="toggle-quick-action">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
               <span id="topbarActionLabel">Registrar Cosecha</span>
               <svg class="drop-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
@@ -183,16 +183,16 @@
             <div class="drop-menu-panel" id="quickActionDropMenu">
               <div class="drop-menu-header" id="topbarActionHeader">Acciones directas</div>
               <div id="topbarActionItems">
-                <button type="button" class="drop-menu-item" onclick="window.CooperaLote.navigateTo('P02'); window.CooperaLote.toggleQuickActionDrop(false);">
+                <button type="button" class="drop-menu-item" data-action="navigate-to" data-target="P02" data-close="quick-action">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22v-9"/><path d="M12 13a5 5 0 0 0 5-5c0-4-5-6-5-6s-5 2-5 6a5 5 0 0 0 5 5z"/></svg>
                   <span>Registrar nueva cosecha</span>
                 </button>
-                <button type="button" class="drop-menu-item" onclick="window.CooperaLote.navigateTo('P03'); window.CooperaLote.toggleQuickActionDrop(false);">
+                <button type="button" class="drop-menu-item" data-action="navigate-to" data-target="P03" data-close="quick-action">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13" rx="2"/><polygon points="16 8 20 8 23 11 23 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
                   <span>Preparar entrega a báscula</span>
                 </button>
                 <div style="border-top: 1px solid var(--cera-border); margin: 4px 0;"></div>
-                <button type="button" class="drop-menu-item" onclick="window.CooperaLote.navigateTo('P04'); window.CooperaLote.toggleQuickActionDrop(false);">
+                <button type="button" class="drop-menu-item" data-action="navigate-to" data-target="P04" data-close="quick-action">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
                   <span>Ver comprobantes de entrega</span>
                 </button>
@@ -236,14 +236,14 @@
   </div>
 
   <!-- Modal In-App Genérico (Sustituye alert, confirm y prompt) -->
-  <div class="app-modal-backdrop" id="appModalBackdrop" onclick="window.CooperaLote.closeModal();"></div>
+  <div class="app-modal-backdrop" id="appModalBackdrop" data-action="close-modal"></div>
   <div class="app-modal-dialog" id="appModalDialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="app-modal-header">
       <div class="app-modal-title-wrap">
         <h3 id="modalTitle">Título del modal</h3>
         <p id="modalSubtitle">Subtítulo explicativo</p>
       </div>
-      <button type="button" class="app-modal-close-btn" onclick="window.CooperaLote.closeModal();" aria-label="Cerrar modal">
+      <button type="button" class="app-modal-close-btn" data-action="close-modal" aria-label="Cerrar modal">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     </div>
@@ -252,7 +252,7 @@
   </div>
 
   <!-- Mobile Tabs Bottom Sheet (Para botón 'Más') -->
-  <div class="mobile-tabs-sheet-backdrop" id="mobileSheetBackdrop" onclick="window.CooperaLote.toggleMobileSheet(false);"></div>
+  <div class="mobile-tabs-sheet-backdrop" id="mobileSheetBackdrop" data-action="toggle-mobile-sheet" data-force="false"></div>
   <aside class="mobile-tabs-sheet" id="mobileTabsSheet" aria-label="Menú de Navegación">
     <div class="mobile-tabs-sheet-handle"></div>
     <div style="font-size: 15px; font-weight: 800; color: #0F3D30; margin-bottom: 12px;" id="mobileSheetTitle">Más pantallas</div>
@@ -266,13 +266,13 @@
 
   <!-- 7. Asistente Flotante 2D Anime: BeeLin -->
   <aside class="beelin-widget" id="beelinWidget" aria-label="Asistente Apícola BeeLin">
-    <div class="beelin-speech-bubble" id="beelinSpeechBubble" onclick="window.CooperaLote.openBeelinHelp();">
-      <button type="button" class="beelin-bubble-close" onclick="event.stopPropagation(); document.getElementById('beelinSpeechBubble').style.display='none';" aria-label="Cerrar consejo">&times;</button>
+    <div class="beelin-speech-bubble" id="beelinSpeechBubble" data-action="open-beelin-help">
+      <button type="button" class="beelin-bubble-close" data-action="hide-beelin" aria-label="Cerrar consejo">&times;</button>
       <div class="beelin-bubble-name">BeeLin · Tu Asistente 🐝</div>
       <p class="beelin-bubble-text" id="beelinBubbleText">¡Hola! Soy BeeLin 🐝 Tócame para explicarte los pasos de esta pantalla.</p>
       <div class="beelin-bubble-action">Tocar para ayuda paso a paso →</div>
     </div>
-    <button type="button" class="beelin-avatar-btn" id="beelinAvatarBtn" onclick="window.CooperaLote.toggleBeelinAssistant();" title="Ayuda paso a paso con BeeLin" aria-label="Abrir asistente apícola BeeLin">
+    <button type="button" class="beelin-avatar-btn" id="beelinAvatarBtn" data-action="toggle-beelin" title="Ayuda paso a paso con BeeLin" aria-label="Abrir asistente apícola BeeLin">
       <div class="beelin-avatar-container" id="beelinAvatarContainer"></div>
       <span class="beelin-ping-badge" title="BeeLin disponible"></span>
     </button>

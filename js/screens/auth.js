@@ -14,6 +14,17 @@
   const escapeHtml = (str) => CooperaLote.escapeHtml(str);
 
   let showRecoveryPanel = false;
+  let modoIngresoPreferido = 'actual';
+
+  /**
+   * Elige la modalidad de ingreso con la que se dibuja A01.
+   * La usa el boton "Crear nueva cuenta desde 0 kg" del perfil, que antes
+   * llamaba a una funcion inexistente.
+   */
+  function switchAuthTab(tab) {
+    modoIngresoPreferido = tab === 'registro' ? 'primera_vez' : 'actual';
+    CooperaLote.renderCurrentScreen?.();
+  }
 
   function toggleRecoveryPanel(force) {
     showRecoveryPanel = typeof force === 'boolean' ? force : !showRecoveryPanel;
@@ -69,6 +80,7 @@
   }
 
   CooperaLote.toggleRecoveryPanel = toggleRecoveryPanel;
+  CooperaLote.switchAuthTab = switchAuthTab;
   CooperaLote.handleRecoverySubmit = handleRecoverySubmit;
   CooperaLote.handleLoginSubmit = handleLoginSubmit;
   CooperaLote.selectInitialOrientation = selectInitialOrientation;
@@ -152,19 +164,19 @@
                 <p style="font-size: 13px; color: #52635D; margin: 0 0 14px 0; line-height: 1.45;">
                   Ingresa tu correo electrónico. Si existe una cuenta asociada, enviaremos las instrucciones para restablecer tu contraseña.
                 </p>
-                <form onsubmit="event.preventDefault(); window.CooperaLote.handleRecoverySubmit(this);">
+                <form data-form="submit-recovery">
                   <div class="form-group" style="margin-bottom: 12px;">
                     <label class="form-label" for="recEmailInput">Correo electrónico</label>
                     <input type="email" id="recEmailInput" name="emailRecuperacion" class="form-control" placeholder="Ingresa tu correo electrónico" required>
                   </div>
                   <div style="display: flex; gap: 8px; justify-content: flex-end;">
-                    <button type="button" class="btn-secondary btn-sm" onclick="window.CooperaLote.toggleRecoveryPanel(false);">Volver</button>
+                    <button type="button" class="btn-secondary btn-sm" data-action="toggle-recovery" data-force="false">Volver</button>
                     <button type="submit" class="btn-primary btn-sm">Enviar instrucciones</button>
                   </div>
                 </form>
               </div>
             ` : `
-              <form onsubmit="event.preventDefault(); window.CooperaLote.handleLoginSubmit(this);">
+              <form data-form="submit-login">
                 <div class="login-input-field">
                   <label class="form-label" for="loginEmailField">
                     <span>Correo electrónico</span>
@@ -177,17 +189,17 @@
                     <span>Contraseña</span>
                   </label>
                   <input type="password" id="loginPasswordField" name="password" class="form-control" value="••••••••" placeholder="Ingresa tu contraseña" autocomplete="current-password" required>
-                  <button type="button" class="password-toggle-btn" onclick="const f = document.getElementById('loginPasswordField'); const isPass = f.type === 'password'; f.type = isPass ? 'text' : 'password'; this.querySelector('span').textContent = isPass ? 'Ocultar' : 'Mostrar';">
-                    <span>Mostrar</span>
+                  <button type="button" class="password-toggle-btn" data-action="toggle-password" data-field="loginPasswordField" data-label="loginPasswordToggle">
+                    <span id="loginPasswordToggle">Mostrar</span>
                   </button>
                 </div>
 
                 <div class="form-group" style="margin-bottom: 16px;">
                   <label class="form-label" for="modoIngresoSelect" style="font-size: 12.5px; color: #52635D;">Modalidad de ingreso para el recorrido</label>
-                  <select id="modoIngresoSelect" name="modoIngreso" class="form-control" style="min-height: 42px; font-size: 13px;">
-                    <option value="actual">Continuar con mis espacios actuales</option>
-                    <option value="primera_vez">Primer ingreso · Iniciar sin espacio vinculado (Desde 0.00 kg)</option>
-                  </select>
+              <select id="modoIngresoSelect" name="modoIngreso" class="form-control" style="min-height: 42px; font-size: 13px;">
+                <option value="actual" ${modoIngresoPreferido === 'actual' ? 'selected' : ''}>Continuar con mis espacios actuales</option>
+                <option value="primera_vez" ${modoIngresoPreferido === 'primera_vez' ? 'selected' : ''}>Primer ingreso · Iniciar sin espacio vinculado (Desde 0.00 kg)</option>
+              </select>
                 </div>
 
                 <button type="submit" class="login-submit-btn">
@@ -195,7 +207,7 @@
                 </button>
 
                 <div style="text-align: center; margin-top: 14px;">
-                  <a href="#" onclick="window.CooperaLote.toggleRecoveryPanel(true); return false;" style="color: #163C35; font-weight: 700; font-size: 13.5px; text-decoration: underline;">
+                  <a href="#" data-action="toggle-recovery" data-force="true" style="color: #163C35; font-weight: 700; font-size: 13.5px; text-decoration: underline;">
                     Recuperar acceso
                   </a>
                 </div>
@@ -204,10 +216,10 @@
           </div>
 
           <div class="login-form-footer" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
-            <a href="#" style="color: var(--muted); text-decoration: none; font-weight: 600;" onclick="window.CooperaLote.resetSimulation(); window.CooperaLote.navigateTo('A02'); return false;">
+            <a href="#" style="color: var(--muted); text-decoration: none; font-weight: 600;" data-action="reset-simulation" data-target="A02">
               Explorar recorrido base (100 kg → 80 kg)
             </a>
-            <a href="#" style="color: var(--primary); font-weight: 700; text-decoration: none;" onclick="window.CooperaLote.navigateTo('C01b'); return false;">
+            <a href="#" style="color: var(--primary); font-weight: 700; text-decoration: none;" data-action="navigate-to" data-target="C01b">
               Consulta pública QR →
             </a>
           </div>
@@ -242,22 +254,22 @@
             </div>
 
             <div class="space-master-top-actions">
-              <button type="button" class="btn-guide-trigger" onclick="window.CooperaLote.openApicolaGuideModal();" style="height: 32px; padding: 0 10px; font-size: 12px;">
+              <button type="button" class="btn-guide-trigger" data-action="open-guide" style="height: 32px; padding: 0 10px; font-size: 12px;">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
                 <span>Guía de tareas</span>
               </button>
 
               ${!sinEspacios ? `
-                <button type="button" class="space-change-account-btn" onclick="window.CooperaLote.startFirstTimeFromA02();" title="Probar estado Primera vez (A02 vacío)">
+                <button type="button" class="space-change-account-btn" data-action="start-first-time" title="Probar estado Primera vez (A02 vacío)">
                   <span>Probar 1ª vez (Sin espacio)</span>
                 </button>
               ` : `
-                <button type="button" class="space-change-account-btn" onclick="window.CooperaLote.resetSimulation();" title="Restaurar espacios del caso base">
+                <button type="button" class="space-change-account-btn" data-action="reset-simulation" title="Restaurar espacios del caso base">
                   <span>Cargar caso base (100 kg)</span>
                 </button>
               `}
 
-              <button type="button" class="space-change-account-btn" onclick="window.CooperaLote.navigateTo('A01');">
+              <button type="button" class="space-change-account-btn" data-action="navigate-to" data-target="A01">
                 <span>Salir</span>
               </button>
             </div>
@@ -280,17 +292,17 @@
               </p>
 
               <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px;">
-                <button type="button" onclick="window.CooperaLote.selectInitialOrientation('produccion');" style="text-align: left; padding: 12px; border-radius: 8px; cursor: pointer; border: ${orientacion === 'produccion' ? '2px solid #163C35' : '1px solid #D9DED8'}; background: ${orientacion === 'produccion' ? '#E9F2EB' : '#FFFFFF'};">
+                <button type="button" data-action="select-orientation" data-orientacion="produccion" style="text-align: left; padding: 12px; border-radius: 8px; cursor: pointer; border: ${orientacion === 'produccion' ? '2px solid #163C35' : '1px solid #D9DED8'}; background: ${orientacion === 'produccion' ? '#E9F2EB' : '#FFFFFF'};">
                   <div style="font-weight: 800; font-size: 13.5px; color: #163C35;">1. Registrar producción propia</div>
                   <div style="font-size: 12px; color: #52635D; margin-top: 3px;">Crea un espacio propio independiente sin necesidad de inventar una cooperativa.</div>
                 </button>
 
-                <button type="button" onclick="window.CooperaLote.selectInitialOrientation('recepcion');" style="text-align: left; padding: 12px; border-radius: 8px; cursor: pointer; border: ${orientacion === 'recepcion' ? '2px solid #163C35' : '1px solid #D9DED8'}; background: ${orientacion === 'recepcion' ? '#E9F2EB' : '#FFFFFF'};">
+                <button type="button" data-action="select-orientation" data-orientacion="recepcion" style="text-align: left; padding: 12px; border-radius: 8px; cursor: pointer; border: ${orientacion === 'recepcion' ? '2px solid #163C35' : '1px solid #D9DED8'}; background: ${orientacion === 'recepcion' ? '#E9F2EB' : '#FFFFFF'};">
                   <div style="font-weight: 800; font-size: 13.5px; color: #163C35;">2. Gestionar recepciones</div>
                   <div style="font-size: 12px; color: #52635D; margin-top: 3px;">Participar en una organización requiere aceptar una invitación o vinculación explícita.</div>
                 </button>
 
-                <button type="button" onclick="window.CooperaLote.selectInitialOrientation('ventas');" style="text-align: left; padding: 12px; border-radius: 8px; cursor: pointer; border: ${orientacion === 'ventas' ? '2px solid #163C35' : '1px solid #D9DED8'}; background: ${orientacion === 'ventas' ? '#E9F2EB' : '#FFFFFF'};">
+                <button type="button" data-action="select-orientation" data-orientacion="ventas" style="text-align: left; padding: 12px; border-radius: 8px; cursor: pointer; border: ${orientacion === 'ventas' ? '2px solid #163C35' : '1px solid #D9DED8'}; background: ${orientacion === 'ventas' ? '#E9F2EB' : '#FFFFFF'};">
                   <div style="font-weight: 800; font-size: 13.5px; color: #163C35;">3. Gestionar ventas</div>
                   <div style="font-size: 12px; color: #52635D; margin-top: 3px;">Puedes vender desde tu espacio propio independiente o con permiso comercial en una organización.</div>
                 </button>
@@ -316,10 +328,10 @@
               </p>
 
               <div style="display: flex; justify-content: center; gap: 14px; flex-wrap: wrap;">
-                <button type="button" class="btn-primary" onclick="window.CooperaLote.openCreateSpaceModal();" style="min-height: 48px; padding: 0 24px; font-size: 15px;">
+                <button type="button" class="btn-primary" data-action="open-create-space" style="min-height: 48px; padding: 0 24px; font-size: 15px;">
                   + Crear espacio independiente
                 </button>
-                <button type="button" class="btn-secondary" onclick="window.CooperaLote.openCheckInviteModal();" style="min-height: 48px; padding: 0 24px; font-size: 15px;">
+                <button type="button" class="btn-secondary" data-action="open-check-invite" style="min-height: 48px; padding: 0 24px; font-size: 15px;">
                   ✉ Revisar invitación
                 </button>
               </div>
@@ -358,7 +370,7 @@
                     </div>
                   </div>
                 </div>
-                <button type="button" class="space-open-btn" onclick="window.CooperaLote.setRole('productor'); window.CooperaLote.navigateTo('P01');">
+                <button type="button" class="space-open-btn" data-action="navigate-to" data-role="productor" data-target="P01">
                   <span>Abrir espacio</span>
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
                     <line x1="5" y1="12" x2="19" y2="12"></line>
@@ -390,7 +402,7 @@
                     </div>
                   </div>
                 </div>
-                <button type="button" class="space-open-btn" onclick="window.CooperaLote.setRole('organizacion'); window.CooperaLote.navigateTo('O01');">
+                <button type="button" class="space-open-btn" data-action="navigate-to" data-role="organizacion" data-target="O01">
                   <span>Abrir espacio</span>
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
                     <line x1="5" y1="12" x2="19" y2="12"></line>
@@ -420,7 +432,7 @@
                     </div>
                   </div>
                 </div>
-                <button type="button" class="space-open-btn" onclick="window.CooperaLote.setRole('comercial'); window.CooperaLote.navigateTo('V01');">
+                <button type="button" class="space-open-btn" data-action="navigate-to" data-role="comercial" data-target="V01">
                   <span>Abrir espacio</span>
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
                     <line x1="5" y1="12" x2="19" y2="12"></line>
@@ -441,7 +453,7 @@
                     <p>Producción y ventas propias (${escapeHtml(sp.ubicacion)}).</p>
                   </div>
                 </div>
-                <button type="button" class="space-open-btn" onclick="window.CooperaLote.activateAdditionalSpace('${escapeHtml(sp.id)}');">
+                <button type="button" class="space-open-btn" data-action="activate-space" data-id="${escapeHtml(sp.id)}">
                   <span>Abrir espacio</span>
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
                 </button>
@@ -450,7 +462,7 @@
 
             <!-- Botones Inferiores de Acción (Fiel a A02-principal-desktop-r2.png) -->
             <div class="space-footer-actions">
-              <button type="button" class="space-secondary-btn" onclick="window.CooperaLote.openCreateSpaceModal();">
+              <button type="button" class="space-secondary-btn" data-action="open-create-space">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
                   <line x1="12" y1="5" x2="12" y2="19"></line>
                   <line x1="5" y1="12" x2="19" y2="12"></line>
@@ -458,7 +470,7 @@
                 <span>Crear espacio independiente</span>
               </button>
 
-              <button type="button" class="space-secondary-btn" onclick="window.CooperaLote.openCheckInviteModal();">
+              <button type="button" class="space-secondary-btn" data-action="open-check-invite">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
                   <polyline points="22,6 12,13 2,6"></polyline>

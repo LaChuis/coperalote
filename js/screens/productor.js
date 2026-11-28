@@ -33,7 +33,7 @@ CooperaLote.SCREEN_RENDERERS['P01'] = function (variant) {
             <p style="color: #52635D; font-size: 14.5px; margin: 0 auto 24px; max-width: 440px; line-height: 1.5;">
               Registra tu primera producción para llevar el control de lo que produces y planificar tus entregas.
             </p>
-            <button class="btn-primary" onclick="window.CooperaLote.navigateTo('P02');" style="display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 24px;">
+            <button class="btn-primary" data-action="navigate-to" data-target="P02" style="display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 24px;">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
               <span>Registrar producción</span>
             </button>
@@ -61,7 +61,7 @@ CooperaLote.SCREEN_RENDERERS['P01'] = function (variant) {
               <h3 class="next-step-title" style="font-size: 16px;">Hay ${p.enAclaracionKg.toFixed(2)} kg en aclaración</h3>
               <p class="next-step-desc" style="font-size: 12.5px;">Báscula registró diferencia con Don Donaciano. Tus kilos están protegidos en conciliación.</p>
             </div>
-            <button class="btn-secondary btn-sm" onclick="window.CooperaLote.navigateTo('P03');" style="white-space: nowrap; margin-top: 10px; border-color: var(--tierra-border); color: var(--tierra-roja);">
+            <button class="btn-secondary btn-sm" data-action="navigate-to" data-target="P03" style="white-space: nowrap; margin-top: 10px; border-color: var(--tierra-border); color: var(--tierra-roja);">
               Revisar aclaración
             </button>
           </div>
@@ -77,7 +77,7 @@ CooperaLote.SCREEN_RENDERERS['P01'] = function (variant) {
               <h3 class="next-step-title" style="font-size: 16px;">Remisión en turno de báscula</h3>
               <p class="next-step-desc" style="font-size: 12.5px;">${p.enRevisionKg.toFixed(2)} kg esperando certificación física en centro de acopio receptor.</p>
             </div>
-            <button class="btn-secondary btn-sm" onclick="window.CooperaLote.navigateTo('P03');" style="white-space: nowrap; margin-top: 10px;">
+            <button class="btn-secondary btn-sm" data-action="navigate-to" data-target="P03" style="white-space: nowrap; margin-top: 10px;">
               Ver seguimiento
             </button>
           </div>
@@ -93,7 +93,7 @@ CooperaLote.SCREEN_RENDERERS['P01'] = function (variant) {
               <h3 class="next-step-title" style="font-size: 16px;">Tienes ${p.disponibleKg.toFixed(2)} kg listos</h3>
               <p class="next-step-desc" style="font-size: 12.5px;">Miel en inventario lista para remitir al centro de acopio de tu cooperativa.</p>
             </div>
-            <button class="btn-primary btn-sm" onclick="window.CooperaLote.navigateTo('P03');" style="white-space: nowrap; margin-top: 10px;">
+            <button class="btn-primary btn-sm" data-action="navigate-to" data-target="P03" style="white-space: nowrap; margin-top: 10px;">
               Preparar entrega
             </button>
           </div>
@@ -106,7 +106,7 @@ CooperaLote.SCREEN_RENDERERS['P01'] = function (variant) {
               <h3 class="next-step-title" style="font-size: 16px;">Toda tu miel está acreditada</h3>
               <p class="next-step-desc" style="font-size: 12.5px;">¿Hiciste una nueva cosecha en colmena? Regístrala aquí para certificarla.</p>
             </div>
-            <button class="btn-primary btn-sm" onclick="window.CooperaLote.navigateTo('P02');" style="white-space: nowrap; margin-top: 10px;">
+            <button class="btn-primary btn-sm" data-action="navigate-to" data-target="P02" style="white-space: nowrap; margin-top: 10px;">
               Declarar cosecha
             </button>
           </div>
@@ -132,22 +132,22 @@ CooperaLote.SCREEN_RENDERERS['P01'] = function (variant) {
 
             <!-- Botones de Acción y Guía Rápida para el Apicultor -->
             <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-              <button type="button" class="btn-guide-trigger" onclick="window.CooperaLote.openApicolaGuideModal('productor');" title="Abrir guía paso a paso del apicultor">
+              <button type="button" class="btn-guide-trigger" data-action="open-guide" data-tab="productor" title="Abrir guía paso a paso del apicultor">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
                 <span>¿Cómo funciona? Guía</span>
               </button>
 
               <div class="drop-container" id="p01ActionDropContainer">
-                <button type="button" class="drop-trigger-btn btn-outline" onclick="window.CooperaLote.toggleP01ActionDrop();">
+                <button type="button" class="drop-trigger-btn btn-outline" data-action="toggle-p01-action">
                   <span>+ Nueva Cosecha</span>
                   <svg class="drop-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
                 </button>
                 <div class="drop-menu-panel" id="p01ActionDropMenu">
-                  <button type="button" class="drop-menu-item" onclick="window.CooperaLote.navigateTo('P02'); window.CooperaLote.toggleP01ActionDrop(false);">
+                  <button type="button" class="drop-menu-item" data-action="navigate-to" data-target="P02" data-close="p01-action">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22v-9"/><path d="M12 13a5 5 0 0 0 5-5c0-4-5-6-5-6s-5 2-5 6a5 5 0 0 0 5 5z"/></svg>
                     <span>Registrar cosecha en apiario</span>
                   </button>
-                  <button type="button" class="drop-menu-item" onclick="window.CooperaLote.navigateTo('P03'); window.CooperaLote.toggleP01ActionDrop(false);">
+                  <button type="button" class="drop-menu-item" data-action="navigate-to" data-target="P03" data-close="p01-action">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13" rx="2"/><polygon points="16 8 20 8 23 11 23 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
                     <span>Preparar entrega a báscula</span>
                   </button>
@@ -167,7 +167,7 @@ CooperaLote.SCREEN_RENDERERS['P01'] = function (variant) {
                   Anota los kilos extraídos de tus bastidores. Se guardan en tu teléfono aunque no tengas señal celular en el monte.
                 </p>
               </div>
-              <button type="button" class="guided-card-btn guided-btn-primary" onclick="window.CooperaLote.navigateTo('P02');">
+              <button type="button" class="guided-card-btn guided-btn-primary" data-action="navigate-to" data-target="P02">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                 <span>Anotar mi cosecha</span>
               </button>
@@ -182,7 +182,7 @@ CooperaLote.SCREEN_RENDERERS['P01'] = function (variant) {
                   Tienes <strong>${p.disponibleKg.toFixed(2)} kg</strong> disponibles. Prepara tu nota de entrega foliada antes de salir al camino.
                 </p>
               </div>
-              <button type="button" class="guided-card-btn guided-btn-amber" onclick="window.CooperaLote.navigateTo('P03');">
+              <button type="button" class="guided-card-btn guided-btn-amber" data-action="navigate-to" data-target="P03">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13" rx="2"/><polygon points="16 8 20 8 23 11 23 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
                 <span>Preparar mi entrega</span>
               </button>
@@ -197,7 +197,7 @@ CooperaLote.SCREEN_RENDERERS['P01'] = function (variant) {
                   Consulta tus tickets sellados en báscula por Don Donaciano, tus análisis de humedad y los kilos acreditados.
                 </p>
               </div>
-              <button type="button" class="guided-card-btn guided-btn-secondary" onclick="window.CooperaLote.navigateTo('P04');">
+              <button type="button" class="guided-card-btn guided-btn-secondary" data-action="navigate-to" data-target="P04">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
                 <span>Ver mis comprobantes</span>
               </button>
@@ -274,15 +274,15 @@ CooperaLote.SCREEN_RENDERERS['P01'] = function (variant) {
 
                   <!-- Botón Dropdown de Filtro de Floración -->
                   <div class="drop-container" id="filterFlorDropContainer">
-                    <button type="button" class="drop-trigger-btn btn-outline" style="padding: 6px 12px; font-size: 12.5px;" onclick="window.CooperaLote.toggleFilterDrop();">
+                    <button type="button" class="drop-trigger-btn btn-outline" style="padding: 6px 12px; font-size: 12.5px;" data-action="toggle-filter-drop">
                       <span id="currentFilterLabel">Floración: Todas</span>
                       <svg class="drop-chevron" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
                     </button>
                     <div class="drop-menu-panel" id="filterFlorDropMenu" style="min-width: 200px;">
-                      <button type="button" class="drop-menu-item" onclick="window.CooperaLote.applyFlorFilter('todas');">Todas las floraciones</button>
-                      <button type="button" class="drop-menu-item" onclick="window.CooperaLote.applyFlorFilter('tajonal');">Flor de Tajonal</button>
-                      <button type="button" class="drop-menu-item" onclick="window.CooperaLote.applyFlorFilter('dzidzilche');">Dzidzilché Monofloral</button>
-                      <button type="button" class="drop-menu-item" onclick="window.CooperaLote.applyFlorFilter('enredadera');">Enredaderas de Monte</button>
+                      <button type="button" class="drop-menu-item" data-action="apply-flor-filter" data-tipo="todas">Todas las floraciones</button>
+                      <button type="button" class="drop-menu-item" data-action="apply-flor-filter" data-tipo="tajonal">Flor de Tajonal</button>
+                      <button type="button" class="drop-menu-item" data-action="apply-flor-filter" data-tipo="dzidzilche">Dzidzilché Monofloral</button>
+                      <button type="button" class="drop-menu-item" data-action="apply-flor-filter" data-tipo="enredadera">Enredaderas de Monte</button>
                     </div>
                   </div>
                 </div>
@@ -430,7 +430,7 @@ CooperaLote.SCREEN_RENDERERS['P02'] = function (variant) {
                 <p class="cockpit-subtitle">Registra la miel recolectada en campo. Se guarda en este teléfono aunque no haya señal.</p>
               </div>
               <div style="display: flex; align-items: center; gap: 10px;">
-                <button type="button" class="btn-guide-trigger" onclick="window.CooperaLote.openApicolaGuideModal('productor');">
+                <button type="button" class="btn-guide-trigger" data-action="open-guide" data-tab="productor">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
                   <span>Guía paso a paso</span>
                 </button>
@@ -489,7 +489,7 @@ CooperaLote.SCREEN_RENDERERS['P02'] = function (variant) {
               </div>
             ` : ''}
 
-            <form onsubmit="event.preventDefault(); window.CooperaLote.submitNuevaCosecha(this);" style="padding: 10px 0;">
+            <form data-form="submit-cosecha" style="padding: 10px 0;">
               
               <!-- P7. Stepper de Kilos Pensado para Guantes -->
               <div class="form-group" style="margin-bottom: 24px;">
@@ -497,16 +497,16 @@ CooperaLote.SCREEN_RENDERERS['P02'] = function (variant) {
                   ¿Cuántos kilos sacaste hoy? <span class="req">*</span>
                 </label>
                 <div class="kilos-stepper">
-                  <button type="button" class="stepper-btn" onclick="window.CooperaLote.adjustStepper('inputCosechaKg', -5);" title="Restar 5 kg">−</button>
+                  <button type="button" class="stepper-btn" data-action="adjust-stepper" data-input="inputCosechaKg" data-delta="-5" title="Restar 5 kg">−</button>
                   <input type="number" id="inputCosechaKg" name="kg" class="stepper-input" value="${defaultKg}" step="0.5" min="0" required>
-                  <button type="button" class="stepper-btn" onclick="window.CooperaLote.adjustStepper('inputCosechaKg', 5);" title="Sumar 5 kg">+</button>
+                  <button type="button" class="stepper-btn" data-action="adjust-stepper" data-input="inputCosechaKg" data-delta="5" title="Sumar 5 kg">+</button>
                 </div>
                 <div class="stepper-presets">
                   <span style="font-size: 12px; color: var(--muted); align-self: center;">Atajos rápidos:</span>
-                  <button type="button" class="preset-chip" onclick="window.CooperaLote.setStepperVal('inputCosechaKg', 25);">+25 kg</button>
-                  <button type="button" class="preset-chip" onclick="window.CooperaLote.setStepperVal('inputCosechaKg', 50);">+50 kg</button>
-                  <button type="button" class="preset-chip" onclick="window.CooperaLote.setStepperVal('inputCosechaKg', 100);">+100 kg</button>
-                  <button type="button" class="preset-chip" onclick="window.CooperaLote.setStepperVal('inputCosechaKg', 200);">+200 kg (1 tambor)</button>
+                  <button type="button" class="preset-chip" data-action="set-stepper" data-input="inputCosechaKg" data-val="25">+25 kg</button>
+                  <button type="button" class="preset-chip" data-action="set-stepper" data-input="inputCosechaKg" data-val="50">+50 kg</button>
+                  <button type="button" class="preset-chip" data-action="set-stepper" data-input="inputCosechaKg" data-val="100">+100 kg</button>
+                  <button type="button" class="preset-chip" data-action="set-stepper" data-input="inputCosechaKg" data-val="200">+200 kg (1 tambor)</button>
                 </div>
               </div>
 
@@ -541,7 +541,7 @@ CooperaLote.SCREEN_RENDERERS['P02'] = function (variant) {
               </div>
 
               <div style="display: flex; justify-content: flex-end; align-items: center; gap: 12px; margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--line); flex-wrap: wrap;">
-                <button class="btn-secondary" type="button" onclick="window.CooperaLote.guardarBorradorOffline('Producción propia', (document.getElementById('inputCosechaKg')?.value || '50') + ' kg de Miel de abeja', { action: 'produccion', kg: document.getElementById('inputCosechaKg')?.value, fecha: document.getElementById('cosechaFecha')?.value, tipo: 'Miel de abeja', procedencia: document.getElementById('cosechaApiario')?.value });">
+                <button class="btn-secondary" type="button" data-action="save-draft-cosecha" data-tipo="Producción propia" data-kg-field="inputCosechaKg" data-default="50" data-unidad=" kg de Miel de abeja" data-action-kind="produccion" data-payload-kg="inputCosechaKg" data-payload-fecha="cosechaFecha" data-payload-tipo="Miel de abeja" data-payload-procedencia="cosechaApiario">
                   Guardar borrador
                 </button>
                 <button class="btn-primary" type="submit" style="display: inline-flex; align-items: center; gap: 8px;">
@@ -604,7 +604,7 @@ CooperaLote.SCREEN_RENDERERS['P03'] = function (variant) {
                 <p class="cockpit-subtitle">Sigue el recorrido físico de tu miel desde tu apiario hasta el tanque de la cooperativa.</p>
               </div>
               <div style="display: flex; align-items: center; gap: 10px;">
-                <button type="button" class="btn-guide-trigger" onclick="window.CooperaLote.openApicolaGuideModal('productor');">
+                <button type="button" class="btn-guide-trigger" data-action="open-guide" data-tab="productor">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
                   <span>Guía de entrega</span>
                 </button>
@@ -669,13 +669,13 @@ CooperaLote.SCREEN_RENDERERS['P03'] = function (variant) {
                   <strong>No tienes kilogramos disponibles en tu apiario (0.00 kg)</strong>
                   <p style="margin: 2px 0 0 0; font-size: 13px;">Para poder enviar miel a la báscula de la cooperativa, primero registra tu cosecha en colmenas.</p>
                 </div>
-                <button type="button" class="btn-primary btn-sm" onclick="window.CooperaLote.navigateTo('P02');">
+                <button type="button" class="btn-primary btn-sm" data-action="navigate-to" data-target="P02">
                   Ir a Paso 1: Anotar cosecha →
                 </button>
               </div>
             ` : ''}
 
-            <form onsubmit="event.preventDefault(); window.CooperaLote.submitNuevaEntrega(this);" style="padding: 10px 0;">
+            <form data-form="submit-entrega" style="padding: 10px 0;">
               <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px;">
                 <div class="form-group">
                   <label class="form-label" for="entregaDestino">¿A qué cooperativa entregas? <span class="req">*</span></label>
@@ -703,7 +703,7 @@ CooperaLote.SCREEN_RENDERERS['P03'] = function (variant) {
               </div>
 
               <div style="display: flex; justify-content: flex-end; align-items: center; gap: 12px; margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--line);">
-                <button class="btn-secondary" type="button" onclick="window.CooperaLote.navigateTo('P01');">Cancelar</button>
+                <button class="btn-secondary" type="button" data-action="navigate-to" data-target="P01">Cancelar</button>
                 <button class="btn-primary" type="submit" ${store.productor.disponibleKg <= 0 ? 'disabled' : ''} style="display: inline-flex; align-items: center; gap: 8px;">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
                   <span>Generar remisión de entrega</span>
@@ -820,7 +820,7 @@ CooperaLote.SCREEN_RENDERERS['P04'] = function () {
             ${entregas.length === 0 ? `
               <div style="text-align: center; padding: 32px 20px; color: var(--muted);">
                 <p style="margin: 0 0 12px 0; font-size: 14px;">Todavía no tienes comprobantes de báscula emitidos. Se generan automáticamente cuando entregas miel a la cooperativa.</p>
-                <button class="btn-secondary btn-sm" onclick="window.CooperaLote.navigateTo('P03');">Ir a mis entregas →</button>
+                <button class="btn-secondary btn-sm" data-action="navigate-to" data-target="P03">Ir a mis entregas →</button>
               </div>
             ` : `
             <div class="table-container">
@@ -846,7 +846,7 @@ CooperaLote.SCREEN_RENDERERS['P04'] = function () {
                       <td><strong style="font-family: var(--font-mono); color: var(--jade-selva);">${(ent.kgBascula || ent.kgDeclarados || ent.kg || 0).toFixed(2)} kg</strong></td>
                       <td><span class="${ent.estado === 'Recibida completa' ? 'p01-badge-success' : 'badge badge-warning'}">${escapeHtml(ent.estado)}</span></td>
                       <td>
-                        <button class="btn-secondary btn-sm" onclick="window.CooperaLote.openViewTicketModal({ folio: '${ent.ticket || ent.id}', fecha: '${ent.fecha}', tipo: 'Entrega en báscula de acopio', kg: ${(ent.kgBascula || ent.kgDeclarados || ent.kg || 0)}, origen: '${escapeHtml(store.productor.apiarioPrincipal)}' });">
+                        <button class="btn-secondary btn-sm" data-action="open-ticket" data-folio="${ent.ticket || ent.id}" data-fecha="${ent.fecha}" data-tipo="Entrega en báscula de acopio" data-kg="${(ent.kgBascula || ent.kgDeclarados || ent.kg || 0)}" data-origen="${escapeHtml(store.productor.apiarioPrincipal)}">
                           Ver ticket
                         </button>
                       </td>

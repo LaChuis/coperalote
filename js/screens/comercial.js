@@ -238,7 +238,7 @@ CooperaLote.SCREEN_RENDERERS['V01'] = function () {
               <h2 style="font-size: 22px; font-weight: 800; color: var(--ink);">Resumen Comercial · ${escapeHtml(org.nombre)}</h2>
               <p style="font-size: 13.5px; color: var(--muted);">Seguimiento en vivo de pedidos, despachos de almacén y cobranza.</p>
             </div>
-            <button class="btn-primary" onclick="window.CooperaLote.navigateTo('V04');">
+            <button class="btn-primary" data-action="navigate-to" data-target="V04">
               + Nuevo Pedido Comercial
             </button>
           </div>
@@ -274,12 +274,12 @@ CooperaLote.SCREEN_RENDERERS['V01'] = function () {
           <div class="card">
             <div class="card-header">
               <h3 class="card-title">Pedidos recientes en curso (${pedidos.length})</h3>
-              <button class="btn-secondary btn-sm" onclick="window.CooperaLote.navigateTo('V03');">Administrar pedidos →</button>
+              <button class="btn-secondary btn-sm" data-action="navigate-to" data-target="V03">Administrar pedidos →</button>
             </div>
             ${pedidos.length === 0 ? `
               <div style="text-align: center; padding: 36px 20px; color: var(--muted);">
                 <p style="margin: 0 0 14px 0;">Aún no hay pedidos comerciales registrados en esta campaña.</p>
-                <button class="btn-primary btn-sm" onclick="window.CooperaLote.navigateTo('V04');">+ Levantar primer pedido comercial</button>
+                <button class="btn-primary btn-sm" data-action="navigate-to" data-target="V04">+ Levantar primer pedido comercial</button>
               </div>
             ` : `
               <div class="table-container">
@@ -327,7 +327,7 @@ CooperaLote.SCREEN_RENDERERS['V02'] = function () {
               <h2 style="font-size: 20px; font-weight: 800; color: var(--ink);">Cartera de Clientes Comerciales</h2>
               <p style="font-size: 13.5px; color: var(--muted);">Directorio de compradores, tiendas gourmet y contratos vigentes.</p>
             </div>
-            <button class="btn-primary" onclick="window.CooperaLote.openNewClienteModal();">+ Registrar Cliente</button>
+            <button class="btn-primary" data-action="open-new-client">+ Registrar Cliente</button>
           </div>
 
           <div class="card">
@@ -338,7 +338,7 @@ CooperaLote.SCREEN_RENDERERS['V02'] = function () {
                 <p style="font-size: 13px; color: var(--muted); max-width: 420px; margin: 0 auto 16px;">
                   Registra envasadores, mayoristas o tiendas gourmet para vincular contratos y generar pedidos.
                 </p>
-                <button class="btn-primary btn-sm" onclick="window.CooperaLote.openNewClienteModal();">+ Registrar primer cliente</button>
+                <button class="btn-primary btn-sm" data-action="open-new-client">+ Registrar primer cliente</button>
               </div>
             ` : `
               <div class="table-container">
@@ -395,14 +395,14 @@ CooperaLote.SCREEN_RENDERERS['V03'] = function () {
               <h2 style="font-size: 20px; font-weight: 800; color: var(--ink);">Control de Pedidos Comerciales</h2>
               <p style="font-size: 13.5px; color: var(--muted);">Tres estados independientes: Pedido, Entrega de inventario y Cobro.</p>
             </div>
-            <button class="btn-primary" onclick="window.CooperaLote.navigateTo('V04');">+ Nuevo Pedido</button>
+            <button class="btn-primary" data-action="navigate-to" data-target="V04">+ Nuevo Pedido</button>
           </div>
 
           ${pedidos.length === 0 ? `
             <div class="card" style="text-align: center; padding: 40px 20px;">
               <h3 style="font-size: 17px; font-weight: 800; color: var(--ink); margin-bottom: 8px;">No hay pedidos comerciales activos</h3>
               <p style="font-size: 13.5px; color: var(--muted); margin: 0 auto 18px; max-width: 440px;">Crea un pedido seleccionando un cliente de la cartera y reservando kilogramos disponibles en bodega.</p>
-              <button class="btn-primary" onclick="window.CooperaLote.navigateTo('V04');">+ Crear primer pedido</button>
+              <button class="btn-primary" data-action="navigate-to" data-target="V04">+ Crear primer pedido</button>
             </div>
           ` : pedidos.map(ped => {
             const restaCobrar = Math.max(0, ped.totalMxn - ped.cobradoMxn);
@@ -414,8 +414,8 @@ CooperaLote.SCREEN_RENDERERS['V03'] = function () {
                     <span style="font-weight: 750; font-size: 16px; margin-left: 8px;">${escapeHtml(ped.cliente)}</span>
                   </div>
                   <div style="display: flex; gap: 8px;">
-                    <button class="btn-secondary btn-sm" onclick="window.CooperaLote.navigateTo('V05');">${ICONS.package} Despacho</button>
-                    <button class="btn-primary btn-sm" onclick="window.CooperaLote.navigateTo('V06');">${ICONS.dollar} Registrar Cobro</button>
+                    <button class="btn-secondary btn-sm" data-action="navigate-to" data-target="V05">${ICONS.package} Despacho</button>
+                    <button class="btn-primary btn-sm" data-action="navigate-to" data-target="V06">${ICONS.dollar} Registrar Cobro</button>
                   </div>
                 </div>
 
@@ -519,11 +519,11 @@ CooperaLote.SCREEN_RENDERERS['V04'] = function (variant) {
               <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px;">
                 <div>
                   <label class="form-label">Cantidad (unidades)</label>
-                  <input type="number" id="v04Unidades" class="form-control" value="20" min="1" oninput="window.CooperaLote.recalcPedidoPreview();">
+                  <input type="number" id="v04Unidades" class="form-control" value="20" min="1" data-action="recalc-pedido-preview">
                 </div>
                 <div>
                   <label class="form-label">Presentación</label>
-                  <select id="v04Presentacion" class="form-control" onchange="window.CooperaLote.recalcPedidoPreview();">
+                  <select id="v04Presentacion" class="form-control" data-action="recalc-pedido-preview">
                     <option value="0.5" selected>Frasco de vidrio 500 g</option>
                     <option value="1">Frasco de vidrio 1 kg</option>
                     <option value="25">Cubeta grado alimenticio 25 kg</option>
@@ -535,7 +535,7 @@ CooperaLote.SCREEN_RENDERERS['V04'] = function (variant) {
                 </div>
                 <div>
                   <label class="form-label">Precio unitario (MXN)</label>
-                  <input type="number" id="v04PrecioUnit" class="form-control" value="95.00" step="0.50" oninput="window.CooperaLote.recalcPedidoPreview();">
+                  <input type="number" id="v04PrecioUnit" class="form-control" value="95.00" step="0.50" data-action="recalc-pedido-preview">
                 </div>
                 <div>
                   <label class="form-label">Subtotal</label>
@@ -551,8 +551,8 @@ CooperaLote.SCREEN_RENDERERS['V04'] = function (variant) {
                 <span id="v04SummaryMxn" style="font-size: 22px; font-weight: 850; color: var(--ink); margin-left: 8px;">$1,900.00 MXN</span>
               </div>
               <div style="display: flex; gap: 10px;">
-                <button class="btn-secondary" type="button" onclick="window.CooperaLote.navigateTo('V01');">Cancelar</button>
-                <button class="btn-primary" type="button" onclick="window.CooperaLote.submitNuevoPedidoComercial();">
+                <button class="btn-secondary" type="button" data-action="navigate-to" data-target="V01">Cancelar</button>
+                <button class="btn-primary" type="button" data-action="new-pedido">
                   Confirmar y Reservar Pedido
                 </button>
               </div>
@@ -573,7 +573,7 @@ CooperaLote.SCREEN_RENDERERS['V05'] = function () {
           <div class="card" style="text-align: center; padding: 40px 20px;">
             <h3 style="font-size: 18px; font-weight: 800; color: var(--ink);">No hay pedidos pendientes de despacho</h3>
             <p style="font-size: 13.5px; color: var(--muted); margin: 8px auto 18px;">Levanta primero un pedido comercial en V04 para generar su orden de salida de almacén.</p>
-            <button class="btn-primary" onclick="window.CooperaLote.navigateTo('V04');">+ Crear pedido comercial</button>
+            <button class="btn-primary" data-action="navigate-to" data-target="V04">+ Crear pedido comercial</button>
           </div>
         `;
       }
@@ -615,8 +615,8 @@ CooperaLote.SCREEN_RENDERERS['V05'] = function () {
             </div>
 
             <div style="display: flex; justify-content: flex-end; gap: 10px;">
-              <button class="btn-secondary" onclick="window.CooperaLote.navigateTo('V03');">Volver a pedidos</button>
-              <button class="btn-primary" onclick="window.CooperaLote.confirmarDespachoComercial('${escapeHtml(ped.id)}');">
+              <button class="btn-secondary" data-action="navigate-to" data-target="V03">Volver a pedidos</button>
+              <button class="btn-primary" data-action="confirm-despacho" data-id="${escapeHtml(ped.id)}">
                 Confirmar Salida y Generar Remisión
               </button>
             </div>
@@ -635,7 +635,7 @@ CooperaLote.SCREEN_RENDERERS['V06'] = function () {
           <div class="card" style="text-align: center; padding: 40px 20px;">
             <h3 style="font-size: 18px; font-weight: 800; color: var(--ink);">No hay cobros pendientes</h3>
             <p style="font-size: 13.5px; color: var(--muted); margin: 8px auto 18px;">Todos los pedidos actuales se encuentran liquidados o no hay pedidos registrados.</p>
-            <button class="btn-primary" onclick="window.CooperaLote.navigateTo('V03');">Ver pedidos</button>
+            <button class="btn-primary" data-action="navigate-to" data-target="V03">Ver pedidos</button>
           </div>
         `;
       }
@@ -702,8 +702,8 @@ CooperaLote.SCREEN_RENDERERS['V06'] = function () {
             </div>
 
             <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line);">
-              <button class="btn-secondary" onclick="window.CooperaLote.navigateTo('V03');">Cancelar</button>
-              <button class="btn-primary" ${saldoPendiente <= 0 ? 'disabled' : ''} onclick="window.CooperaLote.registrarCobroComercial('${escapeHtml(ped.id)}');">
+              <button class="btn-secondary" data-action="navigate-to" data-target="V03">Cancelar</button>
+              <button class="btn-primary" ${saldoPendiente <= 0 ? 'disabled' : ''} data-action="register-payment" data-id="${escapeHtml(ped.id)}">
                 Confirmar y Acreditar Cobro
               </button>
             </div>

@@ -33,10 +33,10 @@ CooperaLote.SCREEN_RENDERERS['O01'] = function (variant) {
                 <p class="cockpit-subtitle">Corte al 06/Nov/2026 · Acopio, Lotes e Inventario en ${escapeHtml(store.organizacion.acopioUbicacion)}</p>
               </div>
               <div style="display: flex; gap: 10px;">
-                <button class="btn-primary" onclick="window.CooperaLote.navigateTo('O03');" style="background: linear-gradient(135deg, #F5A623 0%, #D97706 100%); color: #1C1304; font-weight: 800; border: none;">
+                <button class="btn-primary" data-action="navigate-to" data-target="O03" style="background: linear-gradient(135deg, #F5A623 0%, #D97706 100%); color: #1C1304; font-weight: 800; border: none;">
                   Recibir en báscula
                 </button>
-                <button class="btn-secondary" onclick="window.CooperaLote.navigateTo('O04');" style="background: rgba(255,255,255,0.15); color: #FFFFFF; border-color: rgba(255,255,255,0.25);">
+                <button class="btn-secondary" data-action="navigate-to" data-target="O04" style="background: rgba(255,255,255,0.15); color: #FFFFFF; border-color: rgba(255,255,255,0.25);">
                   Formar lote
                 </button>
               </div>
@@ -83,7 +83,7 @@ CooperaLote.SCREEN_RENDERERS['O01'] = function (variant) {
                     <div style="font-weight: 800; font-size: 14px; color: #92400E;">Báscula #02: ${pendientesCount} entrega(s) en cola esperando turno</div>
                     <div style="font-size: 12.5px; color: #78350F;">Requiere verificación de peso y lectura de humedad de refractómetro</div>
                   </div>
-                  <button class="btn-primary btn-sm" onclick="window.CooperaLote.navigateTo('O03');">Revisar pesaje</button>
+                  <button class="btn-primary btn-sm" data-action="navigate-to" data-target="O03">Revisar pesaje</button>
                 </div>
               ` : ''}
 
@@ -92,7 +92,7 @@ CooperaLote.SCREEN_RENDERERS['O01'] = function (variant) {
                   <div style="font-weight: 750; font-size: 14px; color: #0F3D30;">Lote LOT-2026-MAYA-001: Subir certificado de laboratorio</div>
                   <div style="font-size: 12.5px; color: #64748B;">Falta adjuntar resultado final de conteo polínico</div>
                 </div>
-                <button class="btn-secondary btn-sm" onclick="window.CooperaLote.navigateTo('O06');">Adjuntar</button>
+                <button class="btn-secondary btn-sm" data-action="navigate-to" data-target="O06">Adjuntar</button>
               </div>
             </div>
           </div>
@@ -101,7 +101,7 @@ CooperaLote.SCREEN_RENDERERS['O01'] = function (variant) {
           <div class="card p01-card-watermark">
             <div class="card-header">
               <h3 class="card-title">Lotes activos en almacén</h3>
-              <button class="btn-secondary btn-sm" onclick="window.CooperaLote.navigateTo('O04');">Ver detalle de lotes</button>
+              <button class="btn-secondary btn-sm" data-action="navigate-to" data-target="O04">Ver detalle de lotes</button>
             </div>
             <div class="table-container">
               <table class="data-table">
@@ -143,7 +143,7 @@ CooperaLote.SCREEN_RENDERERS['O02'] = function (variant) {
             <p style="color: var(--muted); font-size: 14px; margin: 8px auto 20px;">
               El padrón está vacío. Registra un productor para empezar a gestionar lotes, acopios y entregas.
             </p>
-            <button class="btn-primary" onclick="window.CooperaLote.openNewProductorModal();">+ Registrar productor</button>
+            <button class="btn-primary" data-action="open-new-productor">+ Registrar productor</button>
           </div>
         `;
       }
@@ -155,7 +155,7 @@ CooperaLote.SCREEN_RENDERERS['O02'] = function (variant) {
               <h2 style="font-size: 20px; font-weight: 800; color: var(--ink);">Padrón de productores</h2>
               <p style="font-size: 13.5px; color: var(--muted);">Registrar a alguien en el padrón no equivale a otorgarle acceso al sistema. Vincular acceso es una acción separada (sistema.md §2 y §6 O02).</p>
             </div>
-            <button class="btn-primary" onclick="window.CooperaLote.openNewProductorModal();">+ Registrar productor</button>
+            <button class="btn-primary" data-action="open-new-productor">+ Registrar productor</button>
           </div>
 
           <div class="card">
@@ -184,9 +184,9 @@ CooperaLote.SCREEN_RENDERERS['O02'] = function (variant) {
                         </span>
                       </td>
                       <td style="display: flex; gap: 6px;">
-                        <button class="btn-secondary btn-sm" onclick="window.CooperaLote.openProductorFichaModal('${prod.id}');">Ficha</button>
+                        <button class="btn-secondary btn-sm" data-action="open-productor-ficha" data-id="${prod.id}">Ficha</button>
                         ${!prod.accesoVinculado && prod.estado !== 'Cuenta vinculada' ? `
-                          <button class="btn-primary btn-sm" onclick="window.CooperaLote.openVincularProductorModal('${prod.id}');">Vincular acceso</button>
+                          <button class="btn-primary btn-sm" data-action="open-vincular-productor" data-id="${prod.id}">Vincular acceso</button>
                         ` : ''}
                       </td>
                     </tr>
@@ -236,7 +236,7 @@ CooperaLote.SCREEN_RENDERERS['O03'] = function (variant) {
                 <p style="font-size: 13.5px; margin: 0 auto 18px; max-width: 480px; line-height: 1.5;">
                   Cuando un productor envíe una entrega desde Mis entregas (P03), aparecerá en esta pestaña Por recibir con sus datos declarados.
                 </p>
-                <button class="btn-secondary btn-sm" onclick="window.CooperaLote.setRole('productor'); window.CooperaLote.navigateTo('P03');">
+                <button class="btn-secondary btn-sm" data-action="navigate-to" data-role="productor" data-target="P03">
                   Ir a Mis entregas (P03) para remitir una entrega
                 </button>
               </div>
@@ -271,7 +271,7 @@ CooperaLote.SCREEN_RENDERERS['O03'] = function (variant) {
                       </div>
                       <div>
                         <label class="form-label" for="basculaKg_${rec.id}">Peso recibido (kg) *</label>
-                        <input type="number" id="basculaKg_${rec.id}" class="form-control" value="${rec.kgDeclarados.toFixed(2)}" step="0.5" min="0" style="font-weight: 800; color: var(--jade-selva);" oninput="window.CooperaLote.onBasculaWeightChange('${rec.id}', ${rec.kgDeclarados}, this.value);" required>
+                        <input type="number" id="basculaKg_${rec.id}" class="form-control" value="${rec.kgDeclarados.toFixed(2)}" step="0.5" min="0" style="font-weight: 800; color: var(--jade-selva);" data-action="bascula-weight-change" data-id="${rec.id}" data-declared="${rec.kgDeclarados}" required>
                       </div>
                       <div>
                         <label class="form-label">Diferencia</label>
@@ -306,10 +306,10 @@ CooperaLote.SCREEN_RENDERERS['O03'] = function (variant) {
                     </div>
 
                     <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px;">
-                      <button type="button" class="btn-secondary btn-sm" onclick="window.CooperaLote.guardarBorradorOffline('Recepción provisional', 'Entrega ${escapeHtml(rec.id)} de ${escapeHtml(rec.productor)}');">
+                      <button type="button" class="btn-secondary btn-sm" data-action="save-draft" data-tipo="Recepción provisional" data-detalle="Entrega ${escapeHtml(rec.id)} de ${escapeHtml(rec.productor)}">
                         Guardar borrador
                       </button>
-                      <button class="btn-primary btn-sm" type="button" id="btnConfirmBascula_${rec.id}" onclick="window.CooperaLote.aceptarRecepcionBascula('${rec.id}', document.getElementById('basculaKg_${rec.id}').value, document.getElementById('motivoDiff_${rec.id}').value);">
+                      <button class="btn-primary btn-sm" type="button" id="btnConfirmBascula_${rec.id}" data-action="confirm-recepcion" data-id="${rec.id}" data-kg-field="basculaKg_${rec.id}" data-motivo-field="motivoDiff_${rec.id}">
                         <span id="btnTextBascula_${rec.id}">Confirmar recepción</span>
                       </button>
                     </div>
@@ -385,8 +385,8 @@ CooperaLote.SCREEN_RENDERERS['O04'] = function () {
               <p style="font-size: 13.5px; color: var(--muted);">Genealogía, aportaciones reales en báscula, movimientos y certificados asociados.</p>
             </div>
             <div style="display: flex; gap: 8px;">
-              <button class="btn-secondary btn-sm" onclick="window.CooperaLote.navigateTo('C01a');">${ICONS.link} Compartir QR</button>
-              <button class="btn-primary btn-sm" onclick="window.CooperaLote.navigateTo('O05');">Ver en Kardex</button>
+              <button class="btn-secondary btn-sm" data-action="navigate-to" data-target="C01a">${ICONS.link} Compartir QR</button>
+              <button class="btn-primary btn-sm" data-action="navigate-to" data-target="O05">Ver en Kardex</button>
             </div>
           </div>
 
@@ -399,7 +399,7 @@ CooperaLote.SCREEN_RENDERERS['O04'] = function () {
             ${recepciones.length === 0 ? `
               <div style="padding: 28px 18px; text-align: center; color: var(--muted);">
                 <p style="margin: 0 0 12px 0; font-size: 14px;">Aún no hay entregas pesadas en báscula para conformar este lote.</p>
-                <button class="btn-primary btn-sm" onclick="window.CooperaLote.navigateTo('O03');">Ir a báscula de recepción →</button>
+                <button class="btn-primary btn-sm" data-action="navigate-to" data-target="O03">Ir a báscula de recepción →</button>
               </div>
             ` : `
               <div class="table-container">
@@ -467,7 +467,7 @@ CooperaLote.SCREEN_RENDERERS['O05'] = function (variant) {
                 <h2 class="cockpit-title">Inventario y movimientos (Kardex)</h2>
                 <p class="cockpit-subtitle">Distingue existencia física real, comprometido en pedidos y disponible para venta.</p>
               </div>
-              <button class="btn-primary" onclick="window.CooperaLote.openAjusteModal();" style="background: linear-gradient(135deg, #F5A623 0%, #D97706 100%); color: #1C1304; font-weight: 800; border: none;">
+              <button class="btn-primary" data-action="open-adjust" style="background: linear-gradient(135deg, #F5A623 0%, #D97706 100%); color: #1C1304; font-weight: 800; border: none;">
                 Ajuste de inventario
               </button>
             </div>
@@ -560,7 +560,7 @@ CooperaLote.SCREEN_RENDERERS['O06'] = function () {
               <h2 style="font-size: 20px; font-weight: 800; color: var(--ink);">Evidencias y revisión documental</h2>
               <p style="font-size: 13.5px; color: var(--muted);">Revisado no significa certificación. Los archivos privados nunca se publican automáticamente por QR (sistema.md §6 O06).</p>
             </div>
-            <button class="btn-primary" onclick="window.CooperaLote.showToast('Selecciona tipo, fecha, archivo (JPG, PNG o PDF, máx. 10 MB) y registro vinculado.');">+ Adjuntar evidencia</button>
+            <button class="btn-primary" data-action="show-toast" data-message="Selecciona tipo, fecha, archivo (JPG, PNG o PDF, máx. 10 MB) y registro vinculado.">+ Adjuntar evidencia</button>
           </div>
 
           <div class="card">

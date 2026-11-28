@@ -127,7 +127,7 @@
 
       return `
         <div class="sidebar-nav-group ${isOpen ? 'is-open' : ''}" id="${group.id}">
-          <div class="sidebar-group-header" onclick="window.CooperaLote.toggleSidebarGroup('${group.id}');">
+          <div class="sidebar-group-header" data-action="toggle-sidebar-group" data-id="${group.id}">
             <div class="sidebar-group-left">
               <span class="sidebar-group-icon">${group.icon}</span>
               <span class="sidebar-group-title">${escapeHtml(group.title)}</span>
@@ -136,7 +136,7 @@
           </div>
           <div class="sidebar-group-items">
             ${group.items.map(item => `
-              <a class="sidebar-item-link ${item.id === appState.currentScreen ? 'active' : ''}" onclick="window.CooperaLote.navigateTo('${item.id}');">
+              <a class="sidebar-item-link ${item.id === appState.currentScreen ? 'active' : ''}" data-action="navigate-to" data-target="${item.id}">
                 <span>${escapeHtml(item.title)}</span>
               </a>
             `).join('')}
@@ -296,16 +296,16 @@
         actionLabel.textContent = 'Registrar Cosecha';
         actionHeader.textContent = 'Acciones de Producción';
         actionItems.innerHTML = `
-          <button type="button" class="drop-menu-item" onclick="window.CooperaLote.navigateTo('P02'); window.CooperaLote.toggleQuickActionDrop(false);">
+          <button type="button" class="drop-menu-item" data-action="navigate-to" data-target="P02" data-close="quick-action">
             ${ICONS.leaf}
             <span>Registrar nueva cosecha</span>
           </button>
-          <button type="button" class="drop-menu-item" onclick="window.CooperaLote.navigateTo('P03'); window.CooperaLote.toggleQuickActionDrop(false);">
+          <button type="button" class="drop-menu-item" data-action="navigate-to" data-target="P03" data-close="quick-action">
             ${ICONS.truck}
             <span>Preparar entrega a báscula</span>
           </button>
           <div style="border-top: 1px solid var(--cera-border); margin: 4px 0;"></div>
-          <button type="button" class="drop-menu-item" onclick="window.CooperaLote.navigateTo('P04'); window.CooperaLote.toggleQuickActionDrop(false);">
+          <button type="button" class="drop-menu-item" data-action="navigate-to" data-target="P04" data-close="quick-action">
             ${ICONS.document}
             <span>Ver comprobantes de entrega</span>
           </button>
@@ -314,16 +314,16 @@
         actionLabel.textContent = 'Recibir Entrega';
         actionHeader.textContent = 'Acciones de Acopio';
         actionItems.innerHTML = `
-          <button type="button" class="drop-menu-item" onclick="window.CooperaLote.navigateTo('O03'); window.CooperaLote.toggleQuickActionDrop(false);">
+          <button type="button" class="drop-menu-item" data-action="navigate-to" data-target="O03" data-close="quick-action">
             ${ICONS.scale}
             <span>Pesar y recibir lote en báscula</span>
           </button>
-          <button type="button" class="drop-menu-item" onclick="window.CooperaLote.navigateTo('O04'); window.CooperaLote.toggleQuickActionDrop(false);">
+          <button type="button" class="drop-menu-item" data-action="navigate-to" data-target="O04" data-close="quick-action">
             ${ICONS.package}
             <span>Formar lote de acopio</span>
           </button>
           <div style="border-top: 1px solid var(--cera-border); margin: 4px 0;"></div>
-          <button type="button" class="drop-menu-item" onclick="window.CooperaLote.navigateTo('O02'); window.CooperaLote.toggleQuickActionDrop(false);">
+          <button type="button" class="drop-menu-item" data-action="navigate-to" data-target="O02" data-close="quick-action">
             ${ICONS.users}
             <span>Ver padrón de apicultores</span>
           </button>
@@ -332,16 +332,16 @@
         actionLabel.textContent = 'Nuevo Pedido';
         actionHeader.textContent = 'Acciones Comerciales';
         actionItems.innerHTML = `
-          <button type="button" class="drop-menu-item" onclick="window.CooperaLote.navigateTo('V03'); window.CooperaLote.toggleQuickActionDrop(false);">
+          <button type="button" class="drop-menu-item" data-action="navigate-to" data-target="V03" data-close="quick-action">
             ${ICONS.briefcase}
             <span>Registrar contrato de venta</span>
           </button>
-          <button type="button" class="drop-menu-item" onclick="window.CooperaLote.navigateTo('V05'); window.CooperaLote.toggleQuickActionDrop(false);">
+          <button type="button" class="drop-menu-item" data-action="navigate-to" data-target="V05" data-close="quick-action">
             ${ICONS.package}
             <span>Consultar inventario disponible</span>
           </button>
           <div style="border-top: 1px solid var(--cera-border); margin: 4px 0;"></div>
-          <button type="button" class="drop-menu-item" onclick="window.CooperaLote.navigateTo('V02'); window.CooperaLote.toggleQuickActionDrop(false);">
+          <button type="button" class="drop-menu-item" data-action="navigate-to" data-target="V02" data-close="quick-action">
             ${ICONS.users}
             <span>Directorio de compradores</span>
           </button>
@@ -350,7 +350,7 @@
         actionLabel.textContent = 'Acción Rápida';
         actionHeader.textContent = 'Acciones directas';
         actionItems.innerHTML = `
-          <button type="button" class="drop-menu-item" onclick="window.CooperaLote.navigateTo('A02'); window.CooperaLote.toggleQuickActionDrop(false);">
+          <button type="button" class="drop-menu-item" data-action="navigate-to" data-target="A02" data-close="quick-action">
             ${ICONS.building}
             <span>Mis espacios de trabajo</span>
           </button>
@@ -454,10 +454,6 @@
   }
 
   function init() {
-    document.getElementById('btnToggleSidebar')?.addEventListener('click', () => {
-      document.getElementById('appSidebar')?.classList.toggle('mobile-open');
-    });
-
     /**
      * La burbuja de BeeLin es fija en la esquina inferior derecha y se superpone
      * a los botones de accion de los formularios. Cuando el usuario empieza a
@@ -483,85 +479,9 @@
       }
     });
 
-    // Delegación declarativa de eventos (data-action) y manejo global de UI
-    document.addEventListener('click', (e) => {
-      const actionEl = e.target.closest('[data-action]');
-      if (actionEl) {
-        const action = actionEl.getAttribute('data-action');
-        if (action === 'navigate') {
-          const target = actionEl.getAttribute('data-target');
-          if (target) navigateTo(target);
-        } else if (action === 'switch-role') {
-          const role = actionEl.getAttribute('data-role');
-          const target = actionEl.getAttribute('data-target');
-          if (role) setRole(role);
-          if (target) navigateTo(target);
-        } else if (action === 'open-guide') {
-          const tab = actionEl.getAttribute('data-tab') || 'productor';
-          CooperaLote.openApicolaGuideModal?.(tab);
-        } else if (action === 'open-beelin-help') {
-          CooperaLote.openBeelinHelp?.();
-        } else if (action === 'toggle-sidebar') {
-          document.getElementById('appSidebar')?.classList.toggle('mobile-open');
-        } else if (action === 'stepper-adjust') {
-          const inputId = actionEl.getAttribute('data-input');
-          const delta = parseFloat(actionEl.getAttribute('data-delta')) || 0;
-          if (inputId) CooperaLote.adjustStepper?.(inputId, delta);
-        } else if (action === 'stepper-set') {
-          const inputId = actionEl.getAttribute('data-input');
-          const val = parseFloat(actionEl.getAttribute('data-val')) || 0;
-          if (inputId) CooperaLote.setStepperVal?.(inputId, val);
-        }
-      }
-
-      const spaceCard = document.querySelector('.sidebar-space-card');
-      const spaceDropdown = document.getElementById('navbarSpaceDropdown');
-      if (spaceCard && !spaceCard.contains(e.target)) {
-        spaceDropdown?.classList.remove('is-open');
-      }
-
-      const userWrapper = document.querySelector('.navbar-user-wrapper');
-      const userDropdown = document.getElementById('navbarUserDropdown');
-      if (userWrapper && !userWrapper.contains(e.target)) {
-        userDropdown?.classList.remove('is-open');
-      }
-
-      const quickDrop = document.getElementById('quickActionDropContainer');
-      const quickMenu = document.getElementById('quickActionDropMenu');
-      if (quickDrop && !quickDrop.contains(e.target)) {
-        quickMenu?.classList.remove('is-open');
-        quickDrop.classList.remove('is-open');
-      }
-
-      const p01Drop = document.getElementById('p01ActionDropContainer');
-      const p01Menu = document.getElementById('p01ActionDropMenu');
-      if (p01Drop && !p01Drop.contains(e.target)) {
-        p01Menu?.classList.remove('is-open');
-        p01Drop.classList.remove('is-open');
-      }
-
-      const filterDrop = document.getElementById('filterFlorDropContainer');
-      const filterMenu = document.getElementById('filterFlorDropMenu');
-      if (filterDrop && !filterDrop.contains(e.target)) {
-        filterMenu?.classList.remove('is-open');
-        filterDrop.classList.remove('is-open');
-      }
-    });
-
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        closeModal();
-        toggleMobileSheet(false);
-        document.getElementById('navbarSpaceDropdown')?.classList.remove('is-open');
-        document.getElementById('navbarUserDropdown')?.classList.remove('is-open');
-        document.getElementById('quickActionDropMenu')?.classList.remove('is-open');
-        document.getElementById('quickActionDropContainer')?.classList.remove('is-open');
-        document.getElementById('p01ActionDropMenu')?.classList.remove('is-open');
-        document.getElementById('p01ActionDropContainer')?.classList.remove('is-open');
-        document.getElementById('filterFlorDropMenu')?.classList.remove('is-open');
-        document.getElementById('filterFlorDropContainer')?.classList.remove('is-open');
-      }
-    });
+    // Los eventos de la interfaz se atienden por delegacion en
+    // src/app/delegation.js: un solo escucha por tipo de evento y un contrato
+    // de acciones declarado en data-action.
 
     // Leer parámetros de URL si existen y garantizar inicio ordenado en A01
     try {

@@ -20,6 +20,7 @@ import {
 } from '../data/seed.js';
 import * as dominio from '../domain/index.js';
 import * as registro from './registry.js';
+import './delegation.js';
 
 const CooperaLote = (window.CooperaLote = window.CooperaLote || {});
 

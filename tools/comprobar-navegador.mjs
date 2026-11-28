@@ -178,7 +178,7 @@ try {
   await pagina.waitForTimeout(300);
   await pagina.fill('#v04Unidades', '40');
   await pagina.fill('#v04PrecioUnit', '90');
-  await pagina.click('button[onclick*="submitNuevoPedidoComercial"]');
+  await pagina.click('button[data-action="new-pedido"]');
   await pagina.waitForTimeout(400);
   registrar(
     (await pagina.locator('body').textContent()).includes('PED-0001'),
@@ -187,7 +187,7 @@ try {
 
   await pagina.evaluate(() => window.CooperaLote.navigateTo('V05'));
   await pagina.waitForTimeout(300);
-  const botonesDespacho = pagina.locator('button[onclick*="confirmarDespachoComercial"]');
+  const botonesDespacho = pagina.locator('button[data-action="confirm-despacho"]');
   if ((await botonesDespacho.count()) > 0) {
     await botonesDespacho.first().click();
     await pagina.waitForTimeout(400);
@@ -199,7 +199,7 @@ try {
 
   await pagina.evaluate(() => window.CooperaLote.navigateTo('V06'));
   await pagina.waitForTimeout(300);
-  const botonesCobro = pagina.locator('button[onclick*="registrarCobroComercial"]');
+  const botonesCobro = pagina.locator('button[data-action="register-payment"]');
   if ((await botonesCobro.count()) > 0) {
     await pagina.fill('#v06ImporteInput', '1800');
     await botonesCobro.first().click();

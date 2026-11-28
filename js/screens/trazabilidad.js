@@ -81,11 +81,11 @@
 
             <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); flex-wrap: wrap; gap: 10px;">
               ${isActivo ? `
-                <button class="btn-danger btn-sm" onclick="window.CooperaLote.toggleLotePublicacionQr(false);">Retirar publicación</button>
+                <button class="btn-danger btn-sm" data-action="toggle-lote-publicacion" data-publicar="false">Retirar publicación</button>
               ` : `
-                <button class="btn-primary btn-sm" onclick="window.CooperaLote.toggleLotePublicacionQr(true);">Publicar información</button>
+                <button class="btn-primary btn-sm" data-action="toggle-lote-publicacion" data-publicar="true">Publicar información</button>
               `}
-              <button class="btn-primary btn-sm" onclick="window.CooperaLote.showToast('Enlace público copiado al portapapeles');">
+              <button class="btn-primary btn-sm" data-action="show-toast" data-message="Enlace público copiado al portapapeles">
                 ${ICONS.clipboard} Copiar enlace
               </button>
             </div>
@@ -151,7 +151,7 @@
             </div>
 
             <div style="margin-top: 16px; display: flex; justify-content: flex-end;">
-              <button class="btn-secondary btn-sm" onclick="window.CooperaLote.navigateTo('C01b');">
+              <button class="btn-secondary btn-sm" data-action="navigate-to" data-target="C01b">
                 Abrir vista pública de visitante (C01b) →
               </button>
             </div>
@@ -183,7 +183,7 @@
             </svg>
             <span>CooperaLote</span>
           </div>
-          <button class="btn-secondary btn-sm" onclick="window.CooperaLote.navigateTo('A01');">
+          <button class="btn-secondary btn-sm" data-action="navigate-to" data-target="A01">
             Acceso a la plataforma
           </button>
         </header>
@@ -196,7 +196,7 @@
               <p style="font-size: 14px; color: #52635D; margin: 0 auto 20px; line-height: 1.5;">
                 La organización retiró la publicación pública de este lote. La consulta retirada no revela datos del lote ni abre navegación privada.
               </p>
-              <button type="button" class="btn-secondary btn-sm" onclick="window.CooperaLote.navigateTo('A01');">
+              <button type="button" class="btn-secondary btn-sm" data-action="navigate-to" data-target="A01">
                 Acerca de CooperaLote
               </button>
             </div>
@@ -272,7 +272,7 @@
             <p style="font-size: 13.5px; color: var(--muted);">Guardado en este dispositivo; todavía no afecta tus saldos confirmados hasta revisar y enviar.</p>
           </div>
           ${queue.length > 0 ? `
-            <button class="btn-primary" onclick="window.CooperaLote.syncAllOfflineQueue();">
+            <button class="btn-primary" data-action="sync-all-offline">
               Revisar y enviar todos (${queue.length})
             </button>
           ` : ''}
@@ -285,7 +285,7 @@
               <p style="font-size: 13.5px; color: var(--muted); max-width: 480px; margin: 0 auto 20px; line-height: 1.5;">
                 Cuando guardes un borrador sin conexión en Producción (P02) o Recepción (O03), se conservará aquí con referencia temporal sin sumar a tus saldos hasta que lo confirmes.
               </p>
-              <button class="btn-secondary btn-sm" onclick="window.CooperaLote.navigateTo('P01');">
+              <button class="btn-secondary btn-sm" data-action="navigate-to" data-target="P01">
                 Volver a Mi resumen
               </button>
             </div>
@@ -315,7 +315,7 @@
                       <td style="font-size: 12.5px; color: var(--muted);">${escapeHtml(item.hora)}</td>
                       <td><span class="badge badge-warning">${escapeHtml(item.estado)}</span></td>
                       <td>
-                        <button class="btn-primary btn-sm" onclick="window.CooperaLote.syncOfflineRecord('${item.id}');">
+                        <button class="btn-primary btn-sm" data-action="sync-offline-record" data-id="${item.id}">
                           Revisar y confirmar
                         </button>
                       </td>
@@ -349,8 +349,8 @@
             <p style="font-size: 13.5px; color: var(--muted);">Separa volúmenes físicos (entradas, salidas y existencias) de pedidos e importes cobrados (sistema.md §6 C03).</p>
           </div>
           <div style="display: flex; gap: 8px;">
-            <button class="btn-secondary btn-sm" onclick="window.CooperaLote.showToast('Descargando reporte CSV...');">Descargar CSV</button>
-            <button class="btn-primary btn-sm" onclick="window.CooperaLote.showToast('Descargando reporte PDF...');">Descargar PDF</button>
+            <button class="btn-secondary btn-sm" data-action="show-toast" data-message="Descargando reporte CSV...">Descargar CSV</button>
+            <button class="btn-primary btn-sm" data-action="show-toast" data-message="Descargando reporte PDF...">Descargar PDF</button>
           </div>
         </div>
 
