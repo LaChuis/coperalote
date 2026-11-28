@@ -148,124 +148,47 @@
   }
 
   // ==========================================
-  // BEELIN: MASCOTA Y ASISTENTE 2D ESTILO ANIME
+  // BEELIN: MASCOTA Y ASISTENTE 2D OFICIAL (SPRITES)
   // ==========================================
 
-  function renderBeelinSvg(pose = 'waving', size = 64) {
-    const isTeaching = pose === 'teaching';
-    const isHappy = pose === 'happy';
+  const BEELIN_SPRITES = {
+    waving: 'mockups/imgs/beelin/beelin-waving.png',
+    pointing: 'mockups/imgs/beelin/beelin-pointing.png',
+    teaching: 'mockups/imgs/beelin/beelin-pointing.png',
+    sign: 'mockups/imgs/beelin/beelin-sign.png',
+    ticket: 'mockups/imgs/beelin/beelin-sign.png',
+    flying: 'mockups/imgs/beelin/beelin-flying.png',
+    happy: 'mockups/imgs/beelin/beelin-flying.png',
+    asking: 'mockups/imgs/beelin/beelin-asking.png',
+    thanks: 'mockups/imgs/beelin/beelin-asking.png',
+    thumbsup: 'mockups/imgs/beelin/beelin-thumbsup.png',
+    success: 'mockups/imgs/beelin/beelin-thumbsup.png',
+    worried: 'mockups/imgs/beelin/beelin-worried.png',
+    alert: 'mockups/imgs/beelin/beelin-worried.png',
+    warning: 'mockups/imgs/beelin/beelin-worried.png'
+  };
 
+  function renderBeelinAvatar(pose = 'waving', size = 64) {
+    const src = BEELIN_SPRITES[pose] || BEELIN_SPRITES.waving;
     return `
-      <svg viewBox="0 0 120 120" width="${size}" height="${size}" fill="none" xmlns="http://www.w3.org/2000/svg" class="beelin-svg ${isHappy ? 'is-happy' : ''}">
-        <defs>
-          <linearGradient id="beeBodyGrad_${size}" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#FFD54F"/>
-            <stop offset="100%" stop-color="#FFA000"/>
-          </linearGradient>
-          <linearGradient id="beeWingGrad_${size}" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#E0F2FE" stop-opacity="0.85"/>
-            <stop offset="100%" stop-color="#BAE6FD" stop-opacity="0.45"/>
-          </linearGradient>
-          <radialGradient id="beeCheekGrad_${size}" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#FF8A80" stop-opacity="0.7"/>
-            <stop offset="100%" stop-color="#FF8A80" stop-opacity="0"/>
-          </radialGradient>
-        </defs>
-
-        <!-- Alas traseras animadas con aleteo suave -->
-        <g class="beelin-wings">
-          <path class="wing-left" d="M48 42 C30 18 12 28 20 48 C24 58 38 56 46 48 Z" fill="url(#beeWingGrad_${size})" stroke="#93C5FD" stroke-width="1.6" stroke-linecap="round"/>
-          <path class="wing-right" d="M72 42 C90 18 108 28 100 48 C96 58 82 56 74 48 Z" fill="url(#beeWingGrad_${size})" stroke="#93C5FD" stroke-width="1.6" stroke-linecap="round"/>
-          <path d="M26 40 Q38 42 46 48" stroke="#FFFFFF" stroke-width="1.2" stroke-opacity="0.8" stroke-linecap="round" fill="none"/>
-          <path d="M94 40 Q82 42 74 48" stroke="#FFFFFF" stroke-width="1.2" stroke-opacity="0.8" stroke-linecap="round" fill="none"/>
-        </g>
-
-        <!-- Cuerpo esponjoso de abeja -->
-        <g class="beelin-body">
-          <ellipse cx="60" cy="72" rx="26" ry="28" fill="url(#beeBodyGrad_${size})"/>
-          <!-- Rayas características en Jade Selva oscuro -->
-          <path d="M37 66 Q60 74 83 66 C84 72 82 78 80 82 Q60 88 40 82 C38 78 36 72 37 66 Z" fill="#0F3D30"/>
-          <path d="M43 86 Q60 92 77 86 C74 92 68 97 60 98 C52 97 46 92 43 86 Z" fill="#0F3D30"/>
-          <!-- Aguijoncito tierno y redondeado -->
-          <path d="M58 98 Q60 103 62 98 Z" fill="#0F3D30"/>
-        </g>
-
-        <!-- Cabeza y rostro anime estilo chibi -->
-        <g class="beelin-head">
-          <circle cx="60" cy="46" r="24" fill="url(#beeBodyGrad_${size})"/>
-
-          <!-- Antenitas curvas con bolitas doradas -->
-          <path d="M52 24 Q44 14 42 16" stroke="#0F3D30" stroke-width="2.6" stroke-linecap="round" fill="none"/>
-          <circle cx="41" cy="17" r="3.6" fill="#FFA000" stroke="#0F3D30" stroke-width="1.2"/>
-          
-          <path d="M68 24 Q76 14 78 16" stroke="#0F3D30" stroke-width="2.6" stroke-linecap="round" fill="none"/>
-          <circle cx="79" cy="17" r="3.6" fill="#FFA000" stroke="#0F3D30" stroke-width="1.2"/>
-
-          <!-- Florcita de adorno en la antenita (estilo anime cute) -->
-          <g transform="translate(74, 20) scale(0.7)">
-            <circle cx="0" cy="-4" r="3.2" fill="#FFFFFF"/>
-            <circle cx="4" cy="0" r="3.2" fill="#FFFFFF"/>
-            <circle cx="0" cy="4" r="3.2" fill="#FFFFFF"/>
-            <circle cx="-4" cy="0" r="3.2" fill="#FFFFFF"/>
-            <circle cx="0" cy="0" r="2.8" fill="#FFA000"/>
-          </g>
-
-          <!-- Ojos Grandes Estilo Anime -->
-          ${isHappy ? `
-            <path d="M46 45 Q51 39 56 45" stroke="#0F3D30" stroke-width="2.6" stroke-linecap="round" fill="none"/>
-            <path d="M64 45 Q69 39 74 45" stroke="#0F3D30" stroke-width="2.6" stroke-linecap="round" fill="none"/>
-          ` : `
-            <ellipse cx="51" cy="44" rx="4.8" ry="6.6" fill="#1A2E26"/>
-            <circle cx="49.5" cy="41.5" r="2.2" fill="#FFFFFF"/>
-            <circle cx="52.5" cy="47" r="1.1" fill="#FFFFFF"/>
-            <path d="M46 39 Q51 36.8 56 39" stroke="#0F3D30" stroke-width="2" stroke-linecap="round" fill="none"/>
-
-            <ellipse cx="69" cy="44" rx="4.8" ry="6.6" fill="#1A2E26"/>
-            <circle cx="67.5" cy="41.5" r="2.2" fill="#FFFFFF"/>
-            <circle cx="70.5" cy="47" r="1.1" fill="#FFFFFF"/>
-            <path d="M64 39 Q69 36.8 74 39" stroke="#0F3D30" stroke-width="2" stroke-linecap="round" fill="none"/>
-          `}
-
-          <!-- Mejillas sonrojadas anime (Blush suave) -->
-          <ellipse cx="44" cy="51" rx="5" ry="3.2" fill="url(#beeCheekGrad_${size})"/>
-          <ellipse cx="76" cy="51" rx="5" ry="3.2" fill="url(#beeCheekGrad_${size})"/>
-
-          <!-- Sonrisa Feliz y Lengüita -->
-          <path d="M55 51 Q60 56.5 65 51" stroke="#0F3D30" stroke-width="2" stroke-linecap="round" fill="none"/>
-          <path d="M57.5 52.5 Q60 56 62.5 52.5" fill="#FF5252"/>
-        </g>
-
-        <!-- Manitas tiernas y accesorios según pose -->
-        <g class="beelin-hands">
-          <circle cx="36" cy="68" r="4.6" fill="#FFA000" stroke="#0F3D30" stroke-width="1.3"/>
-          
-          ${isTeaching ? `
-            <g class="beelin-teaching-arm">
-              <line x1="82" y1="62" x2="98" y2="44" stroke="#8D5B00" stroke-width="2.6" stroke-linecap="round"/>
-              <ellipse cx="98" cy="44" rx="4" ry="5" fill="#FFA000" stroke="#0F3D30" stroke-width="1.2"/>
-              <circle cx="82" cy="62" r="4.6" fill="#FFA000" stroke="#0F3D30" stroke-width="1.3"/>
-            </g>
-          ` : `
-            <g class="beelin-waving-hand">
-              <circle cx="84" cy="60" r="4.6" fill="#FFA000" stroke="#0F3D30" stroke-width="1.3"/>
-              <path d="M88 53 L91 49 M93 57 L97 56" stroke="#FFA000" stroke-width="1.8" stroke-linecap="round"/>
-            </g>
-          `}
-        </g>
-      </svg>
+      <div class="beelin-avatar-frame beelin-pose-${escapeHtml(pose)}" style="display:inline-flex; align-items:center; justify-content:center; height:${size}px;">
+        <img src="${src}" alt="BeeLin - Asistente Apícola (${escapeHtml(pose)})" class="beelin-sprite-img" style="height:${size}px; width:auto; max-height:100%; object-fit:contain; filter:drop-shadow(0 4px 8px rgba(15, 61, 48, 0.16));" draggable="false" />
+      </div>
     `;
   }
+  const renderBeelinSvg = renderBeelinAvatar;
 
   function openApicolaGuideModal(activeTab = 'productor') {
     const icons = CooperaLote.ICONS || {};
     const renderGuideContent = (tab) => {
+      const guidePose = tab === 'productor' ? 'pointing' : tab === 'acopio' ? 'sign' : 'thumbsup';
       const beelinHeaderHtml = `
         <div class="beelin-guide-header">
           <div class="beelin-modal-avatar">
-            ${renderBeelinSvg('teaching', 76)}
+            ${renderBeelinAvatar(guidePose, 88)}
           </div>
           <div class="beelin-speech-cloud">
-            <div class="beelin-cloud-name">BeeLin · Tu Asistente Apícola 2D</div>
+            <div class="beelin-cloud-name">BeeLin · Tu Asistente Apícola</div>
             <p class="beelin-cloud-text">
               "¡Hola! Te voy a explicar paso a paso cómo funciona CooperaLote para que tu miel esté protegida y bien cobrada. Toca una pestaña para ver qué se hace en cada etapa:"
             </p>
@@ -508,6 +431,7 @@
   // Base de Conocimiento de Pasos Contextuales de BeeLin
   const BEELIN_CONTEXT_HELP = {
     'A01': {
+      pose: 'waving',
       bubble: '¡Hola! Soy BeeLin 🐝 Entra con tu correo o toca un perfil demo abajo para probar.',
       title: 'Acceso a CooperaLote',
       steps: [
@@ -520,6 +444,7 @@
       actionRole: 'productor'
     },
     'A02': {
+      pose: 'pointing',
       bubble: '¡Elige tu espacio! Toca "Mi producción" si vas a registrar miel de tus colmenas.',
       title: 'Tus Espacios de Trabajo',
       steps: [
@@ -532,6 +457,7 @@
       actionRole: 'productor'
     },
     'P01': {
+      pose: 'flying',
       bubble: '¡Aquí está tu miel! Mira tu número grande: esos son tus kilos listos.',
       title: 'Tu Resumen de Miel en Apiario',
       steps: [
@@ -543,6 +469,7 @@
       actionScreen: 'P02'
     },
     'P02': {
+      pose: 'sign',
       bubble: '¿Tienes guantes puestos? Usa los botones grandes +25kg o +50kg para no batallar.',
       title: 'Cómo anotar tu cosecha',
       steps: [
@@ -554,6 +481,7 @@
       actionScreen: 'P01'
     },
     'P03': {
+      pose: 'sign',
       bubble: 'Genera tu nota con folio antes de subir los tambos a la camioneta.',
       title: 'Preparar tu viaje a la báscula',
       steps: [
@@ -566,6 +494,7 @@
       actionRole: 'organizacion'
     },
     'P04': {
+      pose: 'thumbsup',
       bubble: 'Aquí guardas todos tus recibos de báscula sellados por la cooperativa.',
       title: 'Tus comprobantes oficiales',
       steps: [
@@ -577,6 +506,7 @@
       actionScreen: 'P01'
     },
     'O01': {
+      pose: 'pointing',
       bubble: 'Este es el centro de acopio. Aquí controlamos los kilos que entran y salen de la bodega.',
       title: 'Panel del Centro de Acopio',
       steps: [
@@ -588,6 +518,7 @@
       actionScreen: 'O03'
     },
     'O03': {
+      pose: 'sign',
       bubble: 'En la báscula pesamos el tambo y medimos que la humedad sea menor a 19.5%.',
       title: 'Báscula y Refractómetro en Acopio',
       steps: [
@@ -599,6 +530,7 @@
       actionScreen: 'O04'
     },
     'O04': {
+      pose: 'pointing',
       bubble: 'Aquí agrupamos la miel de varios apicultores para armar lotes de exportación.',
       title: 'Formación de Lotes Certificados',
       steps: [
@@ -611,6 +543,7 @@
       actionRole: 'comercial'
     },
     'O02': {
+      pose: 'waving',
       bubble: 'Este es el padrón de socios apicultores con sus aportaciones y apiarios.',
       title: 'Directorio de Productores Apícolas',
       steps: [
@@ -622,6 +555,7 @@
       actionScreen: 'O03'
     },
     'V01': {
+      pose: 'flying',
       bubble: 'Aquí se gestionan los pedidos y contratos con compradores de Europa y México.',
       title: 'Comercialización y Ventas',
       steps: [
@@ -633,6 +567,7 @@
       actionScreen: 'C01b'
     },
     'V02': {
+      pose: 'pointing',
       bubble: 'Aquí está la cartera de empresas envasadoras y clientes comerciales.',
       title: 'Directorio de Compradores',
       steps: [
@@ -644,6 +579,7 @@
       actionScreen: 'V03'
     },
     'V03': {
+      pose: 'sign',
       bubble: 'Formaliza pedidos de compra con precio por kilo y fecha de embarque pactada.',
       title: 'Contratos de Compraventa',
       steps: [
@@ -655,6 +591,7 @@
       actionScreen: 'V05'
     },
     'V04': {
+      pose: 'pointing',
       bubble: 'Supervisa las rutas de embarque marítimo y terrestre hacia destino.',
       title: 'Rutas de Exportación y Despacho',
       steps: [
@@ -666,6 +603,7 @@
       actionScreen: 'V01'
     },
     'V05': {
+      pose: 'pointing',
       bubble: 'Catálogo de miel en bodega lista para asignar a nuevos compradores.',
       title: 'Inventario de Lotes Disponibles',
       steps: [
@@ -677,6 +615,7 @@
       actionScreen: 'V03'
     },
     'C01': {
+      pose: 'sign',
       bubble: 'Esta es la página pública donde el cliente escanea el QR de su frasco.',
       title: 'Portal Público de Trazabilidad',
       steps: [
@@ -688,6 +627,7 @@
       actionScreen: 'C01b'
     },
     'C01b': {
+      pose: 'thumbsup',
       bubble: '¡Mira el frasco final! Cualquier cliente en el mundo puede ver tu nombre con el QR.',
       title: 'Trazabilidad Pública para el Consumidor',
       steps: [
@@ -700,6 +640,7 @@
       actionRole: 'productor'
     },
     'G01': {
+      pose: 'pointing',
       bubble: 'Configuración general de la cooperativa, normas sanitarias y parámetros.',
       title: 'Gestión y Configuración del Espacio',
       steps: [
@@ -711,6 +652,7 @@
       actionScreen: 'G02'
     },
     'G02': {
+      pose: 'worried',
       bubble: 'Aquí se gestionan los integrantes de la cooperativa y sus permisos de acceso.',
       title: 'Directorio de Personal y Permisos',
       steps: [
@@ -727,6 +669,7 @@
   function openBeelinHelp(screenCode) {
     const currentScreen = screenCode || (CooperaLote.appState?.currentScreen || 'P01');
     const helpData = BEELIN_CONTEXT_HELP[currentScreen] || BEELIN_CONTEXT_HELP['P01'];
+    const pose = helpData.pose || 'pointing';
 
     openModal({
       title: `BeeLin te ayuda: ${helpData.title}`,
@@ -734,7 +677,7 @@
       contentHtml: `
         <div style="display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap;">
           <div style="text-align: center; flex-shrink: 0; margin: 0 auto;">
-            ${renderBeelinSvg('teaching', 105)}
+            ${renderBeelinAvatar(pose, 115)}
             <div style="font-size: 14px; font-weight: 800; color: #0F3D30; margin-top: 6px;">BeeLin</div>
             <div style="font-size: 11.5px; color: #E08700; font-weight: 700;">Asistente Apícola</div>
           </div>
@@ -785,6 +728,7 @@
     const bubble = document.getElementById('beelinSpeechBubble');
     const container = document.getElementById('beelinAvatarContainer');
     const helpData = BEELIN_CONTEXT_HELP[screenCode] || BEELIN_CONTEXT_HELP['P01'];
+    const pose = helpData?.pose || 'waving';
 
     if (bubbleText && helpData) {
       bubbleText.textContent = helpData.bubble;
@@ -792,8 +736,8 @@
     if (bubble) {
       bubble.style.display = 'block';
     }
-    if (container && !container.innerHTML.trim()) {
-      container.innerHTML = renderBeelinSvg('waving', 60);
+    if (container) {
+      container.innerHTML = renderBeelinAvatar(pose, 64);
     }
   }
 
@@ -1288,7 +1232,8 @@
   CooperaLote.onBasculaWeightChange = onBasculaWeightChange;
   CooperaLote.toggleSpaceDropdown = toggleSpaceDropdown;
   CooperaLote.switchWorkspace = switchWorkspace;
-  CooperaLote.renderBeelinSvg = renderBeelinSvg;
+  CooperaLote.renderBeelinAvatar = renderBeelinAvatar;
+  CooperaLote.renderBeelinSvg = renderBeelinAvatar;
   CooperaLote.openBeelinHelp = openBeelinHelp;
   CooperaLote.toggleBeelinAssistant = toggleBeelinAssistant;
   CooperaLote.updateBeelinContext = updateBeelinContext;

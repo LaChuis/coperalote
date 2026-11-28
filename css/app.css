@@ -3948,8 +3948,8 @@ body.view-workspace .stage-view-wrapper {
 .beelin-avatar-btn {
   pointer-events: auto;
   position: relative;
-  width: 72px;
-  height: 72px;
+  width: 76px;
+  height: 76px;
   border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, #FFFDF5 0%, #FEF3C7 60%, #FDE68A 100%);
   border: 2.5px solid #E5C365;
@@ -3973,16 +3973,30 @@ body.view-workspace .stage-view-wrapper {
 }
 
 .beelin-avatar-container {
-  width: 62px;
-  height: 62px;
+  width: 68px;
+  height: 68px;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: visible;
 }
 
-.beelin-svg {
-  filter: drop-shadow(0 2px 4px rgba(15, 61, 48, 0.15));
+.beelin-avatar-frame {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.beelin-sprite-img {
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.beelin-avatar-btn:hover .beelin-sprite-img {
+  transform: scale(1.08);
 }
 
 .beelin-ping-badge {
@@ -4183,65 +4197,32 @@ body.view-workspace .stage-view-wrapper {
   }
 }
 
-.beelin-wings .wing-left {
-  transform-origin: 48px 48px;
-  animation: beelinWingLeft 0.16s ease-in-out infinite alternate;
+.beelin-pose-waving .beelin-sprite-img {
+  animation: beelinWaveGentle 2.4s ease-in-out infinite;
 }
 
-.beelin-wings .wing-right {
-  transform-origin: 72px 48px;
-  animation: beelinWingRight 0.16s ease-in-out infinite alternate;
-}
-
-@keyframes beelinWingLeft {
-  0% {
-    transform: rotate(0deg) scaleY(1);
-  }
-  100% {
-    transform: rotate(-18deg) scaleY(0.82);
-  }
-}
-
-@keyframes beelinWingRight {
-  0% {
-    transform: rotate(0deg) scaleY(1);
-  }
-  100% {
-    transform: rotate(18deg) scaleY(0.82);
-  }
-}
-
-.beelin-waving-hand {
-  transform-origin: 84px 60px;
-  animation: beelinWaveHand 1.6s ease-in-out infinite;
-}
-
-@keyframes beelinWaveHand {
+@keyframes beelinWaveGentle {
   0%, 100% {
     transform: rotate(0deg);
   }
   25% {
-    transform: rotate(14deg) translateY(-2px);
-  }
-  50% {
-    transform: rotate(-10deg) translateY(1px);
+    transform: rotate(2deg) translateY(-2px);
   }
   75% {
-    transform: rotate(12deg) translateY(-2px);
+    transform: rotate(-2deg) translateY(1px);
   }
 }
 
-.beelin-teaching-arm {
-  transform-origin: 82px 62px;
-  animation: beelinTeachArm 2.2s ease-in-out infinite alternate;
+.beelin-pose-flying .beelin-sprite-img {
+  animation: beelinFloatHover 2s ease-in-out infinite alternate;
 }
 
-@keyframes beelinTeachArm {
+@keyframes beelinFloatHover {
   0% {
-    transform: rotate(0deg);
+    transform: translateY(0px) rotate(-1deg);
   }
   100% {
-    transform: rotate(-8deg);
+    transform: translateY(-4px) rotate(2deg);
   }
 }
 
