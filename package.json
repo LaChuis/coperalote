@@ -13,6 +13,8 @@
     "test:nucleo": "node --test \"tests/*.test.js\"",
     "test:watch": "node --test --watch \"tests/**/*.test.js\"",
     "comprobar": "node tools/comprobar-navegador.mjs",
+    "auditar-css": "node tools/auditar-css.mjs",
+    "purgar-css": "node tools/purgar-css.mjs",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",

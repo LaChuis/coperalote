@@ -39,12 +39,30 @@ src/
               y operations/ (una operacion por archivo).
   data/       Persistencia: puerto (repository), adaptador, esquema, migraciones,
               escenarios de arranque.
-  app/        Presentacion y navegacion: registro unico de pantallas.
+  app/        Presentacion y navegacion: registro unico de pantallas, contrato
+              de acciones y mecanismo de delegacion de eventos.
   assistant/  (en construccion) Motor de intenciones conversacional.
 js/           Nucleo legado en scripts clasicos, en transicion hacia src/.
 tests/        Pruebas con node:test (sin dependencias).
-tools/        Utilerias de Node (servidor estatico de desarrollo).
+tools/        Utilerias de Node (servidor, auditoria de CSS, comprobacion en
+              navegador, migracion de la delegacion).
 ```
+
+### La interfaz se declara, no se programa en linea
+
+La aplicacion no usa `onclick="window.CooperaLote..."`. Cada control declara que
+hace con `data-action` y sus datos con `data-*`:
+
+```html
+<button class="btn-primary" data-action="navigate-to" data-target="P02">
+```
+
+Un solo escucha por tipo de evento atiende toda la interfaz
+(`src/app/delegation.js`). El **contrato** —que es, la lista completa de todo lo
+que el usuario puede provocar— vive aparte, en `src/app/acciones.js`, para poder
+verificarse sin navegador. `tests/delegacion.test.js` falla si reaparece un
+manejador en linea, si se usa una accion que no existe en el contrato, o si
+queda una accion que nadie invoca.
 
 ### Reglas de dependencia (se respetan en este orden)
 
@@ -91,6 +109,8 @@ npm run test:nucleo   # solo reglas de negocio y flujo
 | El recorrido completo 100 → 20 → 80 con folios canónicos | §7 | `flujo-comercial.test.js` |
 | Toda operación deja evento en la bitácora | §6 C03b | `flujo-comercial.test.js` |
 | Toda pantalla registrada tiene renderizador y viceversa | §6 | `registro.test.js` |
+| El guion completo funciona en un navegador real | docs/prototipo.md | `npm run comprobar` |
+| No hay manejadores en linea ni acciones fuera de contrato | — | `delegacion.test.js` |
 
 ---
 
@@ -132,11 +152,24 @@ Los módulos ES no se cargan desde `file://`, por lo que **hay que servir el pro
 |---|---|---|
 | 0 | Red de seguridad: versionado, ESLint, Prettier, pruebas, ADR | Completada |
 | 1 | Flujo: núcleo de dominio, puerto de persistencia, bitácora completa, registro único de pantallas | Completada |
-| 2 | Arquitectura: módulos ES en todo el código, delegación de eventos, componentes reutilizables | Pendiente |
-| 3 | CSS: partir en capas, eliminar `!important`, unificar métricas, impresión | Pendiente |
+| 2 | Arquitectura: módulos ES, delegación de eventos, componentes reutilizables | **Delegación completada**; falta convertir el núcleo legado a módulos y extraer componentes |
+| 3 | CSS: capas, eliminación de `!important`, unificación de métricas, impresión | **Parcial**: bugs y CSS muerto resueltos; falta partir en capas y reducir los `!important` |
 | 4 | Pulido: accesibilidad, estados de §5, rol Revisión, exportación real | Pendiente |
 
 En la fase 2 el núcleo legado (`js/`) se dismantela por módulos. El orden es: `registry.js` → `core/` → `domain/` → `data/` → `ui/` → delegación → `screens/` → `main.js`. Cada módulo entra y sale funcionando.
+
+### Estado del CSS
+
+| Métrica | Antes | Ahora |
+|---|---|---|
+| Líneas | 4,253 | 3,681 |
+| Clases sin uso | 21% | 0 (verificado por `npm run auditar-css`) |
+| Tokens sin definir | `--shadow-md` | ninguno |
+| `keyframes` sin definir | `pulse-attention` | ninguno |
+| Impresión | ninguna | `@media print` para comprobantes y QR |
+| Movimiento reducido | no contemplado | `prefers-reduced-motion` |
+
+Pendiente de esta fase: partir la hoja en capas (`tokens/base/layout/components/screens/print`), reducir los `!important` —se concentran en dos capas superpuestas: `body.is-embedded` y `body.view-*`— y sacar los estilos en linea del marcado a clases.
 
 ---
 

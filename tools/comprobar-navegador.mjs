@@ -225,6 +225,41 @@ try {
   const inventario = await pagina.locator('#viewContainer').textContent();
   registrar(inventario.includes('80.00'), 'El inventario muestra 80.00 kg tras el despacho');
 
+  // Comprobacion de estilos: la hoja debe seguir aplicandose tras la limpieza
+  const estilos = await pagina.evaluate(() => {
+    const estilos = getComputedStyle(document.body);
+    const lateral = document.getElementById('appSidebar');
+    const boton = document.querySelector('#viewContainer .btn-primary');
+    const estiloBoton = boton ? getComputedStyle(boton) : null;
+    return {
+      fondo: estilos.backgroundColor,
+      lateral: lateral ? getComputedStyle(lateral).width : null,
+      botonColor: estiloBoton ? estiloBoton.backgroundColor : null,
+      botonImagen: estiloBoton ? estiloBoton.backgroundImage : null,
+      botonFuente: boton ? getComputedStyle(boton).fontFamily : null,
+      hojaAplicada: [...document.styleSheets].some((hoja) => {
+        try {
+          return hoja.cssRules.length > 50;
+        } catch {
+          return false;
+        }
+      })
+    };
+  });
+  registrar(estilos.hojaAplicada, 'La hoja de estilos se aplica sin errores de sintaxis');
+  registrar(
+    estilos.lateral === '280px',
+    `El ancho del menu lateral coincide con el token (${estilos.lateral})`
+  );
+  registrar(
+    estilos.botonColor !== 'rgba(0, 0, 0, 0)' || estilos.botonImagen !== 'none',
+    `Los botones primarios conservan su fondo (${estilos.botonColor} / ${estilos.botonImagen})`
+  );
+  registrar(
+    /Inter|JetBrains|Plus Jakarta/.test(estilos.botonFuente || ''),
+    `Las tipografias del sistema se aplican (${estilos.botonFuente})`
+  );
+
   await navegador.close();
 } catch (error) {
   errores.push(`ejecucion: ${error.message}`);

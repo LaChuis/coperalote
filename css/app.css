@@ -64,6 +64,7 @@
   --radius-full: 9999px;
   --shadow-xs: 0 1px 2px rgba(15, 61, 48, 0.04);
   --shadow-sm: 0 1px 3px rgba(15, 61, 48, 0.05), 0 2px 4px rgba(15, 61, 48, 0.02);
+  --shadow-md: 0 6px 16px -4px rgba(15, 61, 48, 0.07), 0 3px 8px -2px rgba(15, 61, 48, 0.04);
   --shadow: 0 4px 12px -2px rgba(15, 61, 48, 0.06), 0 2px 6px -1px rgba(15, 61, 48, 0.03);
   --shadow-lg: 0 12px 30px -4px rgba(15, 61, 48, 0.08), 0 4px 12px -2px rgba(15, 61, 48, 0.03);
   --shadow-xl: 0 20px 45px -8px rgba(15, 61, 48, 0.12), 0 8px 16px -4px rgba(15, 61, 48, 0.04);
@@ -73,8 +74,11 @@
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'JetBrains Mono', Consolas, Menlo, monospace;
-  --app-sidebar-width: 250px;
-  --app-header-height: 64px;
+  /* Metricas del armazon. Alineadas con los valores que realmente se aplican
+     en los modos de cuerpo (workspace), para que ninguna regla dependa de un
+     valor distinto al que se ve en pantalla. */
+  --app-sidebar-width: 280px;
+  --app-header-height: 60px;
 }
 
 /* Reset y base */
@@ -145,100 +149,6 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   background: transparent !important;
 }
 
-/* Barra Superior Global */
-.global-header {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: var(--app-header-height);
-  background: var(--surface);
-  border-bottom: 1px solid var(--line);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 20px;
-  z-index: 100;
-  box-shadow: var(--shadow-sm);
-}
-
-.brand-section {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.brand-logo {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 20px;
-  font-weight: 800;
-  color: var(--ink);
-  letter-spacing: -0.5px;
-}
-
-.brand-hexagon {
-  color: var(--accent);
-  font-size: 24px;
-  display: inline-block;
-  line-height: 1;
-}
-
-.brand-badge {
-  font-size: 11px;
-  font-weight: 700;
-  padding: 3px 8px;
-  border-radius: var(--radius-full);
-  background: var(--surface-alt);
-  color: var(--muted);
-  border: 1px solid var(--line);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-}
-
-/* Selector de Espacio de Trabajo */
-.workspace-selector-wrapper {
-  position: relative;
-}
-
-.workspace-btn {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 14px;
-  background: var(--surface-alt);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  font-size: 13.5px;
-  font-weight: 600;
-  color: var(--ink);
-}
-
-.workspace-btn:hover {
-  background: var(--surface-hover);
-  border-color: var(--border-control);
-}
-
-.workspace-icon {
-  width: 22px;
-  height: 22px;
-  border-radius: 6px;
-  background: var(--primary);
-  color: var(--primary-ink);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 12px;
-}
-
-/* Barra de Herramientas de la Cabecera */
-.header-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
 /* Sidebar de Navegación */
 .app-sidebar {
   width: var(--app-sidebar-width);
@@ -256,108 +166,14 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   z-index: 90;
 }
 
-.nav-role-badge {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 12px;
-  background: var(--surface-alt);
-  border-radius: var(--radius);
-  margin-bottom: 16px;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--ink);
-  border-left: 3px solid var(--primary);
-}
-
-.nav-section-title {
-  font-size: 11px;
-  font-weight: 800;
-  text-transform: uppercase;
-  color: var(--muted-light);
-  letter-spacing: 0.08em;
-  margin: 14px 10px 6px;
-}
-
-.nav-list {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.nav-item-btn {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 10px 12px;
-  border-radius: var(--radius);
-  font-size: 13.5px;
-  font-weight: 600;
-  color: var(--muted);
-  text-align: left;
-}
-
-.nav-item-btn:hover {
-  background: var(--surface-alt);
-  color: var(--ink);
-}
-
 .nav-item-btn.active {
   background: var(--primary);
   color: var(--primary-ink);
 }
 
-.nav-item-left {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
 .nav-item-btn.active .nav-code-badge {
   background: rgba(255, 255, 255, 0.2);
   color: #FFFFFF;
-}
-
-.nav-code-badge {
-  font-size: 10.5px;
-  font-family: var(--font-mono);
-  font-weight: 700;
-  padding: 2px 5px;
-  border-radius: 4px;
-  background: var(--surface-alt);
-  color: var(--muted);
-  border: 1px solid var(--line);
-}
-
-.sidebar-footer-box {
-  margin-top: 20px;
-  padding: 12px;
-  border-radius: var(--radius);
-  background: var(--surface-alt);
-  border: 1px solid var(--line);
-  font-size: 12px;
-}
-
-.sidebar-footer-box p {
-  color: var(--muted);
-  margin-bottom: 8px;
-}
-
-.state-selector-wrapper {
-  margin-top: 6px;
-}
-
-.state-select {
-  width: 100%;
-  padding: 6px 10px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-control);
-  background: var(--surface);
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--ink);
 }
 
 /* Área de Contenido Principal */
@@ -541,22 +357,6 @@ body.has-legacy-sidebar .main-stage {
   background: var(--surface-hover);
 }
 
-.btn-accent {
-  background: var(--accent);
-  color: #FFFFFF;
-  font-weight: 700;
-  padding: 10px 18px;
-  border-radius: var(--radius);
-  font-size: 14px;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.btn-accent:hover {
-  filter: brightness(1.1);
-}
-
 .btn-danger {
   background: var(--error-bg);
   color: var(--error-ink);
@@ -688,12 +488,6 @@ body.has-legacy-sidebar .main-stage {
   border: 1px solid var(--error-border);
 }
 
-.notice-success {
-  background: var(--success-bg);
-  color: var(--success-ink);
-  border: 1px solid var(--success-border);
-}
-
 .notice-info {
   background: var(--info-bg);
   color: var(--info-ink);
@@ -764,12 +558,6 @@ body.has-legacy-sidebar .main-stage {
   border: 1px solid var(--warning-border);
 }
 
-.badge-error {
-  background: var(--error-bg);
-  color: var(--error-ink);
-  border: 1px solid var(--error-border);
-}
-
 .badge-neutral {
   background: var(--surface-alt);
   color: var(--muted);
@@ -812,7 +600,8 @@ body.has-legacy-sidebar .main-stage {
 
 .form-control:focus {
   border-color: var(--primary);
-  outline: none;
+  outline: 2px solid transparent;
+  outline-offset: 2px;
   box-shadow: 0 0 0 3px rgba(22, 60, 53, 0.15);
 }
 
@@ -971,20 +760,6 @@ body.has-legacy-sidebar .main-stage {
 .space-change-account-btn:hover {
   background: #F4EFE6;
   border-color: #163C35;
-}
-
-.space-master-date-pill {
-  font-size: 12.5px;
-  font-weight: 600;
-  color: #52635D;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: #F4EFE6;
-  border: 1px solid #E2DCCF;
-  border-radius: 8px;
-  padding: 6px 12px;
-  font-family: var(--font-mono);
 }
 
 /* Encabezado */
@@ -1202,14 +977,6 @@ body.has-legacy-sidebar .main-stage {
   color: #E08700;
 }
 
-.space-master-footer {
-  margin-top: 24px;
-  font-size: 12px;
-  color: #8C9994;
-  font-weight: 500;
-  text-align: center;
-}
-
 @media (max-width: 768px) {
   .space-selector-master-card {
     padding: 24px 20px;
@@ -1242,59 +1009,6 @@ body.has-legacy-sidebar .main-stage {
   padding: 0 24px;
   z-index: 100;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-}
-
-.navbar-left {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-}
-
-.navbar-brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  cursor: pointer;
-  text-decoration: none;
-}
-
-.navbar-brand-logo {
-  width: 28px;
-  height: 28px;
-  color: #C59B27;
-}
-
-.navbar-brand-name {
-  font-size: 18px;
-  font-weight: 850;
-  color: #0F3D30;
-  letter-spacing: -0.4px;
-}
-
-/* Dropdown Selector de Espacio Activo */
-.navbar-space-selector {
-  position: relative;
-}
-
-.navbar-space-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 14px;
-  background: #EAF2ED;
-  border: 1px solid #D1E0D7;
-  border-radius: 8px;
-  color: #0F3D30;
-  font-size: 13.5px;
-  font-weight: 750;
-  cursor: pointer;
-  transition: all 0.15s ease;
-  font-family: inherit;
-}
-
-.navbar-space-btn:hover {
-  background: #DFECE4;
-  border-color: #B8CFBF;
 }
 
 .navbar-space-dropdown {
@@ -1355,66 +1069,11 @@ body.has-legacy-sidebar .main-stage {
   font-weight: 750;
 }
 
-/* Navegación Central (Pestañas de la App) */
-.navbar-nav-tabs {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.nav-tab-btn {
-  padding: 8px 16px;
-  border-radius: 8px;
-  font-size: 13.5px;
-  font-weight: 600;
-  color: #475569;
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  transition: all 0.15s ease;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-family: inherit;
-  white-space: nowrap;
-}
-
-.nav-tab-btn:hover {
-  background: #F1F5F9;
-  color: #0F3D30;
-}
-
 .nav-tab-btn.active {
   background: #0F3D30;
   color: #FFFFFF;
   font-weight: 750;
   box-shadow: 0 2px 6px rgba(15, 61, 48, 0.25);
-}
-
-/* Lado Derecho de la Barra */
-.navbar-right {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.navbar-status-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  font-weight: 600;
-  color: #065F46;
-  background: #D1FAE5;
-  padding: 4px 10px;
-  border-radius: 20px;
-}
-
-.navbar-status-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #10B981;
 }
 
 .navbar-user-btn {
@@ -1449,38 +1108,6 @@ body.has-legacy-sidebar .main-stage {
   font-weight: 750;
 }
 
-/* ===================================================
-   Pantalla Productor: P01 - Mi Resumen
-   Estilo Ejecutivo Peninsular (Jade, Oro y Calizo)
-   =================================================== */
-
-/* Banner de Contexto de Productor */
-.p01-context-banner {
-  background: linear-gradient(135deg, #F0FDF4 0%, #E8F5E9 100%) !important;
-  border: 1px solid #C7E6D2 !important;
-  border-radius: var(--radius-lg) !important;
-  padding: 18px 22px !important;
-  color: #0F3D30 !important;
-  display: flex !important;
-  align-items: center !important;
-  gap: 16px !important;
-  box-shadow: var(--shadow-xs) !important;
-}
-
-.p01-banner-icon {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  background: #FFFFFF;
-  border: 1px solid #C7E6D2;
-  box-shadow: 0 2px 6px rgba(15, 61, 48, 0.08);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #0F3D30;
-  flex-shrink: 0;
-}
-
 /* Contenedores de tarjeta con filigrana sutil de glifos mayas */
 .p01-card-watermark {
   position: relative;
@@ -1489,38 +1116,6 @@ body.has-legacy-sidebar .main-stage {
     linear-gradient(rgba(255, 255, 255, 0.965), rgba(255, 255, 255, 0.965)),
     url('../mockups/imgs/mayan-glyphs.jpg');
   background-size: 380px auto;
-}
-
-/* Caja de Acción "¿Qué necesitas atender hoy?" */
-.p01-action-box {
-  padding: 20px 22px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: #FFFFFF;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  box-shadow: var(--shadow-xs);
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.p01-action-box:hover {
-  border-color: #0F3D30;
-  background: #FFFFFF;
-  box-shadow: var(--shadow-md);
-  transform: translateY(-2px);
-}
-
-.p01-action-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  background: #EAF2ED;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #0F3D30;
-  flex-shrink: 0;
 }
 
 /* Badge de Éxito en Tablas */
@@ -1622,52 +1217,6 @@ body.has-legacy-sidebar .main-stage {
   line-height: 1.55;
   color: rgba(248, 245, 238, 0.82);
   margin-bottom: 26px;
-}
-
-.login-feature-list {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.login-feature-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-}
-
-.login-feature-icon-circle {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: rgba(229, 195, 101, 0.18);
-  border: 1.5px solid rgba(229, 195, 101, 0.55);
-  color: #E5C365;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  margin-top: 2px;
-}
-
-.login-feature-icon-circle svg {
-  width: 13px;
-  height: 13px;
-}
-
-.login-feature-info strong {
-  display: block;
-  font-size: 13.5px;
-  font-weight: 700;
-  color: #FFFFFF;
-  margin-bottom: 2px;
-}
-
-.login-feature-info p {
-  font-size: 12.5px;
-  line-height: 1.45;
-  color: rgba(248, 245, 238, 0.75);
-  margin: 0;
 }
 
 .login-brand-footer {
@@ -1852,66 +1401,6 @@ body.has-legacy-sidebar .main-stage {
   stroke-width: 2.5;
 }
 
-/* Divisor sutil para perfiles demo */
-.login-divider {
-  display: flex;
-  align-items: center;
-  margin: 22px 0 14px;
-  color: var(--muted-light);
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-}
-
-.login-divider::before,
-.login-divider::after {
-  content: "";
-  flex: 1;
-  border-bottom: 1px solid var(--line);
-}
-
-.login-divider span {
-  padding: 0 12px;
-}
-
-.demo-roles-pills {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-}
-
-.demo-role-pill {
-  padding: 8px 10px;
-  border-radius: var(--radius);
-  background: var(--surface-alt);
-  border: 1px solid var(--line);
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--ink);
-  text-align: center;
-  cursor: pointer;
-  transition: all 0.15s ease;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
-}
-
-.demo-role-pill:hover {
-  background: var(--surface-hover);
-  border-color: var(--primary);
-  color: var(--primary);
-}
-
-.demo-role-pill svg {
-  width: 18px;
-  height: 18px;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  fill: none;
-}
-
 .login-form-footer {
   margin-top: 24px;
   text-align: center;
@@ -1957,10 +1446,7 @@ body.is-embedded .global-header,
 body.is-embedded .app-sidebar,
 body.is-embedded .view-header-bar,
 body.is-embedded .mobile-bottom-nav,
-body.is-embedded .theme-drawer,
-body.is-embedded .drawer-backdrop,
-body.is-embedded #mockupModal,
-body.is-embedded .app-toast {
+body.is-embedded .toast-notice {
   display: none !important;
 }
 
@@ -2871,117 +2357,6 @@ body.view-workspace .stage-view-wrapper {
   gap: 10px;
 }
 
-/* P3. BÁSCULA COMO PROTAGONISTA (O03) */
-.scale-lcd-card {
-  background: #111B18;
-  border: 3px solid #1E352F;
-  border-radius: var(--radius-lg);
-  padding: 26px 32px;
-  color: #55E6A5;
-  box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.6), 0 12px 30px rgba(0, 0, 0, 0.15);
-  margin-bottom: 24px;
-}
-
-.scale-lcd-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-bottom: 1px solid #1E352F;
-  padding-bottom: 12px;
-  margin-bottom: 18px;
-}
-
-.scale-lcd-brand {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: #7ECBA8;
-}
-
-.scale-lcd-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  color: #55E6A5;
-}
-
-.scale-lcd-status-dot {
-  width: 8px;
-  height: 8px;
-  background: #55E6A5;
-  border-radius: 50%;
-  animation: pulse-attention 1.5s infinite;
-}
-
-.scale-lcd-display {
-  display: flex;
-  align-items: baseline;
-  justify-content: center;
-  gap: 16px;
-  padding: 16px 0;
-}
-
-.scale-lcd-digits {
-  font-family: var(--font-mono);
-  font-size: 68px;
-  font-weight: 800;
-  line-height: 1;
-  color: #55E6A5;
-  text-shadow: 0 0 20px rgba(85, 230, 165, 0.4);
-  letter-spacing: 0.04em;
-}
-
-.scale-lcd-unit {
-  font-family: var(--font-mono);
-  font-size: 28px;
-  color: #7ECBA8;
-  font-weight: 700;
-}
-
-.scale-comparator-box {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 20px 24px;
-  margin-bottom: 24px;
-}
-
-.scale-comparator-grid {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: 20px;
-}
-
-.comparator-col {
-  text-align: center;
-}
-
-.comparator-label {
-  font-size: 12px;
-  font-weight: 750;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--muted);
-  margin-bottom: 6px;
-}
-
-.comparator-val {
-  font-family: var(--font-mono);
-  font-size: 26px;
-  font-weight: 800;
-  color: var(--jade-selva);
-}
-
-.comparator-arrow {
-  color: var(--muted-light);
-  display: flex;
-  justify-content: center;
-}
-
 /* P7. STEPPER DE KILOS CON BOTONES PARA GUANTES (P02) */
 .kilos-stepper {
   display: flex;
@@ -3052,9 +2427,7 @@ body.view-workspace .stage-view-wrapper {
   background: var(--cera);
   border-color: var(--miel-viva);
   color: var(--miel-viva);
-}
-
-@media (max-width: 768px) {
+}@media (max-width: 768px) {
   .hero-metric-card {
     padding: 24px 20px;
   }
@@ -3064,10 +2437,8 @@ body.view-workspace .stage-view-wrapper {
   .folio-timeline {
     grid-template-columns: 1fr 1fr;
   }
-  .scale-lcd-digits {
-    font-size: 48px;
-  }
 }
+
 
 /* ===================================================
    SISTEMA DE NAVEGACIÓN LATERAL & DROPDOWNS ("LATERAL Y DROP")
@@ -3282,15 +2653,6 @@ body.view-workspace .stage-view-wrapper {
   background: var(--miel-viva);
 }
 
-.sidebar-item-code {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  padding: 2px 5px;
-  border-radius: 4px;
-  background: #EFEAE0;
-  color: var(--muted);
-}
-
 .sidebar-item-link.active .sidebar-item-code {
   background: #FFFFFF;
   color: var(--jade-selva);
@@ -3409,6 +2771,14 @@ body.view-workspace .stage-view-wrapper {
 @keyframes drop-appear {
   from { opacity: 0; transform: translateY(-6px); }
   to { opacity: 1; transform: translateY(0); }
+}
+
+/* Pulso de atencion: lo usan el paso activo de la linea de tiempo y el led de
+   estado de la bascula. Antes se invocaba sin estar definido, con lo que la
+   animacion no se ejecutaba. */
+@keyframes pulse-attention {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.09); opacity: 0.82; }
 }
 
 .drop-menu-header {
@@ -4235,15 +3605,73 @@ body.view-workspace .stage-view-wrapper {
 }
 
 /* ==========================================================================
-   UTILIDADES DE DISEÑO LIMPIO Y PRODUCCIÓN (FASE 4)
+   MOVIMIENTO REDUCIDO
+   La aplicacion tiene animaciones de atencion (pulso de la linea de tiempo,
+   led de la bascula, flotacion del asistente). Quien prefiera menos
+   movimiento debe verlas desactivadas.
    ========================================================================== */
-.text-muted { color: var(--muted) !important; font-size: 13.5px; }
-.text-mono { font-family: var(--font-mono) !important; color: var(--jade-selva); }
-.text-headline { font-size: 20px; font-weight: 800; color: var(--ink); }
-.flex-between { display: flex; justify-content: space-between; align-items: center; }
-.flex-align { display: flex; align-items: center; gap: 10px; }
-.mb-20 { margin-bottom: 20px !important; }
-.mb-0 { margin-bottom: 0 !important; }
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ==========================================================================
+   IMPRESION
+   El comprobante de bascula, el ticket de entrega y la consulta publica por QR
+   son documentos que el apicultor y la cooperativa necesitan en papel.
+   ========================================================================== */
+@media print {
+  .app-sidebar,
+  .app-main-navbar,
+  .mobile-bottom-nav,
+  .beelin-widget,
+  .toast-notice,
+  .view-actions-group,
+  .app-modal-backdrop,
+  .app-modal-dialog,
+  .mobile-tabs-sheet,
+  .mobile-tabs-sheet-backdrop {
+    display: none !important;
+  }
+
+  body,
+  .app-container,
+  .main-stage,
+  .viewport-wrapper,
+  .stage-view-wrapper {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    background: #FFFFFF !important;
+    box-shadow: none !important;
+  }
+
+  .ticket-receipt,
+  .public-view,
+  .card {
+    border: 1px solid #94A3B8 !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .ticket-folio,
+  .ticket-mono-row .value {
+    color: #0F3D30 !important;
+  }
+
+  a[href]::after {
+    content: '';
+  }
+}
 
 
 
