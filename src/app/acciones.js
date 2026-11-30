@@ -95,9 +95,8 @@ export function cerrarCapa(capa) {
 
 export const ACCIONES = {
   'navigate-to': (d) => {
-    if (d.role) setRole(d.role);
     if (d.authTab) switchAuthTab(d.authTab);
-    navigateTo(d.target);
+    navigateTo(d.target, true, d.role);
   },
   'switch-workspace': (d) => CooperaLote.switchWorkspace?.(d.role),
   'open-guide': (d) => openApicolaGuideModal(d.tab || 'productor'),

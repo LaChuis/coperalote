@@ -1,18 +1,15 @@
 import fs from 'fs';
-import path from 'path';
 
-// Parámetros geométricos exactos calculados a partir de la imagen de referencia media_1796001401617_2fc6859d.png
-// R=29.0, H = R * sqrt(3) / 2 = 25.11, dy = 57.5, dx = 48.5
+// Parámetros geométricos exactos calculados a partir de la imagen de referencia
 const R = 29.0;
-const rDraw = 26.8; // Deja una holgura limpia de 3.5px entre hexágonos
+const rDraw = 26.8; // Holgura limpia de 3.5px entre celdas
 const H = (R * Math.sqrt(3)) / 2; // 25.11
-const dy = 2 * H + 6.0; // 56.2px separación vertical entre centros de la misma columna
-const dx = 1.5 * R + 4.5; // 48.0px separación horizontal entre columnas adyacentes
+const dy = 2 * H + 6.0; // 56.2px separación vertical entre centros
+const dx = 1.5 * R + 4.5; // 48.0px separación horizontal entre columnas
 
-function getHexPolygon(cx, cy, r, flipX = false, flipY = false, w = 340, h = 380) {
+function getHexPolygon(cx, cy, r, flipX = false, flipY = false, w = 580, h = 680) {
   const pts = [];
   // 6 vértices con orientación flat-topped (lados superior e inferior horizontales)
-  // Ángulos: 240° (top-left), 300° (top-right), 0° (right-point), 60° (bottom-right), 120° (bottom-left), 180° (left-point)
   const angles = [240, 300, 0, 60, 120, 180];
   for (const deg of angles) {
     const rad = (deg * Math.PI) / 180;
@@ -25,45 +22,74 @@ function getHexPolygon(cx, cy, r, flipX = false, flipY = false, w = 340, h = 380
   return pts.join(' ');
 }
 
-function generateSvg({ width = 340, height = 380, flipX = false, flipY = false }) {
-  // Configuración del racimo esquinero idéntico a la imagen adjunta:
-  // Columna 0 (derecha / borde): entra desde el borde de la pantalla
-  // Columna 1 (intermedia): 4 hexágonos
-  // Columna 2 (intermedia): 3 hexágonos
-  // Columna 3 (punta saliente hacia el interior): 1 hexágono prominente (Hex 1)
-  
-  const yBase = height - 200;
+function generateExpandedCornerSvg({ width = 580, height = 680, flipX = false, flipY = false }) {
+  const yBase = height - 320;
   const cxRight = width - 18; // Borde derecho
 
+  // Definición de columnas decrecientes desde el borde hacia el centro
   const cells = [
-    // Columna en el borde (sangra hacia la derecha)
+    // --- COLUMNA 0 (Sangrado en el borde exterior derecho) ---
+    { cx: cxRight, cy: yBase - 4.5 * dy, type: 'warm' },
+    { cx: cxRight, cy: yBase - 3.5 * dy, type: 'solid' },
+    { cx: cxRight, cy: yBase - 2.5 * dy, type: 'solid' },
     { cx: cxRight, cy: yBase - 1.5 * dy, type: 'solid' },
     { cx: cxRight, cy: yBase - 0.5 * dy, type: 'solid' },
     { cx: cxRight, cy: yBase + 0.5 * dy, type: 'solid' },
     { cx: cxRight, cy: yBase + 1.5 * dy, type: 'solid' },
     { cx: cxRight, cy: yBase + 2.5 * dy, type: 'solid' },
-    // Hexágonos adicionales hacia el exterior para asegurar que no quede corte brusco
+    { cx: cxRight, cy: yBase + 3.5 * dy, type: 'solid' },
+    { cx: cxRight, cy: yBase + 4.5 * dy, type: 'warm' },
+    // Hexágonos adicionales sangrando al exterior
+    { cx: cxRight + dx, cy: yBase - 4 * dy, type: 'solid' },
+    { cx: cxRight + dx, cy: yBase - 3 * dy, type: 'solid' },
+    { cx: cxRight + dx, cy: yBase - 2 * dy, type: 'solid' },
     { cx: cxRight + dx, cy: yBase - dy, type: 'solid' },
     { cx: cxRight + dx, cy: yBase, type: 'solid' },
     { cx: cxRight + dx, cy: yBase + dy, type: 'solid' },
     { cx: cxRight + dx, cy: yBase + 2 * dy, type: 'solid' },
+    { cx: cxRight + dx, cy: yBase + 3 * dy, type: 'solid' },
+    { cx: cxRight + dx, cy: yBase + 4 * dy, type: 'solid' },
 
-    // Columna 1 (hacia el interior por 1 paso dx)
-    { cx: cxRight - dx, cy: yBase - dy, type: 'warm' },
+    // --- COLUMNA 1 (Paso 1 hacia el interior) ---
+    { cx: cxRight - dx, cy: yBase - 4 * dy, type: 'faint' },
+    { cx: cxRight - dx, cy: yBase - 3 * dy, type: 'warm' },
+    { cx: cxRight - dx, cy: yBase - 2 * dy, type: 'solid' },
+    { cx: cxRight - dx, cy: yBase - dy, type: 'solid' },
     { cx: cxRight - dx, cy: yBase, type: 'solid' },
     { cx: cxRight - dx, cy: yBase + dy, type: 'solid' },
     { cx: cxRight - dx, cy: yBase + 2 * dy, type: 'solid' },
-    { cx: cxRight - dx, cy: yBase + 3 * dy, type: 'warm' },
+    { cx: cxRight - dx, cy: yBase + 3 * dy, type: 'solid' },
+    { cx: cxRight - dx, cy: yBase + 4 * dy, type: 'warm' },
+    { cx: cxRight - dx, cy: yBase + 5 * dy, type: 'faint' },
 
-    // Columna 2 (hacia el interior por 2 pasos dx)
-    { cx: cxRight - 2 * dx, cy: yBase - 0.5 * dy, type: 'faint' },
+    // --- COLUMNA 2 (Paso 2 hacia el interior) ---
+    { cx: cxRight - 2 * dx, cy: yBase - 2.5 * dy, type: 'faint' },
+    { cx: cxRight - 2 * dx, cy: yBase - 1.5 * dy, type: 'warm' },
+    { cx: cxRight - 2 * dx, cy: yBase - 0.5 * dy, type: 'solid' },
     { cx: cxRight - 2 * dx, cy: yBase + 0.5 * dy, type: 'solid' },
     { cx: cxRight - 2 * dx, cy: yBase + 1.5 * dy, type: 'solid' },
-    { cx: cxRight - 2 * dx, cy: yBase + 2.5 * dy, type: 'warm' },
+    { cx: cxRight - 2 * dx, cy: yBase + 2.5 * dy, type: 'solid' },
+    { cx: cxRight - 2 * dx, cy: yBase + 3.5 * dy, type: 'warm' },
 
-    // Columna 3 (punta solitaria que asoma hacia el interior de la pantalla, idéntica a Hex 1 de la foto)
+    // --- COLUMNA 3 (Paso 3 hacia el interior) ---
+    { cx: cxRight - 3 * dx, cy: yBase - 1 * dy, type: 'faint' },
+    { cx: cxRight - 3 * dx, cy: yBase, type: 'warm' },
     { cx: cxRight - 3 * dx, cy: yBase + dy, type: 'solid' },
-    { cx: cxRight - 3 * dx, cy: yBase, type: 'faint' }
+    { cx: cxRight - 3 * dx, cy: yBase + 2 * dy, type: 'solid' },
+    { cx: cxRight - 3 * dx, cy: yBase + 3 * dy, type: 'warm' },
+
+    // --- COLUMNA 4 (Paso 4 hacia el interior) ---
+    { cx: cxRight - 4 * dx, cy: yBase - 0.5 * dy, type: 'faint' },
+    { cx: cxRight - 4 * dx, cy: yBase + 0.5 * dy, type: 'warm' },
+    { cx: cxRight - 4 * dx, cy: yBase + 1.5 * dy, type: 'solid' },
+    { cx: cxRight - 4 * dx, cy: yBase + 2.5 * dy, type: 'faint' },
+
+    // --- COLUMNA 5 (Paso 5 hacia el interior) ---
+    { cx: cxRight - 5 * dx, cy: yBase + dy, type: 'solid' },
+    { cx: cxRight - 5 * dx, cy: yBase + 2 * dy, type: 'faint' },
+
+    // --- COLUMNA 6 (Punta solitaria prominente que se adentra con elegancia) ---
+    { cx: cxRight - 6 * dx, cy: yBase + 1.5 * dy, type: 'warm' }
   ];
 
   const svgLines = [
@@ -83,14 +109,14 @@ function generateSvg({ width = 340, height = 380, flipX = false, flipY = false }
     '        stroke-linejoin: round;',
     '      }',
     '      .hc-faint {',
-    '        fill: rgba(250, 240, 216, 0.45);',
+    '        fill: rgba(250, 240, 216, 0.5);',
     '        stroke: #EEDBBB;',
     '        stroke-width: 1.8;',
     '        stroke-linejoin: round;',
     '      }',
     '    </style>',
     '  </defs>',
-    '  <!-- Panal de Miel Esquinero Fiel a la Fotografía de Referencia -->'
+    '  <!-- Panal de Miel Esquinero Ampliado y Responsivo -->'
   ];
 
   for (const cell of cells) {
@@ -102,14 +128,13 @@ function generateSvg({ width = 340, height = 380, flipX = false, flipY = false }
   return svgLines.join('\n');
 }
 
-// Generar para esquina derecha
-const svgRight = generateSvg({ width: 340, height: 420, flipX: false, flipY: false });
+// Generar para esquina derecha e izquierda
+const svgRight = generateExpandedCornerSvg({ width: 580, height: 680, flipX: false, flipY: false });
 fs.writeFileSync('imgs/honeycomb-corner-right.svg', svgRight, 'utf8');
 fs.writeFileSync('mockups/imgs/honeycomb-corner-right.svg', svgRight, 'utf8');
 
-// Generar para esquina izquierda (reflejada horizontal y verticalmente)
-const svgLeft = generateSvg({ width: 340, height: 420, flipX: true, flipY: true });
+const svgLeft = generateExpandedCornerSvg({ width: 580, height: 680, flipX: true, flipY: true });
 fs.writeFileSync('imgs/honeycomb-corner-left.svg', svgLeft, 'utf8');
 fs.writeFileSync('mockups/imgs/honeycomb-corner-left.svg', svgLeft, 'utf8');
 
-console.log('SVGs generados exitosamente en imgs/ y mockups/imgs/');
+console.log('SVGs esquineros ampliados generados en imgs/ y mockups/imgs/');

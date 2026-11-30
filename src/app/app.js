@@ -3,6 +3,7 @@ import { ICONS } from '../core/icons.js';
 import { escapeHtml } from '../core/html.js';
 import { getStore } from '../data/estado.js';
 import { beelyTour } from '../ui/tour.js';
+import { transicionarEspacio } from '../ui/transicion-panal.js';
 import * as registro from './registry.js';
 import { RENDERIZADORES as SCREEN_RENDERERS } from './renderizadores.js';
 import { avisoEstado } from '../ui/componentes.js';
@@ -22,11 +23,20 @@ const appState = {
 };
 CooperaLote.appState = appState;
 
-export function setRole(roleKey) {
+export function setRole(roleKey, animate = true) {
   if (!ROLE_NAV[roleKey]) return;
-  appState.currentRole = roleKey;
-  appState.currentScreen = ROLE_NAV[roleKey].defaultScreen;
-  renderCurrentScreen();
+  const isDifferentRole = appState.currentRole !== roleKey;
+  const targetScreen = ROLE_NAV[roleKey].defaultScreen;
+  const ejecutarCambio = () => {
+    appState.currentRole = roleKey;
+    appState.currentScreen = targetScreen;
+    renderCurrentScreen();
+  };
+  if (isDifferentRole && animate && typeof document !== 'undefined' && document.body) {
+    transicionarEspacio(ejecutarCambio);
+  } else {
+    ejecutarCambio();
+  }
 }
 
 export function setVariant(variant) {
@@ -495,28 +505,49 @@ export function renderCurrentScreen() {
   }
 }
 
-export function navigateTo(screenId) {
-  appState.currentScreen = screenId;
-  
-  // Cambiar al rol correspondiente si la pantalla no está permitida en el rol actual
-  const actualConfig = ROLE_NAV[appState.currentRole];
+export function navigateTo(screenId, animate = true, explicitRole = null) {
+  const previousScreen = appState.currentScreen;
+  const previousRole = appState.currentRole;
+  const isDifferentView = previousScreen !== screenId;
+
+  // Determinar rol objetivo
+  let targetRole = explicitRole || previousRole;
+  const actualConfig = ROLE_NAV[previousRole];
   const permitidaEnActual = actualConfig && actualConfig.items.some(i => i.id === screenId);
-  if (!permitidaEnActual) {
-    let targetRole = null;
+  if (!permitidaEnActual && !explicitRole) {
     for (const roleKey in ROLE_NAV) {
       if (ROLE_NAV[roleKey].items.some(i => i.id === screenId)) {
         targetRole = roleKey;
         break;
       }
     }
+  }
+
+  // La animación de panal solo debe ocurrir al cambiar de espacio de trabajo o al entrar/salir de "Mis Espacios" (A02) / Login (A01)
+  const esCambioDeEspacio = (isDifferentView || targetRole !== previousRole) && (
+    targetRole !== previousRole ||
+    screenId === 'A02' ||
+    previousScreen === 'A02' ||
+    screenId === 'A01' ||
+    previousScreen === 'A01'
+  );
+
+  const ejecutarCambio = () => {
+    appState.currentScreen = screenId;
     if (targetRole && targetRole !== appState.currentRole) {
       appState.currentRole = targetRole;
     }
-  }
 
-  renderCurrentScreen();
-  if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    renderCurrentScreen();
+    if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  if (esCambioDeEspacio && animate && typeof document !== 'undefined' && document.body) {
+    transicionarEspacio(ejecutarCambio);
+  } else {
+    ejecutarCambio();
   }
 }
 

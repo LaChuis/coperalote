@@ -357,36 +357,37 @@ export function openProfileModal() {
 // ==========================================
 
 const BEELIN_SPRITES = {
-  waving: 'mockups/imgs/beelin/beelin-waving.png',
-  pointing: 'mockups/imgs/beelin/beelin-pointing.png',
-  teaching: 'mockups/imgs/beelin/beelin-teaching.png',
-  sign: 'mockups/imgs/beelin/beelin-sign.png',
-  ticket: 'mockups/imgs/beelin/beelin-ticket.png',
-  flying: 'mockups/imgs/beelin/beelin-flying.png',
-  happy: 'mockups/imgs/beelin/beelin-happy.png',
-  asking: 'mockups/imgs/beelin/beelin-asking.png',
-  thanks: 'mockups/imgs/beelin/beelin-thanks.png',
-  thumbsup: 'mockups/imgs/beelin/beelin-thumbsup.png',
-  success: 'mockups/imgs/beelin/beelin-success.png',
-  worried: 'mockups/imgs/beelin/beelin-worried.png',
-  alert: 'mockups/imgs/beelin/beelin-alert.png',
-  warning: 'mockups/imgs/beelin/beelin-warning.png',
-  surprised: 'mockups/imgs/beelin/beelin-surprised.png',
-  calm: 'mockups/imgs/beelin/beelin-calm.png',
-  honey: 'mockups/imgs/beelin/beelin-honey.png',
-  writing: 'mockups/imgs/beelin/beelin-writing.png',
-  thinking: 'mockups/imgs/beelin/beelin-thinking.png',
-  panic: 'mockups/imgs/beelin/beelin-panic.png',
-  inspect: 'mockups/imgs/beelin/beelin-inspect.png',
-  question: 'mockups/imgs/beelin/beelin-question.png'
+  waving: 'imgs/beelin/beelin-waving.png',
+  pointing: 'imgs/beelin/beelin-pointing.png',
+  teaching: 'imgs/beelin/beelin-teaching.png',
+  sign: 'imgs/beelin/beelin-sign.png',
+  ticket: 'imgs/beelin/beelin-ticket.png',
+  flying: 'imgs/beelin/beelin-flying.png',
+  happy: 'imgs/beelin/beelin-happy.png',
+  asking: 'imgs/beelin/beelin-asking.png',
+  thanks: 'imgs/beelin/beelin-thanks.png',
+  thumbsup: 'imgs/beelin/beelin-thumbsup.png',
+  success: 'imgs/beelin/beelin-success.png',
+  worried: 'imgs/beelin/beelin-worried.png',
+  alert: 'imgs/beelin/beelin-alert.png',
+  warning: 'imgs/beelin/beelin-warning.png',
+  surprised: 'imgs/beelin/beelin-surprised.png',
+  calm: 'imgs/beelin/beelin-calm.png',
+  honey: 'imgs/beelin/beelin-honey.png',
+  writing: 'imgs/beelin/beelin-writing.png',
+  thinking: 'imgs/beelin/beelin-thinking.png',
+  panic: 'imgs/beelin/beelin-panic.png',
+  inspect: 'imgs/beelin/beelin-inspect.png',
+  question: 'imgs/beelin/beelin-question.png'
 };
 
 export function renderBeelinAvatar(pose = 'waving', size = 64) {
-  const src = BEELIN_SPRITES[pose] || BEELIN_SPRITES.waving;
+  const p = BEELIN_SPRITES[pose] ? pose : 'waving';
+  const src = BEELIN_SPRITES[p];
   const h = Math.round(size * 0.88);
   return `
-    <div class="beelin-avatar-frame beelin-pose-${escapeHtml(pose)}" style="display:flex; align-items:flex-end; justify-content:center; width:100%; height:100%;">
-      <img src="${src}" alt="Beely - Asistente Apícola (${escapeHtml(pose)})" class="beelin-sprite-img" style="height:${h}px; width:auto; max-width:90%; max-height:90%; object-fit:contain; object-position:bottom center;" draggable="false" onerror="this.onerror=null; this.src='mockups/imgs/beelin/beelin-waving.png';" />
+    <div class="beelin-avatar-frame beelin-pose-${escapeHtml(p)}" style="display:flex; align-items:flex-end; justify-content:center; width:100%; height:100%;">
+      <img src="${src}" alt="Beely - Asistente Apícola (${escapeHtml(p)})" class="beelin-sprite-img" style="height:${h}px; width:auto; max-width:90%; max-height:90%; object-fit:contain; object-position:bottom center;" draggable="false" onerror="if (!this.dataset.fb) { this.dataset.fb='1'; this.src='mockups/imgs/beelin/beelin-${escapeHtml(p)}.png'; } else if (this.dataset.fb==='1') { this.dataset.fb='2'; this.src='imgs/beelin/beelin-waving.png'; }" />
     </div>
   `;
 }

@@ -17,7 +17,7 @@ body {
     url('../imgs/honeycomb-corner-left.svg');
   background-position: right bottom, left top;
   background-repeat: no-repeat, no-repeat;
-  background-size: 340px auto, 300px auto;
+  background-size: clamp(380px, 34vw, 680px) auto, clamp(340px, 30vw, 600px) auto;
   background-attachment: fixed, fixed;
   color: var(--ink-secondary);
   line-height: 1.55;
@@ -28,6 +28,12 @@ body {
   overflow-x: hidden;
   letter-spacing: -0.011em;
   transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+@media (max-width: 768px) {
+  body {
+    background-size: clamp(240px, 50vw, 380px) auto, clamp(220px, 45vw, 340px) auto;
+  }
 }
 
 h1, h2, h3, h4, h5, h6 {
