@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="340" height="420" viewBox="0 0 340 420" fill="none">
+  <defs>
+    <style>
+      .hc-solid {
+        fill: #F8E9CA;
+        stroke: #E5CCA0;
+        stroke-width: 2.2;
+        stroke-linejoin: round;
+      }
+      .hc-warm {
+        fill: #FAF0D8;
+        stroke: #ECD4AB;
+        stroke-width: 2;
+        stroke-linejoin: round;
+      }
+      .hc-faint {
+        fill: rgba(250, 240, 216, 0.45);
+        stroke: #EEDBBB;
+        stroke-width: 1.8;
+        stroke-linejoin: round;
+      }
+    </style>
+  </defs>
+  <!-- Panal de Miel Esquinero Fiel a la Fotografía de Referencia -->
+  <polygon class="hc-solid" points="308.6,112.4 335.4,112.4 348.8,135.7 335.4,158.9 308.6,158.9 295.2,135.7" />
+  <polygon class="hc-solid" points="308.6,168.7 335.4,168.7 348.8,191.9 335.4,215.1 308.6,215.1 295.2,191.9" />
+  <polygon class="hc-solid" points="308.6,224.9 335.4,224.9 348.8,248.1 335.4,271.3 308.6,271.3 295.2,248.1" />
+  <polygon class="hc-solid" points="308.6,281.1 335.4,281.1 348.8,304.3 335.4,327.6 308.6,327.6 295.2,304.3" />
+  <polygon class="hc-solid" points="308.6,337.4 335.4,337.4 348.8,360.6 335.4,383.8 308.6,383.8 295.2,360.6" />
+  <polygon class="hc-solid" points="356.6,140.6 383.4,140.6 396.8,163.8 383.4,187.0 356.6,187.0 343.2,163.8" />
+  <polygon class="hc-solid" points="356.6,196.8 383.4,196.8 396.8,220.0 383.4,243.2 356.6,243.2 343.2,220.0" />
+  <polygon class="hc-solid" points="356.6,253.0 383.4,253.0 396.8,276.2 383.4,299.4 356.6,299.4 343.2,276.2" />
+  <polygon class="hc-solid" points="356.6,309.2 383.4,309.2 396.8,332.5 383.4,355.7 356.6,355.7 343.2,332.5" />
+  <polygon class="hc-warm" points="260.6,140.6 287.4,140.6 300.8,163.8 287.4,187.0 260.6,187.0 247.2,163.8" />
+  <polygon class="hc-solid" points="260.6,196.8 287.4,196.8 300.8,220.0 287.4,243.2 260.6,243.2 247.2,220.0" />
+  <polygon class="hc-solid" points="260.6,253.0 287.4,253.0 300.8,276.2 287.4,299.4 260.6,299.4 247.2,276.2" />
+  <polygon class="hc-solid" points="260.6,309.2 287.4,309.2 300.8,332.5 287.4,355.7 260.6,355.7 247.2,332.5" />
+  <polygon class="hc-warm" points="260.6,365.5 287.4,365.5 300.8,388.7 287.4,411.9 260.6,411.9 247.2,388.7" />
+  <polygon class="hc-faint" points="212.6,168.7 239.4,168.7 252.8,191.9 239.4,215.1 212.6,215.1 199.2,191.9" />
+  <polygon class="hc-solid" points="212.6,224.9 239.4,224.9 252.8,248.1 239.4,271.3 212.6,271.3 199.2,248.1" />
+  <polygon class="hc-solid" points="212.6,281.1 239.4,281.1 252.8,304.3 239.4,327.6 212.6,327.6 199.2,304.3" />
+  <polygon class="hc-warm" points="212.6,337.4 239.4,337.4 252.8,360.6 239.4,383.8 212.6,383.8 199.2,360.6" />
+  <polygon class="hc-solid" points="164.6,253.0 191.4,253.0 204.8,276.2 191.4,299.4 164.6,299.4 151.2,276.2" />
+  <polygon class="hc-faint" points="164.6,196.8 191.4,196.8 204.8,220.0 191.4,243.2 164.6,243.2 151.2,220.0" />
+</svg>

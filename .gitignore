@@ -7,6 +7,3 @@
 # Dependencias de desarrollo (no forman parte del prototipo)
 node_modules/
 
-# Las laminas de mockup pesan ~150 MB y no son codigo fuente: se conservan en el
-# disco para la galeria y el entregable, pero no se versionan en cada commit.
-mockups/imgs/
