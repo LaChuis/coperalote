@@ -125,6 +125,19 @@ export function confirmarRecepcion(repo, datos) {
     return err('peso_invalido', 'Ingresa un peso recibido valido mayor a 0 kg.');
   }
 
+  // La humedad es obligatoria: no se confirma una recepcion sin medirla en
+  // ese momento, para que nunca aparezca un valor inventado despues en la
+  // pantalla de trazabilidad.
+  const humedadTexto = String(datos?.humedad ?? '').trim();
+  if (humedadTexto === '') {
+    return err('humedad_requerida', 'Ingresa la humedad medida con el refractómetro antes de confirmar.');
+  }
+  const valorHumedad = Number(humedadTexto);
+  if (!Number.isFinite(valorHumedad) || valorHumedad < 0 || valorHumedad > 100) {
+    return err('humedad_invalida', 'La humedad debe ser un porcentaje entre 0 y 100.');
+  }
+  const humedad = Math.round(valorHumedad * 10) / 10;
+
   return repo.transact((estado) => {
     const organizacion = estado.organizacion;
     const productor = estado.productor;
@@ -163,6 +176,7 @@ export function confirmarRecepcion(repo, datos) {
     pendiente.kgBascula = kgBascula;
     pendiente.diferenciaKg = diferencia;
     pendiente.motivoDiferencia = motivo;
+    pendiente.humedad = humedad;
     pendiente.estado = conDiferencia ? 'Con diferencia' : 'Recibida';
     organizacion.recepcionesHistorial.unshift(pendiente);
 
@@ -181,7 +195,7 @@ export function confirmarRecepcion(repo, datos) {
       motivo: motivo || 'Confirmacion de entrega sin diferencia',
       cambio: `Declarado: ${declarado.toFixed(2)} kg → Recibido: ${kgBascula.toFixed(2)} kg${
         conDiferencia ? ` (Diferencia por revisar: ${diferencia.toFixed(2)} kg)` : ''
-      }`
+      } · Humedad medida: ${humedad.toFixed(1)}%`
     });
 
     if (conDiferencia) {

@@ -342,6 +342,23 @@
     width: 100%;
     justify-content: center;
   }
+
+  /* La barra superior de A02 (Guia de tareas / Cargar caso base / Salir) no
+     cabia en telefono y empujaba toda la pagina: envuelve en vez de
+     desbordar. */
+  .space-master-topbar {
+    flex-wrap: wrap;
+    row-gap: 10px;
+  }
+  .space-master-top-actions {
+    flex-wrap: wrap;
+    width: 100%;
+  }
+  .space-change-account-btn,
+  .btn-guide-trigger {
+    padding: 6px 10px;
+    font-size: 12.5px;
+  }
 }
 
 /* ===================================================

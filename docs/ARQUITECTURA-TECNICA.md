@@ -167,6 +167,7 @@ Escenarios de arranque (`src/data/seed.js`):
 ## 6. Cómo se ejecuta
 
 ```bash
+cp .env.example .env  # rellena tus credenciales de Firebase (ver .env.example); el login real las necesita
 npm install       # solo ESLint, Prettier y playwright-core; el prototipo no necesita nada mas
 npm run dev       # servidor estatico en http://127.0.0.1:4173
 npm test          # pruebas

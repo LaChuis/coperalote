@@ -296,7 +296,7 @@
 /* Toast de Notificación */
 .toast-notice {
   position: fixed;
-  bottom: 24px;
+  top: 76px;
   right: 24px;
   padding: 12px 20px;
   background: var(--primary);
@@ -305,11 +305,12 @@
   font-size: 13.5px;
   font-weight: 700;
   box-shadow: var(--shadow-lg);
-  z-index: 400;
+  /* Por encima del modal (z-index 2010) para que nunca quede oculto detras. */
+  z-index: 3000;
   display: flex;
   align-items: center;
   gap: 10px;
-  transform: translateY(100px);
+  transform: translateY(-100px);
   opacity: 0;
   transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -325,6 +326,28 @@
   display: none;
   font-size: 20px;
   padding: 6px;
+}
+
+/* Boton "Atras": la app nunca usa el historial real del navegador, asi que
+   este es el unico volver real dentro de la aplicacion. Su display inline-flex
+   lo pone JS (updateAppNavbar) solo cuando hay una pantalla previa que mostrar. */
+.navbar-back-btn {
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-secondary, #475569);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.navbar-back-btn:hover {
+  background: var(--surface-alt, #F1F5F9);
+  border-color: var(--line, #E2E8F0);
 }
 
 @media (max-width: 992px) {

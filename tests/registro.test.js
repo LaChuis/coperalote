@@ -122,10 +122,14 @@ test('cada pantalla pertenece a un rol con tareas habilitadas', () => {
 
 test('el reparto de pantallas por rol es el esperado', () => {
   assert.equal(pantallasDeRol('productor').length, 5);
-  assert.equal(pantallasDeRol('organizacion').length, 8);
+  // C01a paso de ROL_PUBLICO a ROL_ORGANIZACION: es la pantalla de gestion
+  // para publicar el QR (se llega desde O04), no la vista del comprador sin
+  // sesion. Compartir ROL_PUBLICO con C01b le quitaba a la organizacion toda
+  // la barra y el sidebar, dejandola sin boton para volver.
+  assert.equal(pantallasDeRol('organizacion').length, 9);
   assert.equal(pantallasDeRol('comercial').length, 6);
   assert.equal(pantallasDeRol('revision').length, 4);
   assert.equal(pantallasDeRol('gestion').length, 2);
-  assert.equal(pantallasDeRol('publico').length, 2);
+  assert.equal(pantallasDeRol('publico').length, 1);
   assert.equal(pantallasDeRol('acceso').length, 2);
 });

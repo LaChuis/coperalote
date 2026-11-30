@@ -46,7 +46,8 @@ test('recorrido completo: 100.00 kg producidos, 20.00 kg despachados, 80.00 kg f
   const recepcion = confirmarRecepcion(repo, {
     entregaId: 'ENT-0001',
     kgBascula: 100,
-    motivoDiferencia: ''
+    motivoDiferencia: '',
+    humedad: 18.5
   });
   assert.ok(recepcion.ok, recepcion.error?.mensaje);
   afirmarIgual(recepcion.valor.estado, 'Recibida', 'Estado de la recepcion');
@@ -101,7 +102,7 @@ test('la bitacora registra toda la actividad, incluida la comercial', () => {
 
   registrarCosecha(repo, { kg: 100, fechaIso: '2026-11-05', apiario: 'Othón P. Blanco' });
   prepararEntrega(repo, { kg: 100, fechaIso: '2026-11-05' });
-  confirmarRecepcion(repo, { entregaId: 'ENT-0001', kgBascula: 100 });
+  confirmarRecepcion(repo, { entregaId: 'ENT-0001', kgBascula: 100, humedad: 18.5 });
   crearPedido(repo, {
     cliente: 'Comercializadora Regional del Sur',
     unidades: 40,

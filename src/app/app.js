@@ -185,6 +185,9 @@ export function renderMobileNav() {
 }
 
 export function updateAppNavbar() {
+  const backBtn = document.getElementById('navbarBackBtn');
+  if (backBtn) backBtn.style.display = puedeVolverAtras() ? 'inline-flex' : 'none';
+
   const spaceLabel = document.getElementById('navbarSpaceLabel');
   const spaceIcon = document.getElementById('navbarSpaceIcon');
   const userAvatar = document.getElementById('navbarUserAvatar');
@@ -253,6 +256,21 @@ export function updateAppNavbar() {
   if (dropProdName) dropProdName.textContent = prod.nombre || 'Productor Apícola';
   if (dropOrgName) dropOrgName.textContent = org.nombre || 'Cooperativa Apícola del Mayab';
   if (dropComName) dropComName.textContent = `${org.nombre || 'Cooperativa'} · Comercial`;
+
+  // El selector de espacio del sidebar es estatico en index.html y lista los
+  // cuatro espacios siempre: aqui se oculta cada boton que la sesion real no
+  // tiene permitido, para que no sea una puerta trasera a otros roles.
+  const sesion = store.sesion || {};
+  const visibilidadDropdown = {
+    navDropdownProductor: !!sesion.tieneEspacioPropio,
+    navDropdownOrganizacion: !!sesion.tieneOrganizacionVinculada,
+    navDropdownComercial: !!sesion.tieneEspacioComercial,
+    navDropdownRevision: !!sesion.tieneOrganizacionVinculada
+  };
+  for (const [id, visible] of Object.entries(visibilidadDropdown)) {
+    const boton = document.getElementById(id);
+    if (boton) boton.style.display = visible ? '' : 'none';
+  }
 
   if (appState.currentRole === 'productor') {
     const pName = prod.nombre || 'Mateo Pech Chan';
@@ -416,7 +434,11 @@ export function renderCurrentScreen() {
   const screenPurpose = document.getElementById('currentScreenPurpose');
 
   const isAcceso = appState.currentScreen === 'A01' || appState.currentScreen === 'A02';
-  const isPublico = appState.currentRole === 'publico' || appState.currentScreen === 'C01b';
+  // Solo C01b es la vista real sin sesion (la que ve un comprador externo al
+  // escanear el QR). C01a es gestion de la organizacion y si lleva barra y
+  // sidebar normales -antes compartian ROL_PUBLICO y C01a se quedaba sin
+  // ningun boton para volver.
+  const isPublico = appState.currentScreen === 'C01b';
 
   // Manejo de Layout por Clases en Body (Cero estilos inline clobbering)
   document.body.classList.remove('view-auth', 'view-workspace', 'view-public');
@@ -495,9 +517,37 @@ export function renderCurrentScreen() {
   }
 }
 
-export function navigateTo(screenId) {
+/**
+ * Pila de pantallas visitadas, para el boton "Atras" de la barra superior.
+ * La app nunca usa el historial real del navegador (navigateTo no llama a
+ * pushState), asi que el boton "atras" del navegador no sirve para navegar
+ * dentro de la aplicacion -esta pila es la unica forma de volver.
+ */
+const historialPantallas = [];
+
+export function puedeVolverAtras() {
+  return historialPantallas.length > 0;
+}
+
+export function volverAtras() {
+  const anterior = historialPantallas.pop();
+  if (anterior) navigateTo(anterior, { fromBack: true });
+}
+
+/**
+ * Se llama al iniciar o cerrar sesion: el historial de un rol no debe
+ * filtrarse a la siguiente cuenta que entre en el mismo dispositivo.
+ */
+export function reiniciarHistorialNavegacion() {
+  historialPantallas.length = 0;
+}
+
+export function navigateTo(screenId, { fromBack = false } = {}) {
+  if (!fromBack && appState.currentScreen && appState.currentScreen !== screenId) {
+    historialPantallas.push(appState.currentScreen);
+  }
   appState.currentScreen = screenId;
-  
+
   // Cambiar al rol correspondiente si la pantalla no está permitida en el rol actual
   const actualConfig = ROLE_NAV[appState.currentRole];
   const permitidaEnActual = actualConfig && actualConfig.items.some(i => i.id === screenId);
@@ -589,6 +639,9 @@ export function init() {
 // API Global unificada en window.CooperaLote para atributos inline onclick y pruebas
 Object.assign(CooperaLote, {
   navigateTo,
+  volverAtras,
+  puedeVolverAtras,
+  reiniciarHistorialNavegacion,
   setRole,
   setVariant,
   renderCurrentScreen,

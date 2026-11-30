@@ -81,7 +81,7 @@ test('el flujo completo deja la bitacora completa, incluida la actividad comerci
   let estado = repo.load();
   assert.equal(estado.productor.entregas[0].id, 'ENT-0001', 'El folio de entrega debe ser el canonico');
 
-  CooperaLote.aceptarRecepcionBascula('ENT-0001', '100.00', '');
+  CooperaLote.aceptarRecepcionBascula('ENT-0001', '100.00', '', '18.5');
 
   estado = repo.load();
   assert.equal(estado.organizacion.lotesList[0].id, 'LOT-0001', 'El folio de lote debe ser el canonico');
@@ -164,7 +164,8 @@ test('una diferencia de peso sin motivo no se acepta', () => {
   const resultado = confirmarRecepcion(repo, {
     entregaId: 'ENT-0001',
     kgBascula: '98.00',
-    motivoDiferencia: ''
+    motivoDiferencia: '',
+    humedad: 18.5
   });
   assert.equal(resultado.ok, false, 'La recepcion con diferencia y sin motivo debe rechazarse');
   assert.equal(resultado.error.codigo, 'diferencia_sin_motivo');

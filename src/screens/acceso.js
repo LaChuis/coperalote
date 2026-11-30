@@ -2,6 +2,7 @@ import { CooperaLote } from '../core/global.js';
 import { getStore } from '../data/estado.js';
 import { saveStore } from '../data/estado.js';
 import { escapeHtml } from '../core/html.js';
+import { validarCredenciales } from '../data/firebaseAuth.js';
 
 /**
  * CooperaLote - Pantallas de Acceso y Selección de Espacio (A01 y A02)
@@ -36,9 +37,10 @@ export function handleRecoverySubmit(form) {
   CooperaLote.renderCurrentScreen?.();
 }
 
-export function handleLoginSubmit(form) {
+export async function handleLoginSubmit(form) {
   const formData = new FormData(form);
   const email = (formData.get('identificador') || '').trim();
+  const password = formData.get('password') || '';
   const modoIngreso = formData.get('modoIngreso') || 'actual';
 
   if (!email) {
@@ -53,12 +55,38 @@ export function handleLoginSubmit(form) {
     return;
   }
 
+  const resultado = await validarCredenciales(email, password);
   const store = getStore();
-  if (store.sesion) {
-    store.sesion.activa = true;
+  if (!store.sesion) store.sesion = {};
+
+  if (!resultado.ok) {
     store.sesion.email = email;
     saveStore(store);
+    CooperaLote.showToast?.(resultado.mensaje);
+    CooperaLote.setVariant?.('error');
+    return;
   }
+
+  // El rol real vive en Realtime Database (usuarios/{uid}/rol). Si la cuenta
+  // todavia no tiene uno asignado, se trata como productor (el espacio con
+  // menos alcance), nunca como si viera todo.
+  const rol = resultado.usuario.rol || 'productor';
+
+  store.sesion.activa = true;
+  store.sesion.email = resultado.usuario.email;
+  store.sesion.nombre = resultado.usuario.nombre;
+  store.sesion.rol = rol;
+  // Cada rol real tiene su propia tarjeta en A02; ya no se comparten banderas
+  // entre organizacion y comercial, porque A02 dejo de anidar esa tarjeta
+  // dentro de la de operacion/bascula (eran dos cuentas distintas viendo la
+  // misma tarjeta ajena).
+  store.sesion.tieneEspacioPropio = rol === 'productor';
+  store.sesion.tieneOrganizacionVinculada = rol === 'organizacion';
+  store.sesion.tieneEspacioComercial = rol === 'comercial';
+
+  saveStore(store);
+  CooperaLote.reiniciarHistorialNavegacion?.();
+  CooperaLote.setVariant?.('principal');
   CooperaLote.navigateTo?.('A02');
 }
 
@@ -180,7 +208,7 @@ export const renderA01 = function (variant) {
                 <label class="form-label" for="loginPasswordField">
                   <span>Contraseña</span>
                 </label>
-                <input type="password" id="loginPasswordField" name="password" class="form-control" value="••••••••" placeholder="Ingresa tu contraseña" autocomplete="current-password" required>
+                <input type="password" id="loginPasswordField" name="password" class="form-control" placeholder="Ingresa tu contraseña" autocomplete="current-password" required>
                 <button type="button" class="password-toggle-btn" data-action="toggle-password" data-field="loginPasswordField" data-label="loginPasswordToggle">
                   <span id="loginPasswordToggle">Mostrar</span>
                 </button>
@@ -228,7 +256,9 @@ export const renderA02 = function (variant) {
   const extras = store.espaciosAdicionales || [];
   const orientacion = sesion.orientacionInicial || 'produccion';
 
-  const sinEspacios = variant === 'vacio' || (!sesion.tieneEspacioPropio && !sesion.tieneOrganizacionVinculada);
+  const sinEspacios =
+    variant === 'vacio' ||
+    (!sesion.tieneEspacioPropio && !sesion.tieneOrganizacionVinculada && !sesion.tieneEspacioComercial);
 
   return `
     <div class="space-selector-screen-wrapper">
@@ -373,7 +403,7 @@ export const renderA02 = function (variant) {
           ` : ''}
 
           ${sesion.tieneOrganizacionVinculada ? `
-            <!-- Tarjeta 2: Operación de Organización -->
+            <!-- Tarjeta 2: Operación de Organización (independiente de la tarjeta comercial) -->
             <div class="space-row-card card-space-organizacion">
               <div class="space-row-left">
                 <div class="space-row-icon">
@@ -402,9 +432,10 @@ export const renderA02 = function (variant) {
                 </svg>
               </button>
             </div>
+          ` : ''}
 
           ${sesion.tieneEspacioComercial ? `
-            <!-- Tarjeta 3: Recorrido Comercial de la Organización -->
+            <!-- Tarjeta 3: Recorrido Comercial de la Organización (propia, no depende de tener espacio de operacion/bascula) -->
             <div class="space-row-card card-space-comercial">
               <div class="space-row-left">
                 <div class="space-row-icon">
@@ -433,7 +464,6 @@ export const renderA02 = function (variant) {
                 </svg>
               </button>
             </div>
-          ` : ''}
           ` : ''}
 
           ${extras.map((sp) => `

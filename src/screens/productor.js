@@ -556,14 +556,13 @@ export const renderP02 = function (variant) {
             <span class="space-row-tag">${store.productor.cosechas.length} registro(s)</span>
           </div>
           ${tabla({
-            columnas: ['Folio', 'Fecha', 'Tipo de floración', 'Cantidad', 'Humedad', 'Ubicación', 'Estado'],
+            columnas: ['Folio', 'Fecha', 'Tipo de floración', 'Cantidad', 'Ubicación', 'Estado'],
             filas: store.productor.cosechas.map(c => `
               <tr>
                 <td><strong style="color: var(--jade-selva); font-family: var(--font-mono);">${escapeHtml(c.id)}</strong></td>
                 <td>${escapeHtml(c.fecha)}</td>
                 <td>${escapeHtml(c.tipo)}</td>
                 <td><strong style="font-family: var(--font-mono); color: var(--miel-viva);">${c.kg.toFixed(2)} kg</strong></td>
-                <td>${c.humedad}%</td>
                 <td>${escapeHtml(c.apiario)}</td>
                 <td><span class="space-row-tag">${escapeHtml(c.estado)}</span></td>
               </tr>

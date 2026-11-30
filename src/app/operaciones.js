@@ -157,11 +157,12 @@ export function submitNuevaEntrega(form) {
   navigateTo('P03');
 }
 
-export function aceptarRecepcionBascula(entregaId, kgInput, motivoInput) {
+export function aceptarRecepcionBascula(entregaId, kgInput, motivoInput, humedadInput) {
   const resultado = confirmarRecepcion(CooperaLote.domain.repo, {
     entregaId,
     kgBascula: kgInput,
-    motivoDiferencia: motivoInput
+    motivoDiferencia: motivoInput,
+    humedad: humedadInput
   });
 
   if (!resultado.ok) {

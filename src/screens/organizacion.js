@@ -178,7 +178,10 @@ export const renderO02 = function (variant) {
           <p style="color: var(--muted); font-size: 14px; margin: 8px auto 20px;">
             El padrón está vacío. Registra un productor para empezar a gestionar lotes, acopios y entregas.
           </p>
-          <button class="btn-primary" data-action="open-new-productor">+ Registrar productor</button>
+          <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+            <button class="btn-primary" data-action="open-new-productor">+ Registrar productor</button>
+            <button class="btn-secondary" data-action="open-generate-invite">+ Generar código de invitación</button>
+          </div>
         </div>
       `;
     }
@@ -190,7 +193,10 @@ export const renderO02 = function (variant) {
             <h2 style="font-size: 20px; font-weight: 800; color: var(--ink);">Padrón de productores</h2>
             <p style="font-size: 13.5px; color: var(--muted);">Registrar a alguien en el padrón no equivale a otorgarle acceso al sistema. Vincular acceso es una acción separada (sistema.md §2 y §6 O02).</p>
           </div>
-          <button class="btn-primary" data-action="open-new-productor">+ Registrar productor</button>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <button class="btn-primary" data-action="open-new-productor">+ Registrar productor</button>
+            <button class="btn-secondary" data-action="open-generate-invite">+ Generar código de invitación</button>
+          </div>
         </div>
 
         <div class="card">
@@ -309,6 +315,12 @@ export const renderO03 = function (variant) {
                   </div>
 
                   <div class="form-group" style="margin-bottom: 14px;">
+                    <label class="form-label" for="humedad_${rec.id}">Humedad medida con refractómetro (%) <span class="req">*</span></label>
+                    <input type="number" id="humedad_${rec.id}" class="form-control" step="0.1" min="0" max="100" placeholder="Ej. 18.2" required>
+                    <div class="form-hint">Obligatorio: mide la humedad antes de confirmar la recepción.</div>
+                  </div>
+
+                  <div class="form-group" style="margin-bottom: 14px;">
                     <label class="form-label" for="motivoDiff_${rec.id}">Observación / Motivo de diferencia (obligatorio si hay diferencia)</label>
                     <input type="text" id="motivoDiff_${rec.id}" class="form-control" placeholder="Indica el motivo si el peso recibido difiere del declarado">
                     <div class="form-hint" id="compDiffMsg_${rec.id}">Sin diferencia entre peso declarado y peso recibido.</div>
@@ -338,7 +350,7 @@ export const renderO03 = function (variant) {
                     <button type="button" class="btn-secondary btn-sm" data-action="save-draft" data-tipo="Recepción provisional" data-detalle="Entrega ${escapeHtml(rec.id)} de ${escapeHtml(rec.productor)}">
                       Guardar borrador
                     </button>
-                    <button class="btn-primary btn-sm" type="button" id="btnConfirmBascula_${rec.id}" data-action="confirm-recepcion" data-id="${rec.id}" data-kg-field="basculaKg_${rec.id}" data-motivo-field="motivoDiff_${rec.id}">
+                    <button class="btn-primary btn-sm" type="button" id="btnConfirmBascula_${rec.id}" data-action="confirm-recepcion" data-id="${rec.id}" data-kg-field="basculaKg_${rec.id}" data-motivo-field="motivoDiff_${rec.id}" data-humedad-field="humedad_${rec.id}">
                       <span id="btnTextBascula_${rec.id}">Confirmar recepción</span>
                     </button>
                   </div>
@@ -440,7 +452,7 @@ export const renderO04 = function () {
                         <td>${escapeHtml(rec.fecha)}</td>
                         <td><strong>${rec.kgBascula.toFixed(2)} kg</strong></td>
                         <td>${pct}%</td>
-                        <td>${rec.humedad || 18.2}% de humedad (criterio declarado por la organización)</td>
+                        <td>${rec.humedad !== null && rec.humedad !== undefined ? `${rec.humedad.toFixed(1)}% de humedad (medida en báscula)` : 'Sin medir'}</td>
                       </tr>
                     `;
               })

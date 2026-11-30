@@ -27,7 +27,7 @@ test('una diferencia de peso no se convierte en merma ni vuelve al saldo disponi
   const repo = repositorioDePrueba();
   sembrarEntregaDe100(repo);
 
-  const sinMotivo = confirmarRecepcion(repo, { entregaId: 'ENT-0001', kgBascula: 98 });
+  const sinMotivo = confirmarRecepcion(repo, { entregaId: 'ENT-0001', kgBascula: 98, humedad: 18.5 });
   assert.equal(sinMotivo.ok, false, 'Sin motivo, la recepcion debe rechazarse');
   assert.equal(sinMotivo.error.codigo, 'diferencia_sin_motivo');
 
@@ -38,7 +38,8 @@ test('una diferencia de peso no se convierte en merma ni vuelve al saldo disponi
   const conMotivo = confirmarRecepcion(repo, {
     entregaId: 'ENT-0001',
     kgBascula: 98,
-    motivoDiferencia: 'Tara distinta en un tambor'
+    motivoDiferencia: 'Tara distinta en un tambor',
+    humedad: 18.5
   });
   assert.ok(conMotivo.ok, conMotivo.error?.mensaje);
   assert.equal(conMotivo.valor.estado, 'Con diferencia');
@@ -54,7 +55,7 @@ test('una diferencia de peso no se convierte en merma ni vuelve al saldo disponi
 test('el mismo volumen no puede estar disponible en dos espacios a la vez', () => {
   const repo = repositorioDePrueba();
   sembrarEntregaDe100(repo);
-  confirmarRecepcion(repo, { entregaId: 'ENT-0001', kgBascula: 100 });
+  confirmarRecepcion(repo, { entregaId: 'ENT-0001', kgBascula: 100, humedad: 18.5 });
 
   const estado = repo.load();
   const balance = computeBalance(estado);
@@ -84,7 +85,7 @@ test('mientras la entrega esta en revision el volumen no puede venderse como lib
 test('no se puede despachar mas de lo que existe en bodega', () => {
   const repo = repositorioDePrueba();
   sembrarEntregaDe100(repo);
-  confirmarRecepcion(repo, { entregaId: 'ENT-0001', kgBascula: 100 });
+  confirmarRecepcion(repo, { entregaId: 'ENT-0001', kgBascula: 100, humedad: 18.5 });
 
   const exceso = crearPedido(repo, {
     cliente: 'Comprador',
@@ -102,7 +103,7 @@ test('no se puede despachar mas de lo que existe en bodega', () => {
 test('despachar reduce el lote y la bodega a la vez', () => {
   const repo = repositorioDePrueba();
   sembrarEntregaDe100(repo);
-  confirmarRecepcion(repo, { entregaId: 'ENT-0001', kgBascula: 100 });
+  confirmarRecepcion(repo, { entregaId: 'ENT-0001', kgBascula: 100, humedad: 18.5 });
   crearPedido(repo, {
     cliente: 'Comprador',
     unidades: 40,
@@ -123,7 +124,7 @@ test('despachar reduce el lote y la bodega a la vez', () => {
 test('registrar un cobro no modifica el inventario', () => {
   const repo = repositorioDePrueba();
   sembrarEntregaDe100(repo);
-  confirmarRecepcion(repo, { entregaId: 'ENT-0001', kgBascula: 100 });
+  confirmarRecepcion(repo, { entregaId: 'ENT-0001', kgBascula: 100, humedad: 18.5 });
   crearPedido(repo, {
     cliente: 'Comprador',
     unidades: 40,
@@ -147,7 +148,7 @@ test('registrar un cobro no modifica el inventario', () => {
 test('un cobro mayor al saldo por cobrar se rechaza', () => {
   const repo = repositorioDePrueba();
   sembrarEntregaDe100(repo);
-  confirmarRecepcion(repo, { entregaId: 'ENT-0001', kgBascula: 100 });
+  confirmarRecepcion(repo, { entregaId: 'ENT-0001', kgBascula: 100, humedad: 18.5 });
   crearPedido(repo, {
     cliente: 'Comprador',
     unidades: 40,
@@ -184,7 +185,7 @@ test('alta en padron no equivale a conceder acceso al sistema', () => {
 test('un ajuste de inventario exige motivo y queda como perdida documentada', () => {
   const repo = repositorioDePrueba();
   sembrarEntregaDe100(repo);
-  confirmarRecepcion(repo, { entregaId: 'ENT-0001', kgBascula: 100 });
+  confirmarRecepcion(repo, { entregaId: 'ENT-0001', kgBascula: 100, humedad: 18.5 });
 
   const sinMotivo = ajustarInventario(repo, { kg: 1.5, motivo: '' });
   assert.equal(sinMotivo.ok, false);

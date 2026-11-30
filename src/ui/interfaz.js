@@ -5,6 +5,9 @@ import { escapeHtml } from '../core/html.js';
 import { navigateTo } from '../app/app.js';
 import { setRole } from '../app/app.js';
 import { renderCurrentScreen } from '../app/app.js';
+import { validarInvitacion, generarInvitacion, listarInvitaciones, eliminarInvitacion } from '../data/firebaseAuth.js';
+import { tabla } from './componentes.js';
+import { registrarProductor } from '../domain/operations/padron.js';
 
 /**
  * CooperaLote - Sistema de Interfaz de Usuario (UI)
@@ -289,25 +292,137 @@ export function openCheckInviteModal() {
       </div>
     `,
     primaryBtnText: 'Aceptar invitación y vincular espacio',
-    onPrimary: () => {
+    onPrimary: async () => {
       const codeVal = (document.getElementById('inviteCode')?.value || '').trim();
-      const orgVal = (document.getElementById('inviteOrgName')?.value || '').trim() || currentCoop;
-      if (!codeVal || codeVal.length < 4) {
-        showToast('Código de invitación inválido. Verifica con el responsable de la organización.');
+      const resultado = await validarInvitacion(codeVal);
+
+      if (!resultado.ok) {
+        showToast(resultado.mensaje);
         return;
       }
+
+      // Una invitacion valida solo vincula a donde el productor entrega -nunca
+      // concede las pantallas de organizacion ni comercial. Esas pertenecen a
+      // cuentas de personal de la cooperativa, con su propio rol en Firebase.
       const st = getStore();
-      if (!st.sesion) st.sesion = {};
-      st.sesion.tieneOrganizacionVinculada = true;
-      st.sesion.tieneEspacioComercial = true;
-      st.organizacion.nombre = orgVal;
-      st.organizacion.codigoInvitacion = codeVal;
+      if (!st.productor) st.productor = {};
+      st.productor.organizacionVinculada = resultado.organizacion;
       saveStore(st);
       closeModal();
-      showToast(`Invitación aceptada: espacio "${orgVal}" vinculado a tu cuenta`);
+      showToast(`Invitación aceptada: tus entregas quedan vinculadas a "${resultado.organizacion}"`);
       renderCurrentScreen();
     }
   });
+}
+
+/**
+ * Panel de control de invitaciones de la organizacion: genera codigos nuevos
+ * (con vigencia de una semana, un mes o sin vencimiento), y lista los que ya
+ * existen para poder ver cuantos hay y eliminarlos.
+ */
+export function openGenerateInviteModal() {
+  openModal({
+    title: 'Invitaciones de la organización',
+    subtitle: 'Genera códigos para que un productor vincule sus entregas, y administra los que ya existen.',
+    contentHtml: `
+      <div style="display: flex; flex-direction: column; gap: 16px;">
+        <div style="display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap;">
+          <div class="form-group" style="margin: 0;">
+            <label class="form-label" for="inviteVigencia">Vigencia del nuevo código</label>
+            <select id="inviteVigencia" class="form-control">
+              <option value="semana">1 semana</option>
+              <option value="mes" selected>1 mes</option>
+              <option value="nunca">Nunca expira</option>
+            </select>
+          </div>
+          <button type="button" class="btn-primary" id="btnGenerarNuevaInvitacion">+ Generar código</button>
+        </div>
+        <div id="listaInvitacionesBody">
+          <p style="font-size: 13px; color: #52635D;">Cargando invitaciones…</p>
+        </div>
+      </div>
+    `,
+    secondaryBtnText: 'Cerrar'
+  });
+
+  document.getElementById('btnGenerarNuevaInvitacion')?.addEventListener('click', async (evento) => {
+    const boton = evento.currentTarget;
+    boton.disabled = true;
+    const vigencia = document.getElementById('inviteVigencia')?.value || 'mes';
+    const orgNombre = getStore().organizacion?.nombre || 'Cooperativa Apícola del Mayab';
+    const resultado = await generarInvitacion(orgNombre, vigencia);
+    boton.disabled = false;
+
+    if (!resultado.ok) {
+      showToast(resultado.mensaje);
+      return;
+    }
+    showToast(`Código generado: ${resultado.codigo}`);
+    refrescarListaInvitaciones();
+  });
+
+  refrescarListaInvitaciones();
+}
+
+async function refrescarListaInvitaciones() {
+  const contenedor = document.getElementById('listaInvitacionesBody');
+  if (!contenedor) return;
+  contenedor.innerHTML = '<p style="font-size: 13px; color: #52635D;">Cargando invitaciones…</p>';
+
+  const orgNombre = getStore().organizacion?.nombre || 'Cooperativa Apícola del Mayab';
+  const resultado = await listarInvitaciones(orgNombre);
+
+  // El modal pudo haberse cerrado mientras esperabamos la respuesta.
+  if (!document.getElementById('listaInvitacionesBody')) return;
+
+  if (!resultado.ok) {
+    contenedor.innerHTML = `<p style="font-size: 13px; color: #B91C1C;">${escapeHtml(resultado.mensaje)}</p>`;
+    return;
+  }
+
+  if (resultado.invitaciones.length === 0) {
+    contenedor.innerHTML = '<p style="font-size: 13px; color: #52635D;">Todavía no has generado ningún código.</p>';
+    return;
+  }
+
+  const estadoBadge = (inv) => {
+    if (inv.usada) return '<span class="badge badge-neutral">Usada</span>';
+    if (inv.vencida) return '<span class="badge badge-warning">Vencida</span>';
+    return '<span class="badge badge-success">Disponible</span>';
+  };
+
+  contenedor.innerHTML = `
+    <p style="font-size: 12.5px; color: #52635D; margin: 0 0 8px;">${resultado.invitaciones.length} código(s) generado(s) para esta organización.</p>
+    <div style="max-height: 280px; overflow-y: auto; border: 1px solid #E2E8F0; border-radius: 10px;">
+      ${tabla({
+        columnas: ['Código', 'Estado', 'Vence', 'Acciones'],
+        filas: resultado.invitaciones.map((inv) => `
+          <tr>
+            <td style="font-family: var(--font-mono);">${escapeHtml(inv.codigo)}</td>
+            <td>${estadoBadge(inv)}</td>
+            <td>${escapeHtml(inv.expiraTexto)}</td>
+            <td>
+              <button type="button" class="btn-secondary btn-sm" data-action="eliminar-invitacion" data-codigo="${escapeHtml(inv.codigo)}">Eliminar</button>
+            </td>
+          </tr>
+        `)
+      })}
+    </div>
+  `;
+}
+
+/**
+ * Elimina un codigo de invitacion desde el panel de control. Lo invoca el
+ * boton "Eliminar" de refrescarListaInvitaciones via data-action.
+ */
+export async function eliminarInvitacionAccion(codigo) {
+  const resultado = await eliminarInvitacion(codigo);
+  if (!resultado.ok) {
+    showToast(resultado.mensaje);
+    return;
+  }
+  showToast(`Código ${codigo} eliminado`);
+  refrescarListaInvitaciones();
 }
 
 export function openProfileModal() {
@@ -356,19 +471,25 @@ export function openProfileModal() {
 // BEELIN: MASCOTA Y ASISTENTE 2D OFICIAL (SPRITES)
 // ==========================================
 
+// Varias poses se referian en todo el proyecto (tour, asistente, guias) pero
+// nunca existio el archivo .png correspondiente en mockups/imgs/beelin/ -el
+// nombre de la pose seguia siendo el correcto semanticamente (p. ej. "waving"
+// en el saludo inicial), solo le faltaba una imagen real detras. Se
+// remapean aqui, en un solo lugar, al archivo existente mas cercano, en vez
+// de cambiar cada sitio donde se usa la pose.
 const BEELIN_SPRITES = {
-  waving: 'mockups/imgs/beelin/beelin-waving.png',
-  pointing: 'mockups/imgs/beelin/beelin-pointing.png',
+  waving: 'mockups/imgs/beelin/beelin-happy.png',
+  pointing: 'mockups/imgs/beelin/beelin-teaching.png',
   teaching: 'mockups/imgs/beelin/beelin-teaching.png',
-  sign: 'mockups/imgs/beelin/beelin-sign.png',
+  sign: 'mockups/imgs/beelin/beelin-writing.png',
   ticket: 'mockups/imgs/beelin/beelin-ticket.png',
-  flying: 'mockups/imgs/beelin/beelin-flying.png',
+  flying: 'mockups/imgs/beelin/beelin-calm.png',
   happy: 'mockups/imgs/beelin/beelin-happy.png',
-  asking: 'mockups/imgs/beelin/beelin-asking.png',
+  asking: 'mockups/imgs/beelin/beelin-question.png',
   thanks: 'mockups/imgs/beelin/beelin-thanks.png',
-  thumbsup: 'mockups/imgs/beelin/beelin-thumbsup.png',
+  thumbsup: 'mockups/imgs/beelin/beelin-success.png',
   success: 'mockups/imgs/beelin/beelin-success.png',
-  worried: 'mockups/imgs/beelin/beelin-worried.png',
+  worried: 'mockups/imgs/beelin/beelin-warning.png',
   alert: 'mockups/imgs/beelin/beelin-alert.png',
   warning: 'mockups/imgs/beelin/beelin-warning.png',
   surprised: 'mockups/imgs/beelin/beelin-surprised.png',
@@ -382,11 +503,11 @@ const BEELIN_SPRITES = {
 };
 
 export function renderBeelinAvatar(pose = 'waving', size = 64) {
-  const src = BEELIN_SPRITES[pose] || BEELIN_SPRITES.waving;
+  const src = BEELIN_SPRITES[pose] || BEELIN_SPRITES.happy;
   const h = Math.round(size * 0.88);
   return `
     <div class="beelin-avatar-frame beelin-pose-${escapeHtml(pose)}" style="display:flex; align-items:flex-end; justify-content:center; width:100%; height:100%;">
-      <img src="${src}" alt="Beely - Asistente Apícola (${escapeHtml(pose)})" class="beelin-sprite-img" style="height:${h}px; width:auto; max-width:90%; max-height:90%; object-fit:contain; object-position:bottom center;" draggable="false" onerror="this.onerror=null; this.src='mockups/imgs/beelin/beelin-waving.png';" />
+      <img src="${src}" alt="Beely - Asistente Apícola (${escapeHtml(pose)})" class="beelin-sprite-img" style="height:${h}px; width:auto; max-width:90%; max-height:90%; object-fit:contain; object-position:bottom center;" draggable="false" onerror="this.onerror=null; this.src='mockups/imgs/beelin/beelin-happy.png';" />
     </div>
   `;
 }
@@ -1104,23 +1225,20 @@ export function openNewProductorModal() {
     onPrimary: () => {
       const nameInput = document.getElementById('newProdName');
       const locInput = document.getElementById('newProdLoc');
-      const name = nameInput?.value.trim() || 'Nuevo Productor';
-      const loc = locInput?.value || 'Othón P. Blanco';
-      const store = getStore();
-      const newId = `PR-${String((store.organizacion.productoresList?.length || 0) + 1).padStart(3, '0')}`;
-      if (!store.organizacion.productoresList) store.organizacion.productoresList = [];
-      store.organizacion.productoresList.push({
-        id: newId,
-        nombre: name,
-        ubicacion: loc,
-        aportacionKg: 0.00,
-        estado: 'Registrado en padrón',
-        accesoVinculado: false
-      });
-      store.organizacion.productoresVinculados = store.organizacion.productoresList.length;
-      saveStore(store);
+      const nombre = nameInput?.value.trim() || '';
+      const ubicacion = locInput?.value || 'Othón P. Blanco';
+
+      // Pasa por la operacion de dominio (valida, genera folio seguro y deja
+      // rastro en la bitacora) en vez de escribir el estado directo desde la
+      // pantalla, que es justo lo que ARQUITECTURA-TECNICA.md prohibe.
+      const resultado = registrarProductor(CooperaLote.domain.repo, { nombre, ubicacion });
+      if (!resultado.ok) {
+        showToast(resultado.error.mensaje);
+        return;
+      }
+
       closeModal();
-      showToast(`Productor ${name} (${newId}) dado de alta en el padrón (sin acceso automático al sistema).`);
+      showToast(`Productor ${resultado.valor.nombre} (${resultado.valor.id}) dado de alta en el padrón (sin acceso automático al sistema).`);
       renderCurrentScreen();
     }
   });
@@ -1443,6 +1561,7 @@ export function logout() {
     primaryBtnText: 'Sí, salir a la pantalla de acceso',
     onPrimary: () => {
       closeModal();
+      CooperaLote.reiniciarHistorialNavegacion?.();
       setRole('acceso');
       navigateTo('A01');
       showToast('Sesión cerrada correctamente');
@@ -1517,8 +1636,29 @@ export function toggleSpaceDropdown() {
   btn?.setAttribute('aria-expanded', String(isOpen));
 }
 
+const PERMISO_POR_ROL = {
+  productor: 'tieneEspacioPropio',
+  organizacion: 'tieneOrganizacionVinculada',
+  comercial: 'tieneEspacioComercial',
+  revision: 'tieneOrganizacionVinculada'
+};
+
+/**
+ * Cambia de espacio solo si la sesion real tiene permitido ese rol. El menu
+ * que invoca esto es estatico en index.html y lista los cuatro espacios
+ * siempre -esta comprobacion es la que realmente decide, no la visibilidad
+ * del boton.
+ */
 export function switchWorkspace(role) {
   document.getElementById('navbarSpaceDropdown')?.classList.remove('is-open');
+
+  const bandera = PERMISO_POR_ROL[role];
+  const sesion = getStore().sesion || {};
+  if (!bandera || !sesion[bandera]) {
+    showToast('No tienes acceso a ese espacio con tu cuenta.');
+    return;
+  }
+
   setRole(role);
 }
 

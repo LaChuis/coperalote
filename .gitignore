@@ -7,3 +7,8 @@
 # Dependencias de desarrollo (no forman parte del prototipo)
 node_modules/
 
+# Credenciales locales (ver .env.example para las claves requeridas)
+.env
+.env.*
+!.env.example
+

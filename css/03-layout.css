@@ -11,6 +11,13 @@
   display: none;
 }
 
+/* El display vivia como estilo en linea en index.html, con mas especificidad
+   que cualquier regla de hoja de estilo: se mueve aqui para que la regla de
+   movil de abajo (misma cascada, mismo selector) lo pueda ocultar de verdad. */
+.app-main-navbar .navbar-mis-espacios-btn {
+  display: inline-flex;
+}
+
 @media (max-width: 768px) {
   .mobile-bottom-nav {
     display: flex;
@@ -27,10 +34,41 @@
     align-items: center;
     box-shadow: 0 -2px 10px rgba(15, 61, 48, 0.05);
   }
+
+  /* La barra superior no cabe en telefono con sus 4 botones de texto: se
+     reduce a iconos y se oculta lo redundante con el menu lateral y la barra
+     inferior movil, para que la pagina deje de desbordarse horizontalmente. */
+  .app-main-navbar {
+    padding: 0 6px;
+    gap: 6px;
+  }
+
+  .app-main-navbar .navbar-breadcrumb {
+    display: none;
+  }
+
+  .app-main-navbar .btn-guide-trigger {
+    padding: 0 9px;
+  }
+
+  .app-main-navbar .navbar-btn-label,
+  .app-main-navbar .navbar-action-label {
+    display: none;
+  }
+
+  .app-main-navbar .navbar-mis-espacios-btn {
+    display: none;
+  }
+
+  .app-main-navbar .drop-trigger-btn {
+    padding: 8px 8px;
+    gap: 2px;
+  }
 }
 
 .mobile-nav-btn {
   flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -46,12 +84,21 @@
   align-items: center;
   justify-content: center;
   gap: 2px;
+  min-width: 0;
+  max-width: 100%;
   font-size: 11px;
   font-weight: 700;
   color: #52635D;
-  padding: 4px 14px;
+  padding: 4px 6px;
   border-radius: 12px;
   transition: all 0.15s ease;
+}
+
+.mobile-nav-text {
+  max-width: 100%;
+  text-align: center;
+  line-height: 1.15;
+  overflow-wrap: break-word;
 }
 
 .mobile-nav-btn.active .mobile-nav-inner {
@@ -344,7 +391,8 @@ body.view-auth .stage-view-wrapper {
 body.view-public .global-header,
 body.view-public .app-sidebar,
 body.view-public .app-main-navbar,
-body.view-public .view-header-bar {
+body.view-public .view-header-bar,
+body.view-public .beelin-widget {
   display: none;
 }
 
@@ -438,6 +486,56 @@ body.view-workspace .app-main-wrapper {
   min-height: 100vh;
   background: transparent;
   position: relative;
+}
+
+.app-sidebar-backdrop {
+  display: none;
+}
+
+/* El display tambien vivia como estilo en linea: igual que con el boton de
+   Mis Espacios, se mueve a una clase para que la regla de movil lo oculte. */
+.navbar-breadcrumb {
+  display: flex;
+}
+
+/* El sidebar tiene ancho fijo de 280px y nunca cupo en telefono: por default
+   queda fuera de pantalla (off-canvas) y el boton hamburguesa (toggle-sidebar)
+   lo desliza encima del contenido, en vez de empujarlo. */
+@media (max-width: 768px) {
+  body.view-workspace .app-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100vh;
+    transform: translateX(-100%);
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    z-index: 150;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.18);
+  }
+
+  body.view-workspace .app-sidebar.mobile-open {
+    transform: translateX(0);
+  }
+
+  body.view-workspace .app-main-wrapper {
+    width: 100%;
+  }
+
+  .app-sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    z-index: 140;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+
+  body:has(.app-sidebar.mobile-open) .app-sidebar-backdrop {
+    opacity: 1;
+    pointer-events: auto;
+  }
 }
 
 /* Barra Superior Compacta de Acciones del Workspace */

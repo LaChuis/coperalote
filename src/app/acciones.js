@@ -16,6 +16,8 @@ import {
   closeModal,
   openCreateSpaceModal,
   openCheckInviteModal,
+  openGenerateInviteModal,
+  eliminarInvitacionAccion,
   openProfileModal,
   openAjusteModal,
   openInviteMemberModal,
@@ -99,6 +101,7 @@ export const ACCIONES = {
     if (d.authTab) switchAuthTab(d.authTab);
     navigateTo(d.target);
   },
+  'navigate-back': () => CooperaLote.volverAtras?.(),
   'switch-workspace': (d) => CooperaLote.switchWorkspace?.(d.role),
   'open-guide': (d) => openApicolaGuideModal(d.tab || 'productor'),
   'switch-guide-tab': (d) => switchGuideTab(d.tab),
@@ -110,6 +113,8 @@ export const ACCIONES = {
   },
   'open-create-space': (d) => openCreateSpaceModal(d?.tab || 'productor'),
   'open-check-invite': () => openCheckInviteModal(),
+  'open-generate-invite': () => openGenerateInviteModal(),
+  'eliminar-invitacion': (d) => eliminarInvitacionAccion(d.codigo),
   'open-profile': () => openProfileModal(),
   'open-adjust': () => openAjusteModal(),
   'open-team-invite': () => openInviteMemberModal(),
@@ -179,7 +184,8 @@ export const ACCIONES = {
   'confirm-recepcion': (d) => {
     const kg = document.getElementById(d.kgField)?.value ?? '';
     const motivo = document.getElementById(d.motivoField)?.value ?? '';
-    aceptarRecepcionBascula(d.id, kg, motivo);
+    const humedad = document.getElementById(d.humedadField)?.value ?? '';
+    aceptarRecepcionBascula(d.id, kg, motivo, humedad);
   },
   'recalc-pedido-preview': () => recalcPedidoPreview(),
   'bascula-weight-change': (d) => onBasculaWeightChange(d.id, Number(d.declared) || 0, d.value),

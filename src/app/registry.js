@@ -311,7 +311,12 @@ const PANTALLAS = [
   },
   {
     id: 'C01a',
-    rol: ROL_PUBLICO,
+    // A diferencia de C01b (la vista que ve el comprador final, sin cuenta),
+    // C01a es la pantalla de gestion que usa la organizacion para publicar o
+    // retirar el QR (se llega aqui desde O04 "Compartir QR"). Antes compartia
+    // ROL_PUBLICO con C01b, lo que le quitaba toda la barra y el sidebar a una
+    // persona que si tenia sesion iniciada, dejandola sin boton para volver.
+    rol: ROL_ORGANIZACION,
     grupo: 'grp_publico',
     titulo: 'Compartir lote',
     proposito: 'Elegir campos públicos',

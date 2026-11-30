@@ -25,9 +25,11 @@ import {
   encuadreDe,
   opening,
   poseDe,
-  resolve
+  resolve,
+  sanitize
 } from '../assistant/index.js';
 import { bienvenidaVista, marcarBienvenidaVista } from './recuerdo.js';
+import { preguntarGemini } from '../assistant/gemini.js';
 
 const PANEL_ID = 'assistantPanel';
 const LAUNCHER_ID = 'assistantLauncher';
@@ -274,6 +276,13 @@ function mensaje(rol, carga) {
   const cuerpo = crear('span', 'assistant-msg__texto');
   burbuja.appendChild(cuerpo);
 
+  // La burbuja del bot se llena aparte, con efecto de escritura
+  // (escribirTexto). La del usuario es su propio mensaje: se muestra de una
+  // vez, nadie mas la llena despues.
+  if (rol === 'user' && carga.texto) {
+    cuerpo.textContent = carga.texto;
+  }
+
   if (Array.isArray(carga.pasos) && carga.pasos.length > 0) {
     const lista = crear('ol', 'assistant-msg__steps');
     for (const paso of carga.pasos) lista.appendChild(crear('li', null, paso));
@@ -338,7 +347,13 @@ function escalar(carga) {
   pintarChips([]);
 }
 
-function enviarMensaje(texto) {
+/**
+ * El motor determinista responde primero (gratis, sin red, ADR-16). Solo
+ * cuando no reconoce nada (`sin_match`) se intenta el respaldo con Gemini; si
+ * ese respaldo tambien falla (sin sesion, sin red, funcion no desplegada), se
+ * usa el texto determinista original en vez de dejar el chat sin respuesta.
+ */
+async function enviarMensaje(texto) {
   const contenido = String(texto || '').trim();
   if (!contenido) return;
 
@@ -350,6 +365,21 @@ function enviarMensaje(texto) {
 
   const contexto = contextoActual();
   const respuesta = resolve(contenido, contexto);
+
+  if (respuesta.intent === 'sin_match') {
+    const rol = contexto?.espacio || '';
+    const resumen = `Pantalla activa: ${contexto?.pantalla || 'desconocida'}.`;
+    const respaldo = await preguntarGemini(contenido, { rol, contexto: resumen });
+    if (respaldo.ok) {
+      // Gemini puede alucinar o ignorar su instruccion de sistema: el texto
+      // generado pasa por la misma lista negra que el motor determinista
+      // antes de mostrarse (nunca certificacion, nunca pagos prometidos).
+      const { text: textoSeguro } = sanitize(respaldo.texto);
+      respuesta.texto = textoSeguro;
+      respuesta.titulo = 'Respuesta generada con IA';
+    }
+  }
+
   const pose = poseDe(respuesta);
 
   if (cabeceraAvatar) aplicarPose(cabeceraAvatar, 'asking', 38);

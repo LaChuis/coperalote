@@ -268,9 +268,16 @@ export const renderC01b = function (variant) {
           </svg>
           <span>CooperaLote</span>
         </div>
-        <button class="btn-secondary btn-sm" data-action="navigate-to" data-target="A01">
-          Acceso a la plataforma
-        </button>
+        <div style="display: flex; align-items: center; gap: 8px;">
+          ${CooperaLote.puedeVolverAtras?.() ? `
+            <button class="btn-secondary btn-sm" data-action="navigate-back" title="Volver a donde estabas">
+              ← Volver
+            </button>
+          ` : ''}
+          <button class="btn-secondary btn-sm" data-action="navigate-to" data-target="A01">
+            Acceso a la plataforma
+          </button>
+        </div>
       </header>
 
       <div style="max-width: 520px; margin: 36px auto 0; width: 100%; padding: 0 16px; box-sizing: border-box;">

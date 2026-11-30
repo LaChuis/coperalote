@@ -411,6 +411,7 @@
 
 .stepper-input {
   flex: 1;
+  min-width: 0;
   height: 54px;
   text-align: center;
   font-family: var(--font-mono);
@@ -424,6 +425,7 @@
 
 .stepper-presets {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin-top: 10px;
 }
