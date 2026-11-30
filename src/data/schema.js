@@ -146,7 +146,8 @@ export function normalizeState(raw) {
       nombre: base.sesion?.nombre || 'Productor 01',
       orientacionInicial: base.sesion?.orientacionInicial || 'produccion',
       tieneEspacioPropio: base.sesion?.tieneEspacioPropio !== false,
-      tieneOrganizacionVinculada: base.sesion?.tieneOrganizacionVinculada !== false
+      tieneOrganizacionVinculada: base.sesion?.tieneOrganizacionVinculada !== false,
+      tieneEspacioComercial: base.sesion?.tieneEspacioComercial !== false
     },
     espaciosAdicionales: comoLista(base.espaciosAdicionales),
     productor,

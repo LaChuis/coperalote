@@ -8,10 +8,11 @@
 
 import { GUIDES, CONCEPTS, SCREEN_CHIPS, OPENING_CHIPS } from './corpus.js';
 import { formatWeight } from './context.js';
+import { poseDe } from './escenas.js';
 
 /** Respuesta vacía, con la forma que espera la interfaz. */
 function emptyResponse(id, texto, extra = {}) {
-  return {
+  const respuesta = {
     id,
     titulo: '',
     texto,
@@ -22,6 +23,8 @@ function emptyResponse(id, texto, extra = {}) {
     escalable: false,
     ...extra
   };
+  respuesta.pose = poseDe(respuesta);
+  return respuesta;
 }
 
 function money(value) {
@@ -95,10 +98,10 @@ export function respond(intent, context) {
         ? `${saludo} Tu siguiente paso es ${journey.titulo.toLowerCase()}.`
         : `${saludo} Dime en qué te ayudo.`;
       return emptyResponse('saludo', texto, {
-        titulo: 'BeeLin',
+        titulo: 'Beely',
         chips: chipsForScreen(screen).slice(0, 3),
         accion: nextStep ? accionSi(context, nextStep.screen, nextStep.label) : null,
-        tono: 'accion'
+        tono: 'saludo'
       });
     }
 
@@ -282,7 +285,7 @@ export function respond(intent, context) {
 export function buildOpening(context) {
   const journey = context.journey;
   const nextStep = journey && journey.siguiente ? journey.siguiente : null;
-  const titulo = context.nombre ? `Hola, ${context.nombre}` : 'Hola, soy BeeLin';
+  const titulo = context.nombre ? `Hola, ${context.nombre}` : 'Hola, soy Beely';
   const texto = nextStep
     ? `${journey.titulo}. Te llevo ahí con un toque, o pregúntame lo que necesites.`
     : 'Pregúntame lo que necesites, en tus propias palabras.';

@@ -1,0 +1,458 @@
+/* Pantallas del productor: el camino de la miel
+   Parte de css/app.css. El orden de carga de los archivos conserva la
+   cascada del archivo original. */
+
+/* ===================================================
+   COMPONENTES DE PERSONALIDAD "EL CAMINO DE LA MIEL"
+   Aprobados en guia_ux_personalidad.md
+   =================================================== */
+
+/* P1. NÚMERO HÉROE VIVO (P01 / O01) */
+.hero-metric-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 32px 36px;
+  margin-bottom: 24px;
+  box-shadow: 0 4px 20px -2px rgba(15, 61, 48, 0.05);
+  position: relative;
+  overflow: hidden;
+  background-image: 
+    radial-gradient(ellipse at top right, rgba(224, 135, 0, 0.06), transparent 50%),
+    radial-gradient(ellipse at bottom left, rgba(15, 61, 48, 0.03), transparent 60%);
+}
+
+.hero-voice-subtitle {
+  font-family: var(--font-display);
+  font-size: 19px;
+  color: var(--jade-selva);
+  margin-bottom: 12px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.hero-metric-display {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.hero-big-number {
+  font-family: var(--font-display);
+  font-size: 54px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--jade-selva);
+  letter-spacing: -0.03em;
+}
+
+.hero-unit {
+  font-family: var(--font-mono);
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--miel-viva);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.hero-context-line {
+  font-size: 14px;
+  color: var(--muted);
+  margin-bottom: 22px;
+  max-width: 600px;
+  line-height: 1.45;
+}
+
+/* Barra Segmentada de Kilos Físicos */
+.segment-bar-wrapper {
+  background: var(--surface-alt);
+  padding: 16px 20px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+}
+
+.segment-bar {
+  height: 12px;
+  width: 100%;
+  border-radius: var(--radius-full);
+  background: #E2E8F0;
+  display: flex;
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+
+.segment-fill {
+  height: 100%;
+  transition: width 0.4s ease;
+}
+
+.segment-fill.segment-disponible {
+  background: var(--miel-viva);
+}
+
+.segment-fill.segment-revision {
+  background: var(--cielo-chenes);
+}
+
+.segment-fill.segment-aclaracion {
+  background: var(--tierra-roja);
+}
+
+.segment-fill.segment-recibido {
+  background: var(--jade-selva);
+}
+
+.segment-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+}
+
+.segment-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--ink-secondary);
+}
+
+.segment-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.segment-dot.dot-disponible { background: var(--miel-viva); }
+.segment-dot.dot-revision { background: var(--cielo-chenes); }
+.segment-dot.dot-aclaracion { background: var(--tierra-roja); }
+.segment-dot.dot-recibido { background: var(--jade-selva); }
+
+.segment-legend-val {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 13px;
+}
+
+/* P5. "TU SIGUIENTE PASO" CONTEXTUAL */
+.next-step-card {
+  background: #FFFFFF;
+  border: 1.5px solid var(--cera-border);
+  border-left: 5px solid var(--jade-selva);
+  border-radius: var(--radius);
+  padding: 22px 26px;
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  box-shadow: 0 4px 16px -2px rgba(15, 61, 48, 0.04);
+}
+
+.next-step-card.urgent {
+  border-left-color: var(--tierra-roja);
+  background: var(--tierra-subtle);
+  border-color: var(--tierra-border);
+}
+
+.next-step-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 3px 9px;
+  border-radius: var(--radius-full);
+  background: var(--cera);
+  color: var(--jade-selva);
+  margin-bottom: 6px;
+}
+
+.next-step-card.urgent .next-step-tag {
+  background: #FEE2E2;
+  color: var(--tierra-roja);
+}
+
+.next-step-title {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--jade-selva);
+  margin: 0 0 4px 0;
+}
+
+.next-step-card.urgent .next-step-title {
+  color: var(--tierra-roja);
+}
+
+.next-step-desc {
+  font-size: 13.5px;
+  color: var(--muted);
+  margin: 0;
+  line-height: 1.45;
+}
+
+/* P4. TICKET CEREMONIAL TROQUELADO */
+.ticket-receipt {
+  background: var(--cera);
+  border: 1px dashed var(--cera-border);
+  border-radius: 12px;
+  padding: 24px;
+  position: relative;
+  box-shadow: 0 4px 14px rgba(15, 61, 48, 0.04);
+  font-family: var(--font-sans);
+  margin-bottom: 20px;
+}
+
+.ticket-receipt::before,
+.ticket-receipt::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 6px;
+  background-size: 12px 6px;
+  background-repeat: repeat-x;
+}
+
+.ticket-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding-bottom: 14px;
+  border-bottom: 1px dashed var(--cera-border);
+  margin-bottom: 14px;
+}
+
+.ticket-folio {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--jade-selva);
+}
+
+.ticket-date {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--muted-light);
+}
+
+.ticket-mono-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 0;
+  font-size: 13.5px;
+}
+
+.ticket-mono-row .label {
+  color: var(--muted);
+}
+
+.ticket-mono-row .value {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--jade-selva);
+}
+
+/* Sello circular estilo glifo maya */
+.glyph-seal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  width: 74px;
+  height: 74px;
+  border-radius: 50%;
+  border: 2px dashed var(--jade-selva);
+  color: var(--jade-selva);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 800;
+  text-transform: uppercase;
+  text-align: center;
+  padding: 4px;
+  letter-spacing: 0.05em;
+  background: rgba(15, 61, 48, 0.04);
+  transform: rotate(-6deg);
+}
+
+.glyph-seal svg {
+  width: 22px;
+  height: 22px;
+  stroke: var(--jade-selva);
+  margin-bottom: 2px;
+}
+
+.glyph-seal.seal-amber {
+  border-color: var(--miel-viva);
+  color: var(--miel-viva);
+  background: rgba(224, 135, 0, 0.05);
+}
+
+.glyph-seal.seal-amber svg {
+  stroke: var(--miel-viva);
+}
+
+/* P2. LÍNEA DE VIDA DEL FOLIO (TIMELINE FÍSICO DE 4 PARADAS) */
+.folio-timeline {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  position: relative;
+  margin: 20px 0;
+  padding: 18px 12px;
+  background: var(--surface-alt);
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+}
+
+.timeline-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  position: relative;
+  z-index: 2;
+}
+
+.timeline-step-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface);
+  border: 2px solid var(--line);
+  color: var(--muted-light);
+  margin-bottom: 8px;
+  transition: all 0.2s ease;
+}
+
+.timeline-step.completed .timeline-step-icon {
+  background: var(--jade-selva);
+  border-color: var(--jade-selva);
+  color: #FFFFFF;
+}
+
+.timeline-step.active .timeline-step-icon {
+  background: var(--miel-viva);
+  border-color: var(--miel-viva);
+  color: #FFFFFF;
+  box-shadow: 0 0 0 4px rgba(224, 135, 0, 0.25);
+  animation: pulse-attention 2s infinite;
+}
+
+.timeline-step-name {
+  font-size: 12.5px;
+  font-weight: 750;
+  color: var(--ink);
+  margin-bottom: 2px;
+}
+
+.timeline-step-sub {
+  font-size: 11px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+}
+
+.timeline-branch-alert {
+  grid-column: 1 / -1;
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--tierra-subtle);
+  border: 1px solid var(--tierra-border);
+  color: var(--tierra-roja);
+  font-size: 12.5px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* P7. STEPPER DE KILOS CON BOTONES PARA GUANTES (P02) */
+.kilos-stepper {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0;
+}
+
+.stepper-btn {
+  width: 54px;
+  height: 54px;
+  border-radius: var(--radius);
+  background: var(--surface-alt);
+  border: 1.5px solid var(--border-control);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--jade-selva);
+  transition: all 0.15s ease;
+  user-select: none;
+}
+
+.stepper-btn:hover {
+  background: var(--surface-hover);
+  border-color: var(--jade-selva);
+}
+
+.stepper-btn:active {
+  transform: scale(0.96);
+  background: #E2ECE6;
+}
+
+.stepper-input {
+  flex: 1;
+  height: 54px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--jade-selva);
+  border: 2px solid var(--border-control);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.stepper-presets {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.preset-chip {
+  padding: 6px 14px;
+  border-radius: var(--radius-full);
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--jade-selva);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.preset-chip:hover {
+  background: var(--cera);
+  border-color: var(--miel-viva);
+  color: var(--miel-viva);
+}@media (max-width: 768px) {
+  .hero-metric-card {
+    padding: 24px 20px;
+  }
+  .hero-big-number {
+    font-size: 42px;
+  }
+  .folio-timeline {
+    grid-template-columns: 1fr 1fr;
+  }
+}

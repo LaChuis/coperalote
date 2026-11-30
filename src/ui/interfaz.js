@@ -26,6 +26,27 @@ export function showToast(message) {
 }
 
 
+let ultimoFocoModal = null;
+
+function atraparFocoModal(evento) {
+  if (evento.key !== 'Tab') return;
+  const dialog = document.getElementById('appModalDialog');
+  if (!dialog || !dialog.classList.contains('is-open')) return;
+  const focusables = [
+    ...dialog.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')
+  ];
+  if (focusables.length === 0) return;
+  const primero = focusables[0];
+  const ultimo = focusables[focusables.length - 1];
+  if (evento.shiftKey && document.activeElement === primero) {
+    evento.preventDefault();
+    ultimo.focus();
+  } else if (!evento.shiftKey && document.activeElement === ultimo) {
+    evento.preventDefault();
+    primero.focus();
+  }
+}
+
 export function openModal({ title, subtitle, contentHtml, primaryBtnText, onPrimary, secondaryBtnText = 'Cancelar' }) {
   const backdrop = document.getElementById('appModalBackdrop');
   const dialog = document.getElementById('appModalDialog');
@@ -33,6 +54,10 @@ export function openModal({ title, subtitle, contentHtml, primaryBtnText, onPrim
   const modalSubtitle = document.getElementById('modalSubtitle');
   const modalBody = document.getElementById('modalBody');
   const modalFooter = document.getElementById('modalFooter');
+
+  if (typeof document !== 'undefined' && document.activeElement && document.activeElement !== document.body) {
+    ultimoFocoModal = document.activeElement;
+  }
 
   if (modalTitle) modalTitle.textContent = title;
   if (modalSubtitle) modalSubtitle.textContent = subtitle || '';
@@ -49,64 +74,180 @@ export function openModal({ title, subtitle, contentHtml, primaryBtnText, onPrim
     }
   }
   backdrop?.classList.add('is-open');
-  dialog?.classList.add('is-open');
+  if (dialog) {
+    dialog.classList.add('is-open');
+    if (!dialog.__focusTrapBound) {
+      dialog.__focusTrapBound = true;
+      dialog.addEventListener('keydown', atraparFocoModal);
+    }
+    const primero = dialog.querySelector('input, select, textarea, #modalPrimaryBtn, button');
+    if (primero && typeof primero.focus === 'function') {
+      setTimeout(() => primero.focus(), 30);
+    }
+  }
 }
 
 export function closeModal() {
   document.getElementById('appModalBackdrop')?.classList.remove('is-open');
   document.getElementById('appModalDialog')?.classList.remove('is-open');
+  if (ultimoFocoModal && typeof ultimoFocoModal.focus === 'function') {
+    ultimoFocoModal.focus();
+    ultimoFocoModal = null;
+  }
 }
 
-export function openCreateSpaceModal() {
+export function openCreateSpaceModal(initialTab = 'productor') {
   const store = getStore();
-  const defaultName = store.productor?.nombre || 'Productor 01';
+  const defaultProdName = store.productor?.nombre || 'Productor 01';
+  const defaultOrgName = store.organizacion?.nombre || 'Cooperativa Apícola del Mayab';
+  const defaultLocation = store.productor?.procedencia || 'Othón P. Blanco';
+
   openModal({
-    title: 'Crear espacio independiente',
-    subtitle: 'Trabajar independientemente crea un espacio propio para producir, llevar inventario y vender, sin obligar a configurar una cooperativa (sistema.md §2).',
+    title: 'Crear o vincular espacio de trabajo',
+    subtitle: 'Elige qué tipo de espacio deseas configurar. En CooperaLote puedes operar como productor independiente, como centro de acopio de cooperativa o gestionar el área comercial.',
     contentHtml: `
-      <div style="display: flex; flex-direction: column; gap: 14px;">
-        <div class="form-group">
-          <label class="form-label" for="newSpaceTitular">Nombre del productor o titular <span class="req">*</span></label>
-          <input type="text" id="newSpaceTitular" class="form-control" placeholder="Ej. Productor 01" value="${escapeHtml(defaultName)}">
+      <div style="display: flex; flex-direction: column; gap: 18px;">
+        <!-- Selector de pestañas segmentadas estilo Apple -->
+        <div style="display: flex; background: rgba(0,0,0,0.05); padding: 3px; border-radius: 980px; gap: 4px;">
+          <button type="button" id="tabCreateProd" class="apple-segment-tab ${initialTab === 'productor' ? 'active' : ''}" style="flex: 1; padding: 7px 10px; font-size: 12.5px; font-weight: 700; border-radius: 980px; border: none; cursor: pointer; transition: all 0.16s ease; background: ${initialTab === 'productor' ? '#FFFFFF' : 'transparent'}; color: #163C35; box-shadow: ${initialTab === 'productor' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none'};">
+            1. Apiario Propio (P01)
+          </button>
+          <button type="button" id="tabCreateOrg" class="apple-segment-tab ${initialTab === 'organizacion' ? 'active' : ''}" style="flex: 1; padding: 7px 10px; font-size: 12.5px; font-weight: 700; border-radius: 980px; border: none; cursor: pointer; transition: all 0.16s ease; background: ${initialTab === 'organizacion' ? '#FFFFFF' : 'transparent'}; color: #163C35; box-shadow: ${initialTab === 'organizacion' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none'};">
+            2. Centro de Acopio (O01)
+          </button>
+          <button type="button" id="tabCreateCom" class="apple-segment-tab ${initialTab === 'comercial' ? 'active' : ''}" style="flex: 1; padding: 7px 10px; font-size: 12.5px; font-weight: 700; border-radius: 980px; border: none; cursor: pointer; transition: all 0.16s ease; background: ${initialTab === 'comercial' ? '#FFFFFF' : 'transparent'}; color: #163C35; box-shadow: ${initialTab === 'comercial' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none'};">
+            3. Área Comercial (V01)
+          </button>
         </div>
-        <div class="form-group">
-          <label class="form-label" for="newSpaceLocation">Procedencia general (Municipio) <span class="req">*</span></label>
-          <select id="newSpaceLocation" class="form-control">
-            <option value="Othón P. Blanco" selected>Othón P. Blanco</option>
-            <option value="Bacalar">Bacalar</option>
-            <option value="Felipe Carrillo Puerto">Felipe Carrillo Puerto</option>
-            <option value="José María Morelos">José María Morelos</option>
-          </select>
+
+        <!-- Panel 1: Productor -->
+        <div id="panelCreateProd" style="display: ${initialTab === 'productor' ? 'flex' : 'none'}; flex-direction: column; gap: 12px;">
+          <div class="form-group">
+            <label class="form-label" for="newSpaceTitular">Nombre del productor o titular <span class="req">*</span></label>
+            <input type="text" id="newSpaceTitular" class="form-control" placeholder="Ej. Mateo Pech Chan" value="${escapeHtml(defaultProdName)}">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="newSpaceLocation">Procedencia general (Municipio) <span class="req">*</span></label>
+            <select id="newSpaceLocation" class="form-control">
+              <option value="Othón P. Blanco" ${defaultLocation.includes('Othón') ? 'selected' : ''}>Othón P. Blanco</option>
+              <option value="Bacalar" ${defaultLocation.includes('Bacalar') ? 'selected' : ''}>Bacalar</option>
+              <option value="Felipe Carrillo Puerto" ${defaultLocation.includes('Felipe') ? 'selected' : ''}>Felipe Carrillo Puerto</option>
+              <option value="José María Morelos" ${defaultLocation.includes('José') ? 'selected' : ''}>José María Morelos</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="newSpaceModalidad">¿Modalidad de trabajo?</label>
+            <select id="newSpaceModalidad" class="form-control">
+              <option value="independiente">Producción propia, inventario y ventas directas</option>
+              <option value="integrante">Producción propia y entregas a organizaciones</option>
+            </select>
+          </div>
         </div>
-        <div class="form-group">
-          <label class="form-label" for="newSpaceModalidad">¿Qué tareas realizarás en este espacio?</label>
-          <select id="newSpaceModalidad" class="form-control">
-            <option value="independiente">Producción propia, inventario y ventas directas</option>
-            <option value="integrante">Producción propia y entregas a organizaciones</option>
-          </select>
+
+        <!-- Panel 2: Organización / Acopio -->
+        <div id="panelCreateOrg" style="display: ${initialTab === 'organizacion' ? 'flex' : 'none'}; flex-direction: column; gap: 12px;">
+          <div class="notice-box notice-info" style="margin: 0; padding: 10px 14px; font-size: 12.5px;">
+            El centro de acopio permite recibir entregas en rampa, verificar báscula con doble pesada y consolidar lotes trazables.
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="newOrgName">Nombre de la Organización o Cooperativa <span class="req">*</span></label>
+            <input type="text" id="newOrgName" class="form-control" placeholder="Ej. Cooperativa Apícola del Mayab" value="${escapeHtml(defaultOrgName)}">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="newOrgAcopio">Ubicación de la nave de acopio / báscula</label>
+            <input type="text" id="newOrgAcopio" class="form-control" placeholder="Ej. Othón P. Blanco, Quintana Roo" value="${escapeHtml(store.organizacion?.acopioUbicacion || 'Othón P. Blanco, Quintana Roo')}">
+          </div>
+        </div>
+
+        <!-- Panel 3: Comercial -->
+        <div id="panelCreateCom" style="display: ${initialTab === 'comercial' ? 'flex' : 'none'}; flex-direction: column; gap: 12px;">
+          <div class="notice-box notice-info" style="margin: 0; padding: 10px 14px; font-size: 12.5px;">
+            El área comercial coordina la cartera de clientes, contratos, pedidos mayoristas, entregas a compradores y registro de cobros.
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="newComOrgName">Organización o razón comercial de ventas</label>
+            <input type="text" id="newComOrgName" class="form-control" placeholder="Ej. Cooperativa Apícola del Mayab" value="${escapeHtml(defaultOrgName)}">
+          </div>
         </div>
       </div>
     `,
-    primaryBtnText: 'Crear y abrir espacio',
+    primaryBtnText: 'Crear y entrar al espacio',
     onPrimary: () => {
-      const titular = document.getElementById('newSpaceTitular')?.value.trim() || 'Productor 01';
-      const procedencia = document.getElementById('newSpaceLocation')?.value || 'Othón P. Blanco';
-      const modalidad = document.getElementById('newSpaceModalidad')?.value || 'independiente';
+      let activeTab = 'productor';
+      const btnProd = document.getElementById('tabCreateProd');
+      const btnOrg = document.getElementById('tabCreateOrg');
+      const btnCom = document.getElementById('tabCreateCom');
+      if (btnOrg?.classList.contains('active')) activeTab = 'organizacion';
+      else if (btnCom?.classList.contains('active')) activeTab = 'comercial';
+
       const st = getStore();
       if (!st.sesion) st.sesion = {};
-      st.sesion.tieneEspacioPropio = true;
-      st.sesion.nombre = titular;
-      st.productor.nombre = titular;
-      st.productor.procedencia = procedencia;
-      st.productor.espacioNombre = `Mi producción · ${titular}`;
-      st.productor.modalidad = modalidad;
-      saveStore(st);
-      closeModal();
-      showToast(`Espacio "Mi producción · ${titular}" creado con éxito`);
-      setRole('productor');
-      navigateTo('P01');
+
+      if (activeTab === 'productor') {
+        const titular = document.getElementById('newSpaceTitular')?.value.trim() || 'Productor 01';
+        const procedencia = document.getElementById('newSpaceLocation')?.value || 'Othón P. Blanco';
+        const modalidad = document.getElementById('newSpaceModalidad')?.value || 'independiente';
+        st.sesion.tieneEspacioPropio = true;
+        st.sesion.nombre = titular;
+        st.productor.nombre = titular;
+        st.productor.procedencia = procedencia;
+        st.productor.espacioNombre = `Mi producción · ${titular}`;
+        st.productor.modalidad = modalidad;
+        saveStore(st);
+        closeModal();
+        showToast(`Espacio "Mi producción · ${titular}" creado con éxito`);
+        setRole('productor');
+        navigateTo('P01');
+      } else if (activeTab === 'organizacion') {
+        const orgName = document.getElementById('newOrgName')?.value.trim() || 'Cooperativa Apícola';
+        const orgUbic = document.getElementById('newOrgAcopio')?.value.trim() || 'Othón P. Blanco, Quintana Roo';
+        st.sesion.tieneOrganizacionVinculada = true;
+        st.organizacion.nombre = orgName;
+        st.organizacion.acopioUbicacion = orgUbic;
+        saveStore(st);
+        closeModal();
+        showToast(`Centro de Acopio "${orgName}" configurado`);
+        setRole('organizacion');
+        navigateTo('O01');
+      } else {
+        const comOrg = document.getElementById('newComOrgName')?.value.trim() || defaultOrgName;
+        st.sesion.tieneOrganizacionVinculada = true;
+        st.sesion.tieneEspacioComercial = true;
+        st.organizacion.nombre = comOrg;
+        saveStore(st);
+        closeModal();
+        showToast(`Espacio Comercial de "${comOrg}" activado`);
+        setRole('comercial');
+        navigateTo('V01');
+      }
     }
   });
+
+  // Conectar interactividad de los tabs
+  setTimeout(() => {
+    const tabs = [
+      { tab: document.getElementById('tabCreateProd'), panel: document.getElementById('panelCreateProd') },
+      { tab: document.getElementById('tabCreateOrg'), panel: document.getElementById('panelCreateOrg') },
+      { tab: document.getElementById('tabCreateCom'), panel: document.getElementById('panelCreateCom') }
+    ];
+
+    tabs.forEach(({ tab, panel }) => {
+      if (!tab) return;
+      tab.addEventListener('click', () => {
+        tabs.forEach(t => {
+          if (!t.tab) return;
+          t.tab.classList.remove('active');
+          t.tab.style.background = 'transparent';
+          t.tab.style.boxShadow = 'none';
+          if (t.panel) t.panel.style.display = 'none';
+        });
+        tab.classList.add('active');
+        tab.style.background = '#FFFFFF';
+        tab.style.boxShadow = '0 1px 3px rgba(0,0,0,0.1)';
+        if (panel) panel.style.display = 'flex';
+      });
+    });
+  }, 20);
 }
 
 export function activateAdditionalSpace(spaceId) {
@@ -158,6 +299,7 @@ export function openCheckInviteModal() {
       const st = getStore();
       if (!st.sesion) st.sesion = {};
       st.sesion.tieneOrganizacionVinculada = true;
+      st.sesion.tieneEspacioComercial = true;
       st.organizacion.nombre = orgVal;
       st.organizacion.codigoInvitacion = codeVal;
       saveStore(st);
@@ -217,25 +359,34 @@ export function openProfileModal() {
 const BEELIN_SPRITES = {
   waving: 'mockups/imgs/beelin/beelin-waving.png',
   pointing: 'mockups/imgs/beelin/beelin-pointing.png',
-  teaching: 'mockups/imgs/beelin/beelin-pointing.png',
+  teaching: 'mockups/imgs/beelin/beelin-teaching.png',
   sign: 'mockups/imgs/beelin/beelin-sign.png',
-  ticket: 'mockups/imgs/beelin/beelin-sign.png',
+  ticket: 'mockups/imgs/beelin/beelin-ticket.png',
   flying: 'mockups/imgs/beelin/beelin-flying.png',
-  happy: 'mockups/imgs/beelin/beelin-flying.png',
+  happy: 'mockups/imgs/beelin/beelin-happy.png',
   asking: 'mockups/imgs/beelin/beelin-asking.png',
-  thanks: 'mockups/imgs/beelin/beelin-asking.png',
+  thanks: 'mockups/imgs/beelin/beelin-thanks.png',
   thumbsup: 'mockups/imgs/beelin/beelin-thumbsup.png',
-  success: 'mockups/imgs/beelin/beelin-thumbsup.png',
+  success: 'mockups/imgs/beelin/beelin-success.png',
   worried: 'mockups/imgs/beelin/beelin-worried.png',
-  alert: 'mockups/imgs/beelin/beelin-worried.png',
-  warning: 'mockups/imgs/beelin/beelin-worried.png'
+  alert: 'mockups/imgs/beelin/beelin-alert.png',
+  warning: 'mockups/imgs/beelin/beelin-warning.png',
+  surprised: 'mockups/imgs/beelin/beelin-surprised.png',
+  calm: 'mockups/imgs/beelin/beelin-calm.png',
+  honey: 'mockups/imgs/beelin/beelin-honey.png',
+  writing: 'mockups/imgs/beelin/beelin-writing.png',
+  thinking: 'mockups/imgs/beelin/beelin-thinking.png',
+  panic: 'mockups/imgs/beelin/beelin-panic.png',
+  inspect: 'mockups/imgs/beelin/beelin-inspect.png',
+  question: 'mockups/imgs/beelin/beelin-question.png'
 };
 
 export function renderBeelinAvatar(pose = 'waving', size = 64) {
   const src = BEELIN_SPRITES[pose] || BEELIN_SPRITES.waving;
+  const h = Math.round(size * 0.88);
   return `
-    <div class="beelin-avatar-frame beelin-pose-${escapeHtml(pose)}" style="display:inline-flex; align-items:center; justify-content:center; height:${size}px;">
-      <img src="${src}" alt="BeeLin - Asistente Apícola (${escapeHtml(pose)})" class="beelin-sprite-img" style="height:${size}px; width:auto; max-height:100%; object-fit:contain; filter:drop-shadow(0 4px 8px rgba(15, 61, 48, 0.16));" draggable="false" />
+    <div class="beelin-avatar-frame beelin-pose-${escapeHtml(pose)}" style="display:flex; align-items:flex-end; justify-content:center; width:100%; height:100%;">
+      <img src="${src}" alt="Beely - Asistente Apícola (${escapeHtml(pose)})" class="beelin-sprite-img" style="height:${h}px; width:auto; max-width:90%; max-height:90%; object-fit:contain; object-position:bottom center;" draggable="false" onerror="this.onerror=null; this.src='mockups/imgs/beelin/beelin-waving.png';" />
     </div>
   `;
 }
@@ -257,14 +408,16 @@ export function openApicolaGuideModal(activeTab = 'productor') {
   const renderGuideContent = (tab) => {
     const guidePose = tab === 'productor' ? 'pointing' : tab === 'acopio' ? 'sign' : 'thumbsup';
     const beelinHeaderHtml = `
-      <div class="beelin-guide-header">
-        <div class="beelin-modal-avatar">
-          ${renderBeelinAvatar(guidePose, 88)}
+      <div class="apple-speech-card" style="margin-bottom: 18px;">
+        <div class="apple-speech-avatar">
+          <div class="apple-speech-cameo">
+            ${renderBeelinAvatar(guidePose, 72)}
+          </div>
         </div>
-        <div class="beelin-speech-cloud">
-          <div class="beelin-cloud-name">BeeLin · Tu Asistente Apícola</div>
-          <p class="beelin-cloud-text">
-            "¡Hola! Te voy a explicar paso a paso cómo funciona CooperaLote para que tu miel esté protegida y bien cobrada. Toca una pestaña para ver qué se hace en cada etapa:"
+        <div class="apple-speech-content">
+          <div class="apple-speech-tag">Guía Rápida · Beely</div>
+          <p class="apple-speech-quote">
+            "Todo tu proceso explicado en 3 pasos directos para que tu miel esté protegida y bien cobrada."
           </p>
         </div>
       </div>
@@ -313,7 +466,7 @@ export function openApicolaGuideModal(activeTab = 'productor') {
                   <h4 class="guide-step-title">Prueba de Humedad en Campo</h4>
                 </div>
                 <p class="guide-step-desc">
-                  Con el refractómetro óptico se analiza una gota de miel. Para cumplir la norma de exportación debe tener <strong>≤ 19.5% de humedad</strong> para evitar que fermente.
+                  Con el refractómetro óptico se analiza una gota de miel. Conviene verificar que tenga <strong>≤ 19.5% de humedad</strong> para evitar que fermente.
                 </p>
                 <div class="guide-step-tips">
                   🍯 La humedad medida en el refractómetro se registra con cada pesaje y queda visible en la ficha del lote.
@@ -497,11 +650,11 @@ export function openApicolaGuideModal(activeTab = 'productor') {
   renderGuideContentActual = renderGuideContent;
 }
 
-// Base de Conocimiento de Pasos Contextuales de BeeLin
-const BEELIN_CONTEXT_HELP = {
+// Base de Conocimiento de Pasos Contextuales de Beely
+export const BEELIN_CONTEXT_HELP = {
   'A01': {
     pose: 'waving',
-    bubble: '¡Hola! Soy BeeLin 🐝 Puedes iniciar sesión o tocar "Crear cuenta nueva" para registrarte desde cero.',
+    bubble: '¡Hola! Soy Beely 🐝 Puedes iniciar sesión o tocar "Crear cuenta nueva" para registrarte desde cero.',
     title: 'Acceso y Creación de Cuenta',
     steps: [
       'Si es tu primera vez, toca la pestaña "Crear cuenta nueva" arriba del formulario.',
@@ -573,6 +726,18 @@ const BEELIN_CONTEXT_HELP = {
     actionLabel: 'Ir a mi resumen',
     actionScreen: 'P01'
   },
+  'C02': {
+    pose: 'sign',
+    bubble: 'Aquí están los registros capturados sin señal, guardados en este dispositivo.',
+    title: 'Cola Local sin Conexión',
+    steps: [
+      'Cada tarjeta es un registro provisional capturado mientras no había red.',
+      'Revisa los datos antes de confirmar su envío o resolver un pendiente.',
+      'Los registros se conservan en este dispositivo hasta que los proceses.'
+    ],
+    actionLabel: 'Ir a mi resumen',
+    actionScreen: 'P01'
+  },
   'O01': {
     pose: 'pointing',
     bubble: 'Este es el centro de acopio. Aquí controlamos los kilos que entran y salen de la bodega.',
@@ -591,7 +756,7 @@ const BEELIN_CONTEXT_HELP = {
     title: 'Báscula y Refractómetro en Acopio',
     steps: [
       'Paso 1: Coloca el tambo en la báscula, descuenta la tara y obtén el peso neto.',
-      'Paso 2: Con el refractómetro revisa que la humedad sea menor a 19.5% para exportación.',
+      'Paso 2: Con el refractómetro revisa que la humedad sea menor a 19.5% según el criterio de la organización.',
         'Paso 3: Toca "Confirmar pesaje" para emitir el comprobante y registrar los kilos.'
     ],
     actionLabel: 'Ver Lotes de Venta',
@@ -599,7 +764,7 @@ const BEELIN_CONTEXT_HELP = {
   },
   'O04': {
     pose: 'pointing',
-    bubble: 'Aquí agrupamos la miel de varios apicultores para armar lotes de exportación.',
+    bubble: 'Aquí agrupamos la miel de varios apicultores para armar lotes con trazabilidad.',
     title: 'Formación de Lotes con Trazabilidad',
     steps: [
         'Juntamos entregas de la misma floración en un lote con trazabilidad.',
@@ -621,6 +786,54 @@ const BEELIN_CONTEXT_HELP = {
     ],
     actionLabel: 'Ir a Báscula',
     actionScreen: 'O03'
+  },
+  'O05': {
+    pose: 'sign',
+    bubble: 'Aquí llevas el balance en bodega: entradas, salidas, ajustes y existencias.',
+    title: 'Control de Inventario (Kardex)',
+    steps: [
+      'Revisa los kilos disponibles y comprometidos en la bodega de la organización.',
+      'Consulta el desglose de movimientos por lote y fecha.',
+      'Si hubo una merma o muestreo, usa "Registrar ajuste" indicando el motivo.'
+    ],
+    actionLabel: 'Ver Lotes',
+    actionScreen: 'O04'
+  },
+  'O06': {
+    pose: 'pointing',
+    bubble: 'Adjunta comprobantes, fotos o informes que respalden los lotes y recepciones.',
+    title: 'Evidencias Documentales',
+    steps: [
+      'Selecciona el lote o la recepción a la que pertenece el archivo.',
+      'Indica el tipo de documento y una descripción breve.',
+      'Recuerda que los documentos son privados y "Revisado" no significa certificación.'
+    ],
+    actionLabel: 'Ver Lotes',
+    actionScreen: 'O04'
+  },
+  'C03a': {
+    pose: 'sign',
+    bubble: 'Consulta y exporta los cortes de entregas, inventario y actividad comercial.',
+    title: 'Reportes y Balances Operativos',
+    steps: [
+      'Elige el periodo y el tipo de corte que necesitas revisar.',
+      'Verifica las cifras de entradas, salidas y existencias al corte.',
+      'Descarga el archivo CSV o imprime el resumen en PDF para tu archivo.'
+    ],
+    actionLabel: 'Ver Bitácora',
+    actionScreen: 'C03b'
+  },
+  'C03b': {
+    pose: 'thumbsup',
+    bubble: 'Esta bitácora guarda en orden cada operación registrada en el espacio.',
+    title: 'Historial de Operaciones',
+    steps: [
+      'Consulta quién hizo cada movimiento, la fecha y el folio relacionado.',
+      'Filtra por tipo de operación para auditar entregas, lotes o despachos.',
+      'Cada operación de negocio deja un registro verificable en este historial.'
+    ],
+    actionLabel: 'Ver Reportes',
+    actionScreen: 'C03a'
   },
   'V01': {
     pose: 'flying',
@@ -660,27 +873,51 @@ const BEELIN_CONTEXT_HELP = {
   },
   'V04': {
     pose: 'pointing',
-    bubble: 'Supervisa las rutas de embarque marítimo y terrestre hacia destino.',
-    title: 'Rutas de Exportación y Despacho',
+    bubble: 'Registra un nuevo pedido comercial y asigna el volumen comprometido del lote disponible.',
+    title: 'Registro de Pedidos y Despacho',
     steps: [
-      'Rastrea los contenedores en tránsito hacia puertos y aduanas.',
-        'Verifica que los precintos de seguridad coincidan con los documentos de entrega.',
-      'Cada lote mantiene su cadena de custodia inalterable.'
+      'Selecciona el cliente comprador y la presentación acordada.',
+        'Verifica que los kilos solicitados no superen el inventario disponible en bodega.',
+      'Cada lote conserva el registro de sus entregas de origen.'
     ],
     actionLabel: 'Ver Panel Comercial',
     actionScreen: 'V01'
   },
   'V05': {
     pose: 'pointing',
-    bubble: 'Catálogo de miel en bodega lista para asignar a nuevos compradores.',
+    bubble: 'Catálogo de miel en bodega lista para despachar a pedidos confirmados.',
     title: 'Inventario de Lotes Disponibles',
     steps: [
       'Revisa los tambos listos clasificados por floración y humedad.',
-      'Verifica el dictamen de pureza emitido por laboratorio.',
-      'Asigna volumen a los contratos de venta pendientes.'
+      'Verifica la evidencia documental registrada por la organización.',
+      'Registra la salida física vinculada al pedido comercial.'
     ],
     actionLabel: 'Crear Contrato',
     actionScreen: 'V03'
+  },
+  'V06': {
+    pose: 'thumbsup',
+    bubble: 'Registra los pagos recibidos de tus clientes sin alterar las existencias de miel.',
+    title: 'Cobranza y Liquidaciones',
+    steps: [
+      'Selecciona el pedido comercial con saldo pendiente por cobrar.',
+      'Anota el monto recibido en pesos y la referencia del pago.',
+      'El cobro actualiza el saldo financiero del pedido sin mover el inventario.'
+    ],
+    actionLabel: 'Ver Pedidos',
+    actionScreen: 'V03'
+  },
+  'C01a': {
+    pose: 'pointing',
+    bubble: 'Elige qué datos declarados por la organización se mostrarán al escanear el código QR.',
+    title: 'Configurar y Compartir Lote',
+    steps: [
+      'Selecciona el lote que deseas compartir mediante enlace o código QR.',
+      'Revisa los campos públicos autorizados (sin datos personales ni precios internos).',
+      'Abre la vista pública para comprobar cómo la verá la persona compradora.'
+    ],
+    actionLabel: 'Ver Consulta Pública',
+    actionScreen: 'C01b'
   },
   'C01': {
     pose: 'sign',
@@ -688,8 +925,8 @@ const BEELIN_CONTEXT_HELP = {
     title: 'Portal Público de Trazabilidad',
     steps: [
       'Cualquier persona que compre un frasco puede escanear su código.',
-      'Muestra el origen de la miel, el apiario y las flores silvestres.',
-      'Transmite confianza total y orgullo por el trabajo de los apicultores.'
+      'Muestra el origen de la miel, el municipio y las flores declaradas.',
+      'Presenta la información declarada por la organización sin exponer datos personales.'
     ],
     actionLabel: 'Ver Frasco Interactivo',
     actionScreen: 'C01b'
@@ -740,48 +977,53 @@ export function openBeelinHelp(screenCode) {
   const pose = helpData.pose || 'pointing';
 
   openModal({
-    title: `BeeLin te ayuda: ${helpData.title}`,
-    subtitle: 'Tu asistente animada te explica qué hacer en este paso.',
+    title: helpData.title,
+    subtitle: 'Orientación paso a paso con Beely',
     contentHtml: `
-      <div style="display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap;">
-        <div style="text-align: center; flex-shrink: 0; margin: 0 auto;">
-          ${renderBeelinAvatar(pose, 115)}
-          <div style="font-size: 14px; font-weight: 800; color: #0F3D30; margin-top: 6px;">BeeLin</div>
-          <div style="font-size: 11.5px; color: #E08700; font-weight: 700;">Asistente Apícola</div>
-        </div>
-        <div style="flex: 1; min-width: 260px;">
-          <div class="beelin-speech-cloud" style="margin-bottom: 16px;">
-            <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #0F3D30; font-weight: 600;">
+      <div class="apple-help-dialog">
+        <!-- Tarjeta principal de Beely: Diálogo claro con contraste elevado -->
+        <div class="apple-speech-card">
+          <div class="apple-speech-avatar">
+            <div class="apple-speech-cameo">
+              ${renderBeelinAvatar(pose, 76)}
+            </div>
+          </div>
+          <div class="apple-speech-content">
+            <div class="apple-speech-tag">Beely te orienta</div>
+            <p class="apple-speech-quote">
               "${escapeHtml(helpData.bubble)}"
             </p>
           </div>
+        </div>
 
-          <div style="font-size: 13.5px; font-weight: 800; color: #0F3D30; margin-bottom: 8px;">
-            Pasos para esta pantalla:
-          </div>
-          <div style="display: flex; flex-direction: column; gap: 10px;">
+        <!-- Pasos clave limpios y concisos estilo tarjetas iOS / macOS -->
+        <div class="apple-steps-section">
+          <div class="apple-steps-label">Pasos para continuar</div>
+          <div class="apple-steps-list">
             ${helpData.steps.map((st, i) => `
-              <div style="display: flex; align-items: flex-start; gap: 10px; background: #FAF8F4; border: 1px solid #E2DCCF; border-radius: 8px; padding: 10px 12px;">
-                <span style="width: 24px; height: 24px; border-radius: 50%; background: #0F3D30; color: #E5C365; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">${i+1}</span>
-                <span style="font-size: 13px; color: #334155; line-height: 1.45;">${escapeHtml(st)}</span>
+              <div class="apple-step-row">
+                <span class="apple-step-num">${i + 1}</span>
+                <span class="apple-step-text">${escapeHtml(st)}</span>
               </div>
             `).join('')}
           </div>
+        </div>
 
-          <div style="display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap;">
-            ${helpData.actionLabel ? `
-              <button type="button" class="btn-primary btn-sm" data-action="navigate-to" data-close="modal" data-target="${helpData.actionScreen}" data-role="${helpData.actionRole || ''}" style="font-size: 13px;">
-                ${escapeHtml(helpData.actionLabel)} →
-              </button>
-            ` : ''}
-            <button type="button" class="btn-secondary btn-sm" data-action="open-guide" data-close="modal" style="font-size: 13px;">
-              Ver guía completa de 3 pasos
+        <!-- Acciones directas -->
+        <div class="apple-dialog-actions">
+          ${helpData.actionLabel ? `
+            <button type="button" class="apple-action-primary" data-action="navigate-to" data-close="modal" data-target="${helpData.actionScreen}" data-role="${helpData.actionRole || ''}">
+              ${escapeHtml(helpData.actionLabel)}
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
             </button>
-          </div>
+          ` : ''}
+          <button type="button" class="apple-action-secondary" data-action="open-guide" data-close="modal">
+            Ver guía de 3 pasos
+          </button>
         </div>
       </div>
     `,
-    primaryBtnText: '¡Gracias BeeLin, ya entendí!',
+    primaryBtnText: 'Entendido',
     onPrimary: () => closeModal(),
     secondaryBtnText: 'Cerrar'
   });
@@ -805,7 +1047,7 @@ export function updateBeelinContext(screenCode) {
     bubble.style.display = 'block';
   }
   if (container) {
-    container.innerHTML = renderBeelinAvatar(pose, 64);
+    container.innerHTML = renderBeelinAvatar(pose, 68);
   }
 }
 
@@ -1115,14 +1357,14 @@ export function openViewTicketModal({ folio, fecha, tipo, kg, origen, sello = 'C
 
 export function openLabCertModal(certCode) {
   openModal({
-    title: 'Dictamen de Análisis de Calidad y Pureza',
-    subtitle: `Informe de laboratorio · Folio ${certCode}`,
+    title: 'Informe de Revisión y Evidencia Documental',
+    subtitle: `Informe declarado por la organización · Folio ${certCode}`,
     contentHtml: `
       <div class="ticket-receipt" style="margin-bottom: 0;">
         <div class="ticket-header">
           <div>
             <div class="ticket-folio">${certCode}</div>
-            <div class="ticket-date">Inspección de Lote · Norma Internacional EU</div>
+            <div class="ticket-date">Inspección de Lote · Criterio técnico de la organización</div>
           </div>
           <div class="glyph-seal">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
@@ -1186,7 +1428,10 @@ export function toggleMobileSheet(force) {
 
 export function toggleUserMenu() {
   const dropdown = document.getElementById('navbarUserDropdown');
-  dropdown?.classList.toggle('is-open');
+  const btn = document.getElementById('navbarUserBtn');
+  if (!dropdown) return;
+  const isOpen = dropdown.classList.toggle('is-open');
+  btn?.setAttribute('aria-expanded', String(isOpen));
 }
 
 export function logout() {
@@ -1266,7 +1511,10 @@ export function onBasculaWeightChange(recId, declaredKg, currentValStr) {
 
 export function toggleSpaceDropdown() {
   const dropdown = document.getElementById('navbarSpaceDropdown');
-  dropdown?.classList.toggle('is-open');
+  const btn = document.getElementById('navbarSpaceBtn');
+  if (!dropdown) return;
+  const isOpen = dropdown.classList.toggle('is-open');
+  btn?.setAttribute('aria-expanded', String(isOpen));
 }
 
 export function switchWorkspace(role) {

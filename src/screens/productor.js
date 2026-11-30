@@ -117,46 +117,53 @@ export const renderP01 = function (variant) {
 
     return `
       <div>
-        <!-- Cabecera Apícola con Saludo y Ubicación -->
-        <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 22px; flex-wrap: wrap; gap: 14px;">
-          <div>
-            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
-              <span class="space-row-tag">Temporada de cosecha 2026 activa</span>
-              <span style="font-size: 12px; color: var(--muted);">· Registros apícolas actualizados</span>
+        <!-- Cabecera Apícola con Saludo y Ubicación (Estilo Cuaderno de Campo) -->
+        <div style="background: linear-gradient(135deg, rgba(255, 253, 245, 0.95) 0%, rgba(254, 243, 199, 0.6) 100%); border: 1.5px solid rgba(229, 195, 101, 0.6); border-radius: 16px; padding: 20px 24px; margin-bottom: 22px; box-shadow: 0 4px 16px rgba(15, 61, 48, 0.06);">
+          <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 14px;">
+            <div>
+              <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+                <span style="background: #0F3D30; color: #FFFFFF; border-radius: 980px; padding: 2px 10px; font-size: 11px; font-weight: 800; letter-spacing: 0.05em;">
+                  🐝 CUADERNO DE APIARIO · ESPACIO PRIVADO
+                </span>
+                <span style="font-size: 12px; color: #52635D;">· Registros propios e intransferibles</span>
+              </div>
+              <h2 style="font-family: var(--font-display); font-size: 26px; font-weight: 800; color: #0F3D30; margin: 0;">
+                Buenos días, ${escapeHtml(p.nombre)}
+              </h2>
+              <p style="margin: 4px 0 0 0; font-size: 13px; color: #52635D;">
+                Bitácora de campo apícola · Apiario en ${escapeHtml(p.procedencia || 'Othón P. Blanco')}
+              </p>
             </div>
-            <h2 style="font-family: var(--font-display); font-size: 26px; font-weight: 800; color: var(--jade-selva); margin: 0;">
-              Buenos días, ${escapeHtml(p.nombre)}
-            </h2>
-          </div>
 
-          <!-- Botones de Acción y Guía Rápida para el Apicultor -->
-          <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-            <button type="button" class="btn-guide-trigger" data-action="open-guide" data-tab="productor" title="Abrir guía paso a paso del apicultor">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-              <span>¿Cómo funciona? Guía</span>
-            </button>
-
-            <div class="drop-container" id="p01ActionDropContainer">
-              <button type="button" class="drop-trigger-btn btn-outline" data-action="toggle-p01-action">
-                <span>+ Nueva Cosecha</span>
-                <svg class="drop-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+            <!-- Botones de Acción y Guía Rápida para el Apicultor -->
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+              <button type="button" class="btn-guide-trigger" data-action="open-guide" data-tab="productor" title="Abrir guía paso a paso del apicultor">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                <span>¿Cómo funciona? Guía</span>
               </button>
-              <div class="drop-menu-panel" id="p01ActionDropMenu">
-                <button type="button" class="drop-menu-item" data-action="navigate-to" data-target="P02" data-close="p01-action">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22v-9"/><path d="M12 13a5 5 0 0 0 5-5c0-4-5-6-5-6s-5 2-5 6a5 5 0 0 0 5 5z"/></svg>
-                  <span>Registrar cosecha en apiario</span>
+
+              <div class="drop-container" id="p01ActionDropContainer">
+                <button type="button" class="drop-trigger-btn btn-outline" data-action="toggle-p01-action">
+                  <span>+ Nueva Cosecha</span>
+                  <svg class="drop-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
                 </button>
-                <button type="button" class="drop-menu-item" data-action="navigate-to" data-target="P03" data-close="p01-action">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13" rx="2"/><polygon points="16 8 20 8 23 11 23 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
-                  <span>Preparar entrega a báscula</span>
-                </button>
+                <div class="drop-menu-panel" id="p01ActionDropMenu">
+                  <button type="button" class="drop-menu-item" data-action="navigate-to" data-target="P02" data-close="p01-action">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22v-9"/><path d="M12 13a5 5 0 0 0 5-5c0-4-5-6-5-6s-5 2-5 6a5 5 0 0 0 5 5z"/></svg>
+                    <span>Registrar cosecha en apiario</span>
+                  </button>
+                  <button type="button" class="drop-menu-item" data-action="navigate-to" data-target="P03" data-close="p01-action">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13" rx="2"/><polygon points="16 8 20 8 23 11 23 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+                    <span>Preparar entrega a báscula</span>
+                  </button>
+                </div>
               </div>
             </div>
           </div>
         </div>
 
         <!-- BARAJA DE 3 ACCIONES GUIADAS PASO A PASO PARA EL APICULTOR -->
-        <div class="guided-actions-deck">
+        <div class="guided-actions-deck" id="p01GuidedDeck">
           <!-- Tarjeta 1: Cosecha en apiario -->
           <div class="guided-action-card">
             <div>
@@ -210,7 +217,7 @@ export const renderP01 = function (variant) {
           <div class="apicola-col-main">
             
             <!-- P1. NÚMERO HÉROE VIVO & ESTADO FÍSICO -->
-            <div class="hero-metric-card">
+            <div class="hero-metric-card" id="p01HeroKilosCard">
               <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px;">
                 <div class="hero-voice-subtitle" style="margin-bottom: 0;">Miel disponible en apiario</div>
                 <span class="space-row-tag-amber" style="font-family: var(--font-mono); font-size: 11px;">
@@ -323,7 +330,9 @@ export const renderP01 = function (variant) {
           <div class="apicola-col-side">
             
             <!-- P5. Tu siguiente paso -->
-            ${nextStepHtml}
+            <div id="p01NextStepBox">
+              ${nextStepHtml}
+            </div>
 
             <!-- Contexto de Espacio del Productor (Fiel a sistema.md §2 y §6 P01) -->
             <div class="apiario-card-widget">

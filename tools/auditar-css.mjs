@@ -12,16 +12,17 @@
  *   node tools/auditar-css.mjs --bloques  (informe por bloques del archivo)
  */
 
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
-const CSS = join(RAIZ, 'css', 'app.css');
+const CARPETA_CSS = join(RAIZ, 'css');
 
 function archivosDeCodigo() {
   const encontrados = [];
   const visitar = (carpeta) => {
+    if (!existsSync(carpeta)) return;
     for (const entrada of readdirSync(carpeta)) {
       if (entrada === 'node_modules' || entrada === '.git') continue;
       const ruta = join(carpeta, entrada);
@@ -42,7 +43,12 @@ const codigo = archivosDeCodigo()
   .map((ruta) => readFileSync(ruta, 'utf8'))
   .join('\n');
 
-const css = readFileSync(CSS, 'utf8');
+const archivosCss = readdirSync(CARPETA_CSS)
+  .filter((nombre) => nombre.endsWith('.css'))
+  .sort()
+  .map((nombre) => join(CARPETA_CSS, nombre));
+
+const css = archivosCss.map((ruta) => readFileSync(ruta, 'utf8')).join('\n');
 const lineas = css.split('\n');
 
 /** Clases declaradas en la hoja de estilos. */

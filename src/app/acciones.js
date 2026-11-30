@@ -9,6 +9,7 @@
  */
 
 import { CooperaLote } from '../core/global.js';
+import { beelyTour } from '../ui/tour.js';
 import { navigateTo, setRole } from './app.js';
 import {
   showToast,
@@ -49,7 +50,11 @@ import {
   confirmarDespachoComercial,
   registrarCobroComercial
 } from '../screens/comercial.js';
-import { toggleLotePublicacionQr } from '../screens/trazabilidad.js';
+import {
+  toggleLotePublicacionQr,
+  exportarReporteCsv,
+  exportarReportePdf
+} from '../screens/trazabilidad.js';
 import {
   toggleRecoveryPanel,
   switchAuthTab,
@@ -103,7 +108,7 @@ export const ACCIONES = {
     const bubble = document.getElementById('beelinSpeechBubble');
     if (bubble) bubble.style.display = 'none';
   },
-  'open-create-space': () => openCreateSpaceModal(),
+  'open-create-space': (d) => openCreateSpaceModal(d?.tab || 'productor'),
   'open-check-invite': () => openCheckInviteModal(),
   'open-profile': () => openProfileModal(),
   'open-adjust': () => openAjusteModal(),
@@ -121,6 +126,8 @@ export const ACCIONES = {
       origen: d.origen
     }),
   'toggle-lote-publicacion': (d) => toggleLotePublicacionQr(d.publicar === 'true'),
+  'export-csv': () => exportarReporteCsv(),
+  'export-pdf': () => exportarReportePdf(),
   'logout': () => logout(),
   'show-toast': (d) => showToast(d.message),
   'reset-simulation': (d) => {
@@ -140,6 +147,14 @@ export const ACCIONES = {
   'toggle-user-menu': () => toggleUserMenu(),
   'toggle-space-dropdown': () => toggleSpaceDropdown(),
   'toggle-beelin': () => toggleBeelinAssistant(),
+  'start-tour': () => {
+    const screen = CooperaLote.appState?.currentScreen;
+    if (['P01', 'O01', 'V01'].includes(screen)) {
+      beelyTour.iniciar(screen, true);
+    } else {
+      beelyTour.iniciar('P01', true);
+    }
+  },
   'open-beelin-help': () => openBeelinHelp(),
   'adjust-stepper': (d) => adjustStepper(d.input, Number(d.delta) || 0),
   'set-stepper': (d) => setStepperVal(d.input, Number(d.val) || 0),

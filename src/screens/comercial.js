@@ -112,52 +112,146 @@ export const renderV01 = function () {
     const totalCobrado = pedidos.reduce((s, p) => s + (p.cobradoMxn || 0), 0);
     const porCobrar = Math.max(0, totalFacturado - totalCobrado);
 
+    // Separación para el pipeline visual de ventas
+    const pedidosPorPreparar = pedidos.filter(p => p.estadoEntrega === 'Sin preparar' || p.estadoEntrega === 'En preparación');
+    const pedidosEnRuta = pedidos.filter(p => p.estadoEntrega.startsWith('Enviado') || p.estadoEntrega.startsWith('En camino'));
+    const pedidosPorCobrar = pedidos.filter(p => !p.estadoCobro.startsWith('Liquidado'));
+
     return `
       <div>
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
-          <div>
-            <h2 style="font-size: 22px; font-weight: 800; color: var(--ink);">Resumen Comercial · ${escapeHtml(org.nombre)}</h2>
-            <p style="font-size: 13.5px; color: var(--muted);">Seguimiento en vivo de pedidos, despachos de almacén y cobranza.</p>
+        <!-- Cabecera de Comercialización y Ventas (Paleta Miel Tostada & Financiera) -->
+        <div id="v01HeaderConsole" style="background: linear-gradient(135deg, #3A2004 0%, #5E390A 50%, #201101 100%); border: 1.5px solid #8C5311; border-radius: 16px; padding: 22px 24px; color: #FFFFFF; margin-bottom: 22px; box-shadow: 0 8px 28px rgba(58, 32, 4, 0.35);">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 14px;">
+            <div>
+              <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+                <span style="background: #E5C365; color: #3A2004; border-radius: 980px; padding: 2px 10px; font-size: 11px; font-weight: 800; letter-spacing: 0.05em;">
+                  💼 MESA COMERCIAL · CONTRATOS MAYORISTAS
+                </span>
+                <span style="font-size: 12px; color: rgba(255,255,255,0.85); font-family: var(--font-mono);">· Facturación en moneda nacional</span>
+              </div>
+              <h2 style="font-family: var(--font-display); font-size: 26px; font-weight: 800; margin: 0; color: #FFFDF9;">
+                Ventas y Despachos · ${escapeHtml(org.nombre)}
+              </h2>
+              <p style="margin: 4px 0 0 0; font-size: 13.5px; color: rgba(255,255,255,0.88);">
+                Cartera de clientes, contratos a granel, salidas de almacén y liquidación de pagos.
+              </p>
+            </div>
+            <button class="btn-primary" data-action="navigate-to" data-target="V04" style="background: #E08700; color: #FFFFFF; font-weight: 800; border: none; border-radius: 10px; height: 42px; padding: 0 18px; box-shadow: 0 4px 14px rgba(224, 135, 0, 0.4);">
+              + Nuevo Pedido Comercial
+            </button>
           </div>
-          <button class="btn-primary" data-action="navigate-to" data-target="V04">
-            + Nuevo Pedido Comercial
-          </button>
         </div>
 
-        <!-- Métricas Comerciales Reactivas -->
-        ${statsGrid([
-          statCard({
-            etiqueta: 'Pedidos por despachar',
-            valor: porPreparar,
-            unidad: 'activos',
-            detalle: porPreparar === 0 ? 'Despachos al día' : 'Pendientes de almacén'
-          }),
-          statCard({
-            etiqueta: 'Volumen comprometido',
-            valor: kgPendientes.toFixed(2),
-            unidad: 'kg',
-            detalle: 'En espera de salida física'
-          }),
-          statCard({
-            etiqueta: 'Cobros por registrar',
-            valor: `$${porCobrar.toLocaleString('es-MX', { minimumFractionDigits: 2 })}`,
-            unidad: 'MXN',
-            detalle: 'Saldo pendiente de clientes',
-            colorValor: 'color: var(--accent);'
-          }),
-          statCard({
-            etiqueta: 'Ventas confirmadas',
-            valor: `$${totalFacturado.toLocaleString('es-MX', { minimumFractionDigits: 2 })}`,
-            unidad: 'MXN',
-            detalle: `$${totalCobrado.toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN cobrados`
-          })
-        ])}
+        <!-- Tira de Saldos Financieros y Volumen ($ MXN y kg) -->
+        <div id="v01SaldosFinancieros" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 22px;">
+          <!-- Cobros por registrar -->
+          <div style="background: #FFFFFF; border: 2.5px solid #E08700; border-radius: 12px; padding: 18px 20px; box-shadow: 0 4px 16px rgba(224,135,0,0.12);">
+            <div style="font-size: 11.5px; font-weight: 800; color: #8A5800; text-transform: uppercase;">Por cobrar (Saldo pendiente)</div>
+            <div style="font-family: var(--font-display); font-size: 28px; font-weight: 800; color: #8A5800; margin-top: 4px;">
+              $${porCobrar.toLocaleString('es-MX', { minimumFractionDigits: 2 })} <span style="font-size: 13px; font-weight: 600;">MXN</span>
+            </div>
+            <div style="font-size: 12px; color: #52635D; margin-top: 4px;">${pedidosPorCobrar.length} pedido(s) con saldo pendiente</div>
+          </div>
 
-        <!-- Pedidos Recientes -->
+          <!-- Total cobrado -->
+          <div style="background: #F8FAF9; border: 1.5px solid #D9DED8; border-radius: 12px; padding: 18px 20px;">
+            <div style="font-size: 11.5px; font-weight: 700; color: #52635D; text-transform: uppercase;">Total cobrado y acreditado</div>
+            <div style="font-family: var(--font-display); font-size: 28px; font-weight: 800; color: #0F3D30; margin-top: 4px;">
+              $${totalCobrado.toLocaleString('es-MX', { minimumFractionDigits: 2 })} <span style="font-size: 13px; font-weight: 600;">MXN</span>
+            </div>
+            <div style="font-size: 12px; color: #52635D; margin-top: 4px;">De $${totalFacturado.toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN contratados</div>
+          </div>
+
+          <!-- Kilos por despachar -->
+          <div style="background: #F8FAF9; border: 1.5px solid #D9DED8; border-radius: 12px; padding: 18px 20px;">
+            <div style="font-size: 11.5px; font-weight: 700; color: #52635D; text-transform: uppercase;">Volumen comprometido</div>
+            <div style="font-family: var(--font-display); font-size: 28px; font-weight: 800; color: #0F3D30; margin-top: 4px;">
+              ${kgPendientes.toFixed(2)} <span style="font-size: 13px; font-weight: 600;">kg</span>
+            </div>
+            <div style="font-size: 12px; color: #52635D; margin-top: 4px;">${porPreparar} pedido(s) en espera de salida</div>
+          </div>
+        </div>
+
+        <!-- Pipeline Visual de Pedidos (3 Columnas Operativas) -->
+        <div id="v01PipelineVentas" style="margin-bottom: 22px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+            <h3 style="font-size: 17px; font-weight: 800; color: #163C35; margin: 0;">Flujo de pedidos y cobranza</h3>
+            <button class="btn-secondary btn-sm" data-action="navigate-to" data-target="V03">Ver lista completa →</button>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
+            <!-- Columna 1: Por Preparar -->
+            <div class="card" style="padding: 16px; background: #FAF9F5; border-color: #E8E5DD;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1.5px solid #E8E5DD; padding-bottom: 8px;">
+                <div style="font-weight: 800; font-size: 13.5px; color: #163C35;">1. En Almacén / Preparación</div>
+                <span class="badge badge-neutral">${pedidosPorPreparar.length}</span>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 8px;">
+                ${pedidosPorPreparar.map(p => `
+                  <div style="background: #FFFFFF; border: 1px solid #D9DED8; border-radius: 8px; padding: 12px;">
+                    <div style="display: flex; justify-content: space-between;">
+                      <strong style="color: #0F3D30; font-size: 13px;">${escapeHtml(p.id)}</strong>
+                      <span style="font-weight: 700; font-size: 12px; color: #8A5800;">${p.kgTotales.toFixed(2)} kg</span>
+                    </div>
+                    <div style="font-size: 12px; color: #52635D; margin-top: 2px;">${escapeHtml(p.cliente)}</div>
+                    <div style="margin-top: 8px; display: flex; justify-content: space-between; align-items: center;">
+                      <span style="font-size: 11px; color: #52635D;">Entrega: ${escapeHtml(p.fechaEntrega || 'Inmediata')}</span>
+                      <button class="btn-secondary btn-sm" data-action="navigate-to" data-target="V05" style="padding: 2px 8px; font-size: 11px;">Despachar</button>
+                    </div>
+                  </div>
+                `).join('')}
+                ${pedidosPorPreparar.length === 0 ? '<div style="color: #64748B; font-size: 12.5px; text-align: center; padding: 16px 0;">Sin pedidos por preparar</div>' : ''}
+              </div>
+            </div>
+
+            <!-- Columna 2: Por Cobrar -->
+            <div class="card" style="padding: 16px; background: #FAF9F5; border-color: #E8E5DD;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1.5px solid #E8E5DD; padding-bottom: 8px;">
+                <div style="font-weight: 800; font-size: 13.5px; color: #8A5800;">2. Saldo Pendiente de Cobro</div>
+                <span class="badge badge-warning">${pedidosPorCobrar.length}</span>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 8px;">
+                ${pedidosPorCobrar.map(p => `
+                  <div style="background: #FFFFFF; border: 1px solid #D9DED8; border-radius: 8px; padding: 12px;">
+                    <div style="display: flex; justify-content: space-between;">
+                      <strong style="color: #0F3D30; font-size: 13px;">${escapeHtml(p.id)}</strong>
+                      <span style="font-weight: 700; font-size: 12px; color: #8A5800;">$${(p.totalMxn - (p.cobradoMxn || 0)).toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN</span>
+                    </div>
+                    <div style="font-size: 12px; color: #52635D; margin-top: 2px;">${escapeHtml(p.cliente)}</div>
+                    <div style="margin-top: 8px; display: flex; justify-content: space-between; align-items: center;">
+                      <span style="font-size: 11px; color: #52635D;">Cobrado: $${(p.cobradoMxn || 0).toLocaleString('es-MX')} MXN</span>
+                      <button class="btn-primary btn-sm" data-action="navigate-to" data-target="V06" style="padding: 2px 8px; font-size: 11px; background: #E08700; color: #FFFFFF;">Cobrar</button>
+                    </div>
+                  </div>
+                `).join('')}
+                ${pedidosPorCobrar.length === 0 ? '<div style="color: #64748B; font-size: 12.5px; text-align: center; padding: 16px 0;">Todos los pedidos están liquidados</div>' : ''}
+              </div>
+            </div>
+
+            <!-- Columna 3: Clientes Comerciales -->
+            <div class="card" style="padding: 16px; background: #FAF9F5; border-color: #E8E5DD;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1.5px solid #E8E5DD; padding-bottom: 8px;">
+                <div style="font-weight: 800; font-size: 13.5px; color: #0F3D30;">3. Cartera de Compradores</div>
+                <button class="btn-secondary btn-sm" data-action="open-new-client" style="padding: 2px 8px; font-size: 11px;">+ Cliente</button>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 8px;">
+                ${(org.clientesList || []).slice(0, 3).map(c => `
+                  <div style="background: #FFFFFF; border: 1px solid #D9DED8; border-radius: 8px; padding: 12px;">
+                    <div style="font-weight: 750; font-size: 13px; color: #163C35;">${escapeHtml(c.nombre)}</div>
+                    <div style="font-size: 11.5px; color: #52635D;">Tipo: ${escapeHtml(c.tipo || 'Comprador')} · ${escapeHtml(c.ubicacion || 'Mérida, Yucatán')}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Tabla de Pedidos Recientes -->
         <div class="card">
           <div class="card-header">
-            <h3 class="card-title">Pedidos recientes en curso (${pedidos.length})</h3>
-            <button class="btn-secondary btn-sm" data-action="navigate-to" data-target="V03">Administrar pedidos →</button>
+            <h3 class="card-title">Historial de pedidos en campaña (${pedidos.length})</h3>
+            <button class="btn-secondary btn-sm" data-action="navigate-to" data-target="V03">Ver pedidos →</button>
           </div>
           ${pedidos.length === 0 ? `
             <div style="text-align: center; padding: 36px 20px; color: var(--muted);">

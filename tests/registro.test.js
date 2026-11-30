@@ -17,6 +17,7 @@ import {
   configDeRol,
   esPantallaPermitida,
   rolDePantalla,
+  rolesSecundariosDePantalla,
   paraRoleNav,
   paraSidebarGrupos
 } from '../src/app/registry.js';
@@ -63,6 +64,12 @@ test('la guarda de rol coincide con el reparto del registro', () => {
   }
   assert.equal(esPantallaPermitida('productor', 'V06'), false, 'El productor no opera ventas');
   assert.equal(esPantallaPermitida('organizacion', 'P02'), false, 'La organizacion no captura cosecha propia');
+  assert.deepEqual(
+    pantallasDeRol('revision').map((p) => p.id),
+    ['O03', 'O04', 'O06', 'C03b'],
+    'El rol revision accede a Por revisar, Lotes, Evidencias e Historial (sistema.md §2)'
+  );
+  assert.ok(rolesSecundariosDePantalla('O06').includes('revision'));
 });
 
 test('el registro genera la misma navegacion que el nucleo legado', () => {
@@ -117,6 +124,7 @@ test('el reparto de pantallas por rol es el esperado', () => {
   assert.equal(pantallasDeRol('productor').length, 5);
   assert.equal(pantallasDeRol('organizacion').length, 8);
   assert.equal(pantallasDeRol('comercial').length, 6);
+  assert.equal(pantallasDeRol('revision').length, 4);
   assert.equal(pantallasDeRol('gestion').length, 2);
   assert.equal(pantallasDeRol('publico').length, 2);
   assert.equal(pantallasDeRol('acceso').length, 2);

@@ -42,21 +42,21 @@ src/
               escenarios de arranque y la API de estado que consume la interfaz.
   app/        Registro unico de pantallas, contrato de acciones, mecanismo de
               delegacion, router y operaciones de negocio.
-  ui/         Interfaz: modales, avisos, panel de BeeLin, pasos, desplegables y
-              componentes reutilizables (statCard, statsGrid, tabla, estadoVacio, ticket).
+  ui/         Interfaz: modales, avisos, panel de Beely, recuerdo de bienvenida y
+              componentes reutilizables (statCard, statsGrid, tabla, estadoVacio, ticket, avisoEstado).
   screens/    Los 25 renderizadores, agrupados por area, con exportaciones
               nombradas; index.js los reune en el registro.
-  assistant/  (en construccion) Motor de intenciones conversacional.
+  assistant/  Motor puro de intenciones, escenas, encuadres y lista negra.
 tests/        Pruebas con node:test (sin dependencias).
-tools/        Utilerias de Node (servidor, auditoria de CSS, comprobacion en
-              navegador, migraciones).
+tools/        Utilerias de Node (servidor, auditoria de CSS y texto, capturas de
+              pantallas y estilos, comprobaciones en navegador).
 ```
 
 ### El nucleo legado quedo en cero
 
 Antes de esta fase, `js/` contenia 6,300 lineas de scripts clasicos que
-publicaban en `window.CooperaLote`. Hoy **todo el nucleo son modulos ES** y el
-unico archivo que queda en `js/` es la capa de DOM del asistente conversacional.
+publicaban en `window.CooperaLote`. Hoy **todo el codigo son modulos ES** y la
+carpeta `js/` fue eliminada por completo.
 
 La conversion se hizo con `tools/migrar-modulos.mjs`, que es mecanica y
 reproducible, y se verifico en cada paso con la suite de pruebas y el recorrido
@@ -187,26 +187,19 @@ Los módulos ES no se cargan desde `file://`, por lo que **hay que servir el pro
 | 0 | Red de seguridad: versionado, ESLint, Prettier, pruebas, ADR | Completada |
 | 1 | Flujo: núcleo de dominio, puerto de persistencia, bitácora completa, registro único de pantallas | Completada |
 | 2 | Arquitectura: módulos ES, delegación de eventos, componentes reutilizables | **Completada** |
-| 3 | CSS: capas, eliminación de `!important`, unificación de métricas, impresión | **Parcial**: bugs y CSS muerto resueltos; falta partir en capas y reducir los `!important` |
-| 4 | Pulido: accesibilidad, estados de §5, rol Revisión, exportación real | Pendiente |
-
-Pendiente de la fase 2: extraer los componentes que hoy se repiten en las
-plantillas (tarjetas de indicador, tablas, estados vacíos, comprobantes y
-formularios). Eso requiere tocar las 25 pantallas, asi que conviene hacerlo
-con la hoja de estilos ya divideda en capas.
+| 3 | CSS: división en 7 capas (`01-tokens.css` .. `07-print.css`), reducción de `!important`, movimiento reducido e impresión | **Completada** |
+| 4 | Pulido: accesibilidad (foco atrapado y restaurado, ARIA), estados de §5, rol Revisión y exportación CSV/PDF real | **Completada** |
 
 ### Estado del CSS
 
 | Métrica | Antes | Ahora |
 |---|---|---|
-| Líneas | 4,253 | 3,681 |
-| Clases sin uso | 21% | 0 (verificado por `npm run auditar-css`) |
+| Archivos | 1 (`css/app.css`, 4,253 líneas) | 7 capas (`01-tokens.css` .. `07-print.css`) + `assistant.css` |
+| `!important` en armazón y pantallas | 177 | 16 (solo `@media print` y `prefers-reduced-motion`) |
 | Tokens sin definir | `--shadow-md` | ninguno |
 | `keyframes` sin definir | `pulse-attention` | ninguno |
-| Impresión | ninguna | `@media print` para comprobantes y QR |
+| Impresión | ninguna | `@media print` para comprobantes, reportes y QR |
 | Movimiento reducido | no contemplado | `prefers-reduced-motion` |
-
-Pendiente de esta fase: partir la hoja en capas (`tokens/base/layout/components/screens/print`), reducir los `!important` —se concentran en dos capas superpuestas: `body.is-embedded` y `body.view-*`— y sacar los estilos en linea del marcado a clases.
 
 ---
 

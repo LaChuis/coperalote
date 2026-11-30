@@ -40,6 +40,24 @@ export const FORBIDDEN_PATTERNS = Object.freeze([
     replacement: 'el criterio técnico de la organización'
   },
   {
+    id: 'promesa_de_exportacion',
+    mode: 'affirmative',
+    re: /\b(?:norma de exportaci[oó]n|para exportaci[oó]n|lotes? de exportaci[oó]n|rutas? de exportaci[oó]n)\b/i,
+    replacement: 'conforme a lo que indique la organización'
+  },
+  {
+    id: 'dictamen_pureza',
+    mode: 'affirmative',
+    re: /\b(?:dictamen de pureza|dictamen de an[aá]lisis de calidad y pureza)\b/i,
+    replacement: 'el registro de revisión de la organización'
+  },
+  {
+    id: 'confianza_total',
+    mode: 'affirmative',
+    re: /\bconfianza total\b/i,
+    replacement: 'la información declarada por la organización'
+  },
+  {
     id: 'accion_financiera',
     mode: 'affirmative',
     re: /\by[aá] (?:cobr[oóeé]|transfer[oóií]|pag(?:[oó]|u?[eé])|hice la transferencia)(?![a-záéíóúüñ])/i,

@@ -90,13 +90,14 @@
 
 body {
   font-family: var(--font-sans);
-  background-color: #F8F5EE;
+  background-color: #FAF7EE;
   background-image: 
-    linear-gradient(rgba(248, 245, 238, 0.81), rgba(248, 245, 238, 0.81)),
-    url('../mockups/imgs/mayan-glyphs.jpg');
-  background-size: auto, 400px auto;
-  background-repeat: repeat;
-  background-attachment: fixed;
+    url('../imgs/honeycomb-corner-right.svg'),
+    url('../imgs/honeycomb-corner-left.svg');
+  background-position: right bottom, left top;
+  background-repeat: no-repeat, no-repeat;
+  background-size: 340px auto, 300px auto;
+  background-attachment: fixed, fixed;
   color: var(--ink-secondary);
   line-height: 1.55;
   font-size: 14.5px;
@@ -680,15 +681,11 @@ body.has-legacy-sidebar .main-stage {
   box-sizing: border-box;
 }
 
-/* Contenedor Maestro con Borde Cera (#E2DCCF) y Filigrana Sutil de Glifos Mayas */
+/* Contenedor Maestro con Borde Cera (#E2DCCF) y Filigrana Sutil de Panal de Miel */
 .space-selector-master-card {
   width: 100%;
   max-width: 840px;
   background-color: #FFFFFF !important;
-  background-image: 
-    linear-gradient(rgba(255, 255, 255, 0.965), rgba(255, 255, 255, 0.965)),
-    url('../mockups/imgs/mayan-glyphs.jpg');
-  background-size: 380px auto;
   border: 1.5px solid #E2DCCF;
   border-radius: 16px;
   padding: 38px 44px;
@@ -1108,14 +1105,10 @@ body.has-legacy-sidebar .main-stage {
   font-weight: 750;
 }
 
-/* Contenedores de tarjeta con filigrana sutil de glifos mayas */
+/* Contenedores de tarjeta con filigrana sutil de panal de miel */
 .p01-card-watermark {
   position: relative;
   background-color: #FFFFFF;
-  background-image: 
-    linear-gradient(rgba(255, 255, 255, 0.965), rgba(255, 255, 255, 0.965)),
-    url('../mockups/imgs/mayan-glyphs.jpg');
-  background-size: 380px auto;
 }
 
 /* Badge de Éxito en Tablas */
@@ -1164,15 +1157,16 @@ body.has-legacy-sidebar .main-stage {
   color: #FFFFFF;
 }
 
-/* Marca de agua sutil de glifos mayas en el panel izquierdo */
+/* Marca de agua sutil de panal de miel en la esquina del panel izquierdo */
 .login-brand-pane::before {
   content: "";
   position: absolute;
   inset: 0;
-  background-image: url('../mockups/imgs/mayan-glyphs.jpg');
-  background-size: 340px auto;
-  background-repeat: repeat;
-  opacity: 0.055;
+  background-image: url('../imgs/honeycomb-corner-left.svg');
+  background-size: 280px auto;
+  background-position: left bottom;
+  background-repeat: no-repeat;
+  opacity: 0.16;
   pointer-events: none;
   z-index: 0;
 }
@@ -1250,15 +1244,16 @@ body.has-legacy-sidebar .main-stage {
   overflow: hidden;
 }
 
-/* Marca de agua sutil de glifos mayas en el fondo del formulario */
+/* Marca de agua sutil de panal de miel en la esquina del fondo del formulario */
 .login-form-pane::before {
   content: "";
   position: absolute;
   inset: 0;
-  background-image: url('../mockups/imgs/mayan-glyphs.jpg');
-  background-size: 320px auto;
-  background-repeat: repeat;
-  opacity: 0.045;
+  background-image: url('../imgs/honeycomb-corner-right.svg');
+  background-size: 280px auto;
+  background-position: right bottom;
+  background-repeat: no-repeat;
+  opacity: 0.12;
   pointer-events: none;
   z-index: 0;
 }

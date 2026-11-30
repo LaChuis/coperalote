@@ -13,9 +13,7 @@ import vm from 'node:vm';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
-export const SCRIPTS_LEGADOS = [
-  'js/assistant-ui.js'
-];
+export const SCRIPTS_LEGADOS = [];
 
 function crearElemento() {
   return {

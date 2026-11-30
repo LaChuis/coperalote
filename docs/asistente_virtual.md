@@ -4,7 +4,7 @@ Versión 1.0 · Corte: 28 de noviembre de 2026 · Alcance tecnológico del núcl
 
 ## Qué es y qué no es
 
-BeeLin es el asistente que acompaña a la persona usuaria dentro de CooperaLote. Orienta, explica y lleva a la pantalla correcta; **no sustituye los registros oficiales, no certifica producto, no ordena pagos y no resuelve por su cuenta las diferencias de peso**.
+Beely es el asistente que acompaña a la persona usuaria dentro de CooperaLote. Orienta, explica y lleva a la pantalla correcta; **no sustituye los registros oficiales, no certifica producto, no ordena pagos y no resuelve por su cuenta las diferencias de peso**.
 
 El asistente tiene dos niveles de funcionamiento:
 
@@ -24,19 +24,36 @@ src/assistant/
 ├── normalize.js   Normalización del texto: minúsculas, sin acentos, sin signos, sin artículos.
 ├── lexicon.js     Frases que la persona escribe y la intención a la que corresponden.
 ├── intents.js     Coincidencia ponderada. Devuelve intención, confianza y datos capturados.
-├── corpus.js      Contenido: guías por tarea, conceptos y sugerencias por pantalla.
+├── corpus.js      Contenido: bienvenida de 6 escenas, guías por tarea, conceptos y sugerencias por pantalla.
 ├── context.js     Reducción del estado a lo necesario para responder, y recorrido del usuario.
-├── responder.js   Construcción de la respuesta: texto, pasos, botón de acción y sugerencias.
+├── responder.js   Construcción de la respuesta: texto, pose, pasos, botón de acción y sugerencias.
+├── escenas.js     Motor puro de escenas: poses por tono, encuadres (cuerpo vs rostro) y conversión de guías.
 ├── blacklist.js   Reglas que el asistente no puede romper.
 ├── resolve.js     Orquestador: texto + contexto → respuesta.
 ├── index.js       Superficie pública del núcleo.
 └── browser.js     Publica la API en `window.CooperaLote.Assistant` para la interfaz.
 
-js/assistant-ui.js  Panel de conversación: burbujas, sugerencias, entrada de texto y foco.
-css/assistant.css   Estilos del panel, con los mismos tokens que el resto del sistema.
+src/ui/
+├── asistente.js   Módulo ES de interfaz: panel de conversación, cutscene de bienvenida y fundido de poses.
+└── recuerdo.js    Recuerdo de interfaz en localStorage (`cooperalote_bienvenida_v1`) fuera del esquema de negocio.
+
+css/assistant.css  Estilos del panel, cutscene tipo novela visual y animaciones por pose.
 ```
 
 El núcleo no toca el DOM, no guarda estado global y no hace llamadas de red. Por eso se puede probar igual en el navegador y en el servidor, y por eso las reglas que dependen del estado se verifican con pruebas automáticas y no con una revisión a ojo.
+
+## Cutscene de bienvenida y poses reactivas
+
+Al entrar por primera vez, el asistente muestra un recorrido breve de **6 escenas tipo novela visual** (`BIENVENIDA` en `src/assistant/corpus.js`):
+
+1. **¡Hola! soy Beely** (`waving` · cuerpo completo)
+2. **Para qué sirve** (`flying` · cuerpo completo)
+3. **Cómo se usa** (`sign` · cuerpo completo)
+4. **¿Por dónde empiezo?** (`asking` · primer plano)
+5. **Cada botón explica** (`pointing` · cuerpo completo)
+6. **Cuando quieras** (`thumbsup` · primer plano)
+
+Los sprites de Beely tienen dos encuadres formalizados en `src/assistant/escenas.js`: **cuerpo completo (`cuerpo`)** y **primer plano (`rostro`)**. Tanto en el cutscene como en la cabecera del chat, el cambio de expresión usa fundido cruzado (`.asistente-avatar-capa`) y animaciones propias por pose, respetando `prefers-reduced-motion`. Al completarse o saltarse, `src/ui/recuerdo.js` guarda la marca para no repetirlo automáticamente, y el botón `↺` del chat permite volver a verlo cuando se desee.
 
 ## Cómo se decide qué responde
 
@@ -117,8 +134,9 @@ El texto se inserta con `textContent`, nunca con `innerHTML` a partir de lo que 
 ## Verificación
 
 ```
-npm test          # pruebas del núcleo y del asistente
-npm run check     # revisión estática y pruebas del núcleo
+npm test                              # pruebas del núcleo, escenas, coherencia y asistente
+npm run check                         # revisión estática y pruebas del núcleo
+node tools/comprobar-asistente.mjs    # comprobación en navegador real (cutscene, poses y chat)
 ```
 
-Las pruebas del asistente cubren la normalización, el catálogo de intenciones, el filtrado por espacio, la construcción del contexto, el recorrido del usuario, la lista negra y la garantía de que ninguna respuesta devuelta incumple las reglas.
+Las pruebas del asistente cubren la normalización, el catálogo de intenciones, el filtrado por espacio, la construcción del contexto, el recorrido del usuario, el motor de escenas y encuadres (`tests/escenas.test.js`), la coherencia entre el registro de pantallas, la ayuda contextual y las guías del corpus (`tests/coherencia.test.js`), la lista negra y la verificación en navegador real (`tools/comprobar-asistente.mjs`).

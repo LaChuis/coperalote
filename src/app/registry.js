@@ -3,7 +3,7 @@
  *
  * Fuente unica de verdad para la navegacion. Antes esta informacion estaba
  * repartida en cuatro lugares (ROLE_NAV, ROLE_SIDEBAR_GROUPS, los titulos de las
- * 25 funciones renderizadoras y el contexto de BeeLin), y cada vez que se anadia
+ * 25 funciones renderizadoras y el contexto de Beely), y cada vez que se anadia
  * una pantalla habia que tocarlos todos.
  *
  * De este registro se derivan: el menu lateral, la barra superior, el breadcrumb,
@@ -17,6 +17,7 @@ export const ROL_ACCESO = 'acceso';
 export const ROL_PRODUCTOR = 'productor';
 export const ROL_ORGANIZACION = 'organizacion';
 export const ROL_COMERCIAL = 'comercial';
+export const ROL_REVISION = 'revision';
 export const ROL_GESTION = 'gestion';
 export const ROL_PUBLICO = 'publico';
 
@@ -346,6 +347,13 @@ const ROLES = {
     icono: 'briefcase',
     pantallaPorDefecto: 'V01'
   },
+  [ROL_REVISION]: {
+    roleTitle: 'Revisión y Trazabilidad',
+    workspaceName: 'Revisión · Organización Mayab',
+    icono: 'paperclip',
+    pantallaPorDefecto: 'O03',
+    pantallasIds: ['O03', 'O04', 'O06', 'C03b']
+  },
   [ROL_GESTION]: {
     roleTitle: 'Gestión y Configuración',
     workspaceName: 'Configuración · Mayab',
@@ -385,6 +393,10 @@ export function todasLasPantallas() {
 }
 
 export function pantallasDeRol(rol) {
+  const config = ROLES[rol];
+  if (config && Array.isArray(config.pantallasIds)) {
+    return config.pantallasIds.map((id) => POR_ID.get(id)).filter(Boolean);
+  }
   return PANTALLAS.filter((pantalla) => pantalla.rol === rol);
 }
 
@@ -393,7 +405,11 @@ export function gruposDeRol(rol) {
   return [...ids].map((id) => ({ id, ...GRUPOS[id] }));
 }
 
-export function pantallasDeGrupo(grupo) {
+export function pantallasDeGrupo(grupo, rol) {
+  if (rol && ROLES[rol]?.pantallasIds) {
+    const permitidas = new Set(ROLES[rol].pantallasIds);
+    return PANTALLAS.filter((p) => p.grupo === grupo && permitidas.has(p.id));
+  }
   return PANTALLAS.filter((pantalla) => pantalla.grupo === grupo);
 }
 
@@ -402,11 +418,13 @@ export function configDeRol(rol) {
 }
 
 /**
- * Guarda de rol: una pantalla pertenece a un rol. El prototipo no tiene
- * autenticacion real, asi que la guarda gobierna la navegacion y el menu, no la
- * seguridad (esa tarea es del servidor, arquitectura.md).
+ * Guarda de rol: una pantalla pertenece a un rol o a las pantallas asignadas a ese rol.
  */
 export function esPantallaPermitida(rol, id) {
+  const config = ROLES[rol];
+  if (config && Array.isArray(config.pantallasIds)) {
+    return config.pantallasIds.includes(id);
+  }
   const pantalla = getPantalla(id);
   if (!pantalla) return false;
   return pantalla.rol === rol;
@@ -415,6 +433,13 @@ export function esPantallaPermitida(rol, id) {
 export function rolDePantalla(id) {
   const pantalla = getPantalla(id);
   return pantalla ? pantalla.rol : null;
+}
+
+export function rolesSecundariosDePantalla(id) {
+  return Object.keys(ROLES).filter((rol) => {
+    const config = ROLES[rol];
+    return Array.isArray(config.pantallasIds) && config.pantallasIds.includes(id);
+  });
 }
 
 /**
@@ -450,7 +475,7 @@ export function paraSidebarGrupos(resolverIcono) {
       id: grupo.id,
       title: grupo.titulo,
       icon: resolverIcono(grupo.icono),
-      items: pantallasDeGrupo(grupo.id).map((pantalla) => ({
+      items: pantallasDeGrupo(grupo.id, rol).map((pantalla) => ({
         id: pantalla.id,
         title: pantalla.navTitulo,
         desc: pantalla.navDesc

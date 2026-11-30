@@ -1,0 +1,86 @@
+/* Variables de diseño
+   Parte de css/app.css. El orden de carga de los archivos conserva la
+   cascada del archivo original. */
+
+/* CooperaLote v2 · Sistema de Diseño Peninsular Artesanal & Preciso
+   Concepto: "El camino de la miel" · Tipografía de 3 voces (Fraunces, Inter, JetBrains Mono) */
+:root {
+  /* Paleta semántica con significado según guía aprobada */
+  --jade-selva: #0F3D30;
+  --jade-hover: #174D3E;
+  --jade-active: #0A2B22;
+  --miel-viva: #E08700;
+  --miel-hover: #C57600;
+  --miel-subtle: #FFF8EB;
+  --miel-border: #F3C978;
+  --cera: #FBF7EE;
+  --cera-border: #E8DEC5;
+  --piedra-caliza: #F8FAF9;
+  --tierra-roja: #B4441F;
+  --tierra-subtle: #FDF3F0;
+  --tierra-border: #F8C7B8;
+  --cielo-chenes: #2C6E8F;
+  --cielo-subtle: #F0F7FA;
+  
+  /* Base Tonal Unificada "Piedra Caliza y Cera Virgen" */
+  --bg: #F4F0E6;
+  --bg-canvas: #F4F0E6;
+  --bg-sidebar: #FAF7F0;
+  --bg-ambient: #F4F0E6;
+  --surface: #FFFFFF;
+  --surface-alt: #EFEAE0;
+  --surface-hover: #E8E2D5;
+  --surface-border: #E2DCCF;
+  --ink: #0F3D30;
+  --ink-secondary: #1E293B;
+  --muted: #4A5B53;
+  --muted-light: #6E7E77;
+  --primary: #0F3D30;
+  --primary-hover: #174D3E;
+  --primary-active: #0A2B22;
+  --primary-ink: #FFFFFF;
+  --accent: #E08700;
+  --accent-soft: #FFF8EB;
+  --accent-ink: #78350F;
+  --accent-amber: #E08700;
+  
+  /* Estados del Sistema */
+  --success-bg: #ECFDF5;
+  --success-ink: #065F46;
+  --success-border: #A7F3D0;
+  --warning-bg: #FFFBEB;
+  --warning-ink: #92400E;
+  --warning-border: #FCD34D;
+  --error-bg: #FEF2F2;
+  --error-ink: #B4441F;
+  --error-border: #FECACA;
+  --info-bg: #F0FDF4;
+  --info-ink: #166534;
+  --info-border: #BBF7D0;
+  
+  /* Bordes, Sombras y Geometría */
+  --line: #E2E8F0;
+  --line-light: #F1F5F9;
+  --border-control: #CBD5E1;
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-lg: 16px;
+  --radius-full: 9999px;
+  --shadow-xs: 0 1px 2px rgba(15, 61, 48, 0.04);
+  --shadow-sm: 0 1px 3px rgba(15, 61, 48, 0.05), 0 2px 4px rgba(15, 61, 48, 0.02);
+  --shadow-md: 0 6px 16px -4px rgba(15, 61, 48, 0.07), 0 3px 8px -2px rgba(15, 61, 48, 0.04);
+  --shadow: 0 4px 12px -2px rgba(15, 61, 48, 0.06), 0 2px 6px -1px rgba(15, 61, 48, 0.03);
+  --shadow-lg: 0 12px 30px -4px rgba(15, 61, 48, 0.08), 0 4px 12px -2px rgba(15, 61, 48, 0.03);
+  --shadow-xl: 0 20px 45px -8px rgba(15, 61, 48, 0.12), 0 8px 16px -4px rgba(15, 61, 48, 0.04);
+  
+  /* Tipografía de Tres Voces */
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', Consolas, Menlo, monospace;
+  /* Metricas del armazon. Alineadas con los valores que realmente se aplican
+     en los modos de cuerpo (workspace), para que ninguna regla dependa de un
+     valor distinto al que se ve en pantalla. */
+  --app-sidebar-width: 280px;
+  --app-header-height: 60px;
+}

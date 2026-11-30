@@ -14,7 +14,7 @@
 
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { findViolations } from '../src/assistant/blacklist.js';
 
@@ -92,7 +92,7 @@ for (const ruta of archivos()) {
 
 export { hallazgos };
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   if (hallazgos.length === 0) {
     console.log('El texto de la interfaz no rompe ninguna regla.');
     process.exit(0);

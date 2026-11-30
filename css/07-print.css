@@ -1,0 +1,55 @@
+/* Impresión
+   Parte de css/app.css. El orden de carga de los archivos conserva la
+   cascada del archivo original. */
+
+/* ==========================================================================
+   IMPRESION
+   El comprobante de bascula, el ticket de entrega y la consulta publica por QR
+   son documentos que el apicultor y la cooperativa necesitan en papel.
+   ========================================================================== */
+@media print {
+  .app-sidebar,
+  .app-main-navbar,
+  .mobile-bottom-nav,
+  .beelin-widget,
+  .toast-notice,
+  .view-actions-group,
+  .app-modal-backdrop,
+  .app-modal-dialog,
+  .mobile-tabs-sheet,
+  .mobile-tabs-sheet-backdrop {
+    display: none !important;
+  }
+
+  body,
+  .app-container,
+  .main-stage,
+  .viewport-wrapper,
+  .stage-view-wrapper {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    background: #FFFFFF !important;
+    box-shadow: none !important;
+  }
+
+  .ticket-receipt,
+  .public-view,
+  .card {
+    border: 1px solid #94A3B8 !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .ticket-folio,
+  .ticket-mono-row .value {
+    color: #0F3D30 !important;
+  }
+
+  a[href]::after {
+    content: '';
+  }
+}

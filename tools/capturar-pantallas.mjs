@@ -59,6 +59,13 @@ try {
 
   const navegador = await chromium.launch({ executablePath: ejecutable, headless: true });
   const pagina = await navegador.newPage({ viewport: { width: 1440, height: 1000 } });
+  await pagina.addInitScript(() => {
+    try {
+      localStorage.setItem('cooperalote_bienvenida_v1', '1');
+    } catch {
+      // Nada que hacer.
+    }
+  });
   await pagina.goto(BASE, { waitUntil: 'networkidle' });
 
   // Estado determinista: el caso base documentado en sistema.md §7.

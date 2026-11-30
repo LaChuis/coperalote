@@ -11,7 +11,15 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;0,9..144,800;1,9..144,600&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   
-  <link rel="stylesheet" href="css/app.css">
+  <!-- Sistema de estilos por capas. El orden de carga conserva la cascada del
+       archivo original: tokens, base, armazon, componentes, pantallas, impresion. -->
+  <link rel="stylesheet" href="css/01-tokens.css">
+  <link rel="stylesheet" href="css/02-base.css">
+  <link rel="stylesheet" href="css/03-layout.css">
+  <link rel="stylesheet" href="css/04-components.css">
+  <link rel="stylesheet" href="css/05-pantallas-acceso.css">
+  <link rel="stylesheet" href="css/06-pantallas-productor.css">
+  <link rel="stylesheet" href="css/07-print.css">
   <link rel="stylesheet" href="css/assistant.css">
 </head>
 <body class="view-auth">
@@ -64,7 +72,21 @@
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0F3D30" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
               <div>
                 <div style="font-weight: 750;" id="navDropdownOrgName">Cooperativa Apícola del Mayab</div>
-                <div style="font-size: 11.5px; color: #64748B;">Centro de acopio y báscula</div>
+                <div style="font-size: 11.5px; color: #64748B;">Centro de acopio y báscula (O01)</div>
+              </div>
+            </button>
+            <button type="button" class="navbar-dropdown-item" id="navDropdownComercial" data-action="switch-workspace" data-role="comercial">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0F3D30" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+              <div>
+                <div style="font-weight: 750;" id="navDropdownComName">Ventas y contratos (V01)</div>
+                <div style="font-size: 11.5px; color: #64748B;">Clientes, pedidos y cobros</div>
+              </div>
+            </button>
+            <button type="button" class="navbar-dropdown-item" id="navDropdownRevision" data-action="switch-workspace" data-role="revision">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0F3D30" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+              <div>
+                <div style="font-weight: 750;">Revisión y trazabilidad</div>
+                <div style="font-size: 11.5px; color: #64748B;">Por revisar, lotes, evidencias e historial</div>
               </div>
             </button>
             <div style="border-top: 1px solid #E2E8F0; margin: 4px 0;"></div>
@@ -160,6 +182,12 @@
         </div>
 
         <div style="display: flex; align-items: center; gap: 14px;">
+          <!-- Botón de Tour Guiado Beely en Top Bar -->
+          <button type="button" class="btn-guide-trigger" data-action="start-tour" title="Iniciar tour guiado con Beely para esta sección" style="border-color: #B47C24; color: #8A5800; background: #FFFDF9;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            <span>Tour Beely</span>
+          </button>
+
           <!-- Botón de Guía Paso a Paso para el Apicultor -->
           <button type="button" class="btn-guide-trigger" data-action="open-guide" title="Abrir guía paso a paso para el apicultor">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
@@ -264,29 +292,32 @@
     Notificación
   </div>
 
-  <!-- 7. Asistente Flotante 2D Anime: BeeLin -->
-  <aside class="beelin-widget" id="beelinWidget" aria-label="Asistente Apícola BeeLin">
+  <!-- 7. Asistente Flotante 2D Anime: Beely -->
+  <aside class="beelin-widget" id="beelinWidget" aria-label="Asistente Apícola Beely">
     <div class="beelin-speech-bubble" id="beelinSpeechBubble" data-action="open-beelin-help">
       <button type="button" class="beelin-bubble-close" data-action="hide-beelin" aria-label="Cerrar consejo">&times;</button>
-      <div class="beelin-bubble-name">BeeLin · Tu Asistente 🐝</div>
-      <p class="beelin-bubble-text" id="beelinBubbleText">¡Hola! Soy BeeLin 🐝 Tócame para explicarte los pasos de esta pantalla.</p>
+      <div class="beelin-bubble-name">Beely · Tu Asistente 🐝</div>
+      <p class="beelin-bubble-text" id="beelinBubbleText">¡Hola! Soy Beely 🐝 Tócame para explicarte los pasos de esta pantalla.</p>
       <div class="beelin-bubble-action">Tocar para ayuda paso a paso →</div>
     </div>
-    <button type="button" class="beelin-avatar-btn" id="beelinAvatarBtn" data-action="toggle-beelin" title="Ayuda paso a paso con BeeLin" aria-label="Abrir asistente apícola BeeLin">
-      <div class="beelin-avatar-container" id="beelinAvatarContainer"></div>
-      <span class="beelin-ping-badge" title="BeeLin disponible"></span>
+    <button type="button" class="beelin-avatar-btn" id="beelinAvatarBtn" data-action="toggle-beelin" title="Ayuda paso a paso con Beely" aria-label="Abrir asistente apícola Beely">
+      <div class="beelin-avatar-container" id="beelinAvatarContainer">
+        <div class="beelin-avatar-frame beelin-pose-waving" style="display:flex; align-items:flex-end; justify-content:center; width:100%; height:100%;">
+          <img src="mockups/imgs/beelin/beelin-waving.png" alt="Beely - Asistente Apícola (waving)" class="beelin-sprite-img" style="height:60px; width:auto; max-width:90%; max-height:90%; object-fit:contain; object-position:bottom center;" draggable="false" />
+        </div>
+      </div>
+      <span class="beelin-ping-badge" title="Beely disponible"></span>
     </button>
   </aside>
-
-  <!-- Capa de DOM del asistente conversacional -->
-  <script src="js/assistant-ui.js"></script>
 
   <!-- Nucleo de la aplicacion. Los modulos ES exigen servir por HTTP: no
        funcionan desde file://. -->
   <script type="module" src="src/main.js"></script>
 
-  <!-- Asistente conversacional: el motor puro vive en src/assistant/ -->
+  <!-- Asistente conversacional: el motor puro vive en src/assistant/ y la capa
+       de DOM en src/ui/asistente.js. -->
   <script type="module" src="src/assistant/browser.js"></script>
+  <script type="module" src="src/ui/asistente.js"></script>
 </body>
 </html>
 

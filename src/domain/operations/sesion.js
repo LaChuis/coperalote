@@ -82,6 +82,7 @@ export function aceptarInvitacion(repo, datos) {
 
   return repo.transact((estado) => {
     estado.sesion.tieneOrganizacionVinculada = true;
+    estado.sesion.tieneEspacioComercial = true;
     if (organizacion) estado.organizacion.nombre = organizacion;
     estado.organizacion.codigoInvitacion = codigo;
 
@@ -94,5 +95,47 @@ export function aceptarInvitacion(repo, datos) {
     });
 
     return ok({ codigo, organizacion: estado.organizacion.nombre });
+  });
+}
+
+export function crearEspacioOrganizacion(repo, datos) {
+  const nombre = String(datos?.nombre || '').trim();
+  const acopioUbicacion = String(datos?.acopioUbicacion || '').trim();
+
+  if (!nombre) return err('nombre_requerido', 'Indica el nombre de la organización o cooperativa.');
+
+  return repo.transact((estado) => {
+    estado.sesion.tieneOrganizacionVinculada = true;
+    estado.organizacion.nombre = nombre;
+    if (acopioUbicacion) estado.organizacion.acopioUbicacion = acopioUbicacion;
+
+    registrarEvento(estado, {
+      persona: PERSONA_PRODUCTOR,
+      accion: 'Centro de acopio configurado',
+      objeto: nombre,
+      motivo: 'Alta de centro de acopio independiente',
+      cambio: 'Organizacion vinculada: no → si'
+    });
+
+    return ok({ nombre, acopioUbicacion });
+  });
+}
+
+export function habilitarEspacioComercial(repo, datos) {
+  const nombre = String(datos?.nombre || '').trim();
+
+  return repo.transact((estado) => {
+    estado.sesion.tieneEspacioComercial = true;
+    if (nombre) estado.organizacion.nombre = nombre;
+
+    registrarEvento(estado, {
+      persona: PERSONA_PRODUCTOR,
+      accion: 'Espacio comercial activado',
+      objeto: estado.organizacion.nombre,
+      motivo: 'Gestion de pedidos, clientes y cobros',
+      cambio: 'Espacio comercial: activo'
+    });
+
+    return ok({ comercial: true, nombre: estado.organizacion.nombre });
   });
 }

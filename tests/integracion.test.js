@@ -22,6 +22,8 @@ import {
   confirmarDespachoComercial,
   registrarCobroComercial
 } from '../src/screens/comercial.js';
+import { exportarReporteCsv } from '../src/screens/trazabilidad.js';
+import { avisoEstado } from '../src/ui/componentes.js';
 import { confirmarRecepcion } from '../src/domain/operations/entrega.js';
 
 prepararEntornoLegacy();
@@ -170,4 +172,31 @@ test('una diferencia de peso sin motivo no se acepta', () => {
   const estado = repo.load();
   afirmarCercano(estado.productor.enRevisionKg, 100, 'La entrega sigue en revision');
   afirmarCercano(estado.organizacion.bodegaKg, 0, 'No entra nada a bodega');
+});
+
+test('exportarReporteCsv genera un CSV real con marca de demostración, balance y operaciones', () => {
+  const repo = CooperaLote.domain.repo;
+  repo.reset(() => CooperaLote.domain.escenarios.casoBase());
+
+  const csv = exportarReporteCsv();
+  assert.ok(csv.includes('EXPORTACION FICTICIA DE DEMOSTRACION - COOPERALOTE'));
+  assert.ok(csv.includes('ENT-0001'));
+  assert.ok(csv.includes('SAL-0001'));
+  assert.ok(csv.includes('PED-0001'));
+  assert.ok(csv.includes('80.00'));
+});
+
+test('avisoEstado cubre los estados obligatorios de sistema.md §5', () => {
+  for (const estado of [
+    'cargando',
+    'sin-coincidencias',
+    'sin-conexion',
+    'sin-conexion-sin-copia',
+    'error-carga',
+    'falta-permiso',
+    'sesion-vencida'
+  ]) {
+    const html = avisoEstado(estado);
+    assert.ok(html.length > 0, `Estado §5 vacío: ${estado}`);
+  }
 });

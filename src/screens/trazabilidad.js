@@ -23,6 +23,93 @@ export function toggleLotePublicacionQr(publicar) {
   CooperaLote.renderCurrentScreen?.();
 }
 
+export function exportarReporteCsv() {
+  const store = getStore();
+  const org = store.organizacion || {};
+  const recepciones = org.recepcionesHistorial || [];
+  const salidas = org.salidasHistorial || [];
+  const pedidos = org.pedidosList || [];
+
+  const escapeCsv = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+  const filas = [
+    ['Marca', 'EXPORTACION FICTICIA DE DEMOSTRACION - COOPERALOTE'],
+    ['Espacio', org.nombre || 'Organizacion'],
+    ['Periodo', 'Corte al 06 nov 2026'],
+    ['Existencia fisica (kg)', (org.bodegaKg || 0).toFixed(2)],
+    ['Comprometido (kg)', (org.comprometidoKg || 0).toFixed(2)],
+    ['Perdidas documentadas (kg)', (org.perdidasKg || 0).toFixed(2)],
+    [],
+    ['Folio', 'Seccion', 'Fecha', 'Origen o Cliente', 'Cantidad (kg)', 'Importe (MXN)', 'Cobrado (MXN)', 'Estado']
+  ];
+
+  for (const r of recepciones) {
+    filas.push([
+      r.id,
+      'Recepcion de entrega',
+      r.fecha,
+      r.productor,
+      (r.kgBascula || 0).toFixed(2),
+      '',
+      '',
+      r.estado
+    ]);
+  }
+
+  for (const s of salidas) {
+    filas.push([
+      s.id,
+      'Salida comercial',
+      s.fecha,
+      s.cliente,
+      `-${(s.kg || 0).toFixed(2)}`,
+      '',
+      '',
+      'Despachado'
+    ]);
+  }
+
+  for (const p of pedidos) {
+    filas.push([
+      p.id,
+      'Pedido comercial',
+      p.fechaEntrega,
+      p.cliente,
+      (p.kgTotales || 0).toFixed(2),
+      (p.totalMxn || 0).toFixed(2),
+      (p.cobradoMxn || 0).toFixed(2),
+      `${p.estadoPedido} / ${p.estadoCobro}`
+    ]);
+  }
+
+  const contenido = '\uFEFF' + filas.map((f) => f.map(escapeCsv).join(',')).join('\r\n');
+  if (
+    typeof Blob !== 'undefined' &&
+    typeof URL !== 'undefined' &&
+    typeof URL.createObjectURL === 'function' &&
+    typeof document !== 'undefined' &&
+    typeof document.body?.appendChild === 'function'
+  ) {
+    const blob = new Blob([contenido], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const enlace = document.createElement('a');
+    enlace.href = url;
+    enlace.download = 'cooperalote-reporte-corte-ficticio.csv';
+    document.body.appendChild(enlace);
+    if (typeof enlace.click === 'function') enlace.click();
+    if (typeof enlace.remove === 'function') enlace.remove();
+    URL.revokeObjectURL(url);
+  }
+  CooperaLote.showToast?.('Reporte CSV descargado (cooperalote-reporte-corte-ficticio.csv)');
+  return contenido;
+}
+
+export function exportarReportePdf() {
+  CooperaLote.showToast?.('Preparando vista de impresión / PDF del reporte...');
+  if (typeof window !== 'undefined' && typeof window.print === 'function') {
+    window.print();
+  }
+}
+
 
 export const renderC01a = function () {
   const store = getStore();
@@ -334,8 +421,8 @@ export const renderC03a = function () {
           <p style="font-size: 13.5px; color: var(--muted);">Separa volúmenes físicos (entradas, salidas y existencias) de pedidos e importes cobrados (sistema.md §6 C03).</p>
         </div>
         <div style="display: flex; gap: 8px;">
-          <button class="btn-secondary btn-sm" data-action="show-toast" data-message="Descargando reporte CSV...">Descargar CSV</button>
-          <button class="btn-primary btn-sm" data-action="show-toast" data-message="Descargando reporte PDF...">Descargar PDF</button>
+          <button class="btn-secondary btn-sm" data-action="export-csv">Descargar CSV</button>
+          <button class="btn-primary btn-sm" data-action="export-pdf">Descargar PDF</button>
         </div>
       </div>
 

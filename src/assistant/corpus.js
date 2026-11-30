@@ -226,3 +226,52 @@ export const OPENING_CHIPS = Object.freeze([
   '¿Cómo registro mi cosecha?',
   '¿Cómo entrego mi miel?'
 ]);
+
+/**
+ * Recorrido de bienvenida. Se reproduce la primera vez que entra la persona.
+ *
+ * Los encuadres alternan a propósito: plano general y primer plano, como en
+ * una novela visual. Cada escena dice una sola cosa y la pose acompaña al tono.
+ */
+export const BIENVENIDA = Object.freeze([
+  {
+    id: 'hola',
+    pose: 'waving',
+    titulo: '¡Hola! soy Beely',
+    texto:
+      'Te voy a acompañar en CooperaLote. Tócame cuando quieras que te explique algo.'
+  },
+  {
+    id: 'proposito',
+    pose: 'flying',
+    titulo: 'Para qué sirve',
+    texto:
+      'Aquí anotamos la miel de tu apiario: cuánto sacaste, de dónde salió y a quién se la entregaste.'
+  },
+  {
+    id: 'uso',
+    pose: 'sign',
+    titulo: 'Cómo se usa',
+    texto:
+      'Registras tu cosecha, preparas la entrega y sigues tu lote. Y funciona aunque no haya señal.'
+  },
+  {
+    id: 'empiece',
+    pose: 'asking',
+    titulo: '¿Por dónde empiezo?',
+    texto:
+      'Dime qué necesitas y te llevo a la pantalla correcta. También puedes preguntarme lo que quieras.'
+  },
+  {
+    id: 'botones',
+    pose: 'pointing',
+    titulo: 'Cada botón explica',
+    texto: 'Cuando toques un botón, te digo qué hace y qué conviene revisar.'
+  },
+  {
+    id: 'cierre',
+    pose: 'thumbsup',
+    titulo: 'Cuando quieras',
+    texto: 'Pregúntame en cualquier momento. ¡Aquí estaré!'
+  }
+]);

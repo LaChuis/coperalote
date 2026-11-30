@@ -12,17 +12,18 @@
  *   node tools/purgar-css.mjs --escribir (aplica)
  */
 
-import { readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
-const CSS = join(RAIZ, 'css', 'app.css');
+const CARPETA_CSS = join(RAIZ, 'css');
 const ESCRIBIR = process.argv.includes('--escribir');
 
 function archivosDeCodigo() {
   const encontrados = [];
   const visitar = (carpeta) => {
+    if (!existsSync(carpeta)) return;
     for (const entrada of readdirSync(carpeta)) {
       if (entrada === 'node_modules' || entrada === '.git') continue;
       const ruta = join(carpeta, entrada);
@@ -40,7 +41,10 @@ const codigo = archivosDeCodigo()
   .map((ruta) => readFileSync(ruta, 'utf8'))
   .join('\n');
 
-const css = readFileSync(CSS, 'utf8');
+const archivosCss = readdirSync(CARPETA_CSS)
+  .filter((nombre) => nombre.endsWith('.css'))
+  .sort()
+  .map((nombre) => join(CARPETA_CSS, nombre));
 
 function clasesDe(selector) {
   return [...selector.matchAll(/\.([A-Za-z][\w-]*)/g)].map((m) => m[1]);
@@ -121,23 +125,31 @@ function analizar(contenido) {
   return aEliminar;
 }
 
-const aEliminar = analizar(css);
-let resultado = css;
+let totalEliminadas = 0;
+let totalAntes = 0;
+let totalDespues = 0;
 
-for (const rango of aEliminar.reverse()) {
-  if (rango.reemplazo !== undefined) {
-    resultado = resultado.slice(0, rango.inicio) + rango.reemplazo + resultado.slice(rango.fin);
-  } else {
-    resultado = resultado.slice(0, rango.inicio) + resultado.slice(rango.fin);
+for (const rutaCss of archivosCss) {
+  const css = readFileSync(rutaCss, 'utf8');
+  const aEliminar = analizar(css);
+  let resultado = css;
+
+  for (const rango of aEliminar.reverse()) {
+    if (rango.reemplazo !== undefined) {
+      resultado = resultado.slice(0, rango.inicio) + rango.reemplazo + resultado.slice(rango.fin);
+    } else {
+      resultado = resultado.slice(0, rango.inicio) + resultado.slice(rango.fin);
+    }
+  }
+
+  totalEliminadas += aEliminar.length;
+  totalAntes += css.split('\n').length;
+  totalDespues += resultado.split('\n').length;
+
+  if (ESCRIBIR && aEliminar.length > 0) {
+    writeFileSync(rutaCss, resultado, 'utf8');
   }
 }
 
-const antes = css.split('\n').length;
-const despues = resultado.split('\n').length;
-
-console.log(`${ESCRIBIR ? 'Aplicado' : 'Simulado'}: ${aEliminar.length} reglas eliminadas.`);
-console.log(`Lineas: ${antes} -> ${despues} (${antes - despues} menos)`);
-
-if (ESCRIBIR) {
-  writeFileSync(CSS, resultado, 'utf8');
-}
+console.log(`${ESCRIBIR ? 'Aplicado' : 'Simulado'}: ${totalEliminadas} reglas eliminadas.`);
+console.log(`Lineas: ${totalAntes} -> ${totalDespues} (${totalAntes - totalDespues} menos)`);

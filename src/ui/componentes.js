@@ -148,3 +148,64 @@ export function filaTicket(etiqueta, valor) {
   <span class="value">${valor}</span>
 </div>`;
 }
+
+/**
+ * Representación de los estados obligatorios de mockups/sistema.md §5:
+ * cargando, sin-coincidencias, sin-conexion, sin-conexion-sin-copia,
+ * error-carga, falta-permiso y sesion-vencida.
+ *
+ * @param {string} estado
+ * @param {object} [opciones]
+ */
+export function avisoEstado(estado, opciones = {}) {
+  switch (estado) {
+    case 'cargando':
+      return `<div class="card" role="status" aria-busy="true" style="padding: 28px 24px;">
+  <div style="font-size: 13px; font-weight: 750; color: var(--muted); margin-bottom: 14px;">Cargando registros del espacio…</div>
+  <div style="height: 18px; width: 45%; background: var(--surface-alt); border-radius: 6px; margin-bottom: 12px;"></div>
+  <div style="height: 14px; width: 80%; background: var(--surface-alt); border-radius: 6px; margin-bottom: 10px;"></div>
+  <div style="height: 14px; width: 65%; background: var(--surface-alt); border-radius: 6px;"></div>
+</div>`;
+    case 'sin-coincidencias':
+      return `<div class="card" style="text-align: center; padding: 36px 20px;">
+  <h3 style="font-size: 17px; font-weight: 800; color: var(--ink); margin-bottom: 6px;">Sin coincidencias para los filtros aplicados</h3>
+  <p style="font-size: 13.5px; color: var(--muted); max-width: 440px; margin: 0 auto 16px;">Los filtros actuales se conservan para que puedas ajustarlos o limpiar la selección.</p>
+  <button type="button" class="btn-secondary btn-sm" data-action="apply-flor-filter" data-tipo="todas">Limpiar filtros</button>
+</div>`;
+    case 'sin-conexion':
+    case 'offline':
+      return `<div class="notice-box notice-warning" role="status">
+  <div>
+    <strong>Sin conexión · Mostrando copia guardada en este dispositivo</strong>
+    <p style="margin: 2px 0 0 0; font-size: 13px;">Última actualización local: ${opciones.fechaCopia || '06 nov 2026'}. Puedes consultar la copia o guardar borradores provisionales sin presentarlos como sincronizados.</p>
+  </div>
+</div>`;
+    case 'sin-conexion-sin-copia':
+      return `<div class="card" role="alert" style="text-align: center; padding: 36px 24px;">
+  <h3 style="font-size: 18px; font-weight: 800; color: var(--ink); margin-bottom: 8px;">Sin conexión y sin copia local disponible</h3>
+  <p style="font-size: 13.5px; color: var(--muted); max-width: 460px; margin: 0 auto 18px;">No se muestran cifras para no inventar saldos. Puedes abrir tus borradores provisionales en este dispositivo.</p>
+  <button type="button" class="btn-primary btn-sm" data-action="navigate-to" data-target="C02">Abrir borradores disponibles (C02)</button>
+</div>`;
+    case 'error-carga':
+      return `<div class="notice-box notice-error" role="alert">
+  <div>
+    <strong>No se pudo completar la operación solicitada</strong>
+    <p style="margin: 2px 0 0 0; font-size: 13px;">Tus datos capturados se conservan en pantalla para que puedas reintentar sin empezar de cero.</p>
+  </div>
+</div>`;
+    case 'falta-permiso':
+      return `<div class="card" role="alert" style="text-align: center; padding: 40px 24px; max-width: 540px; margin: 20px auto;">
+  <h3 style="font-size: 19px; font-weight: 800; color: var(--ink); margin-bottom: 8px;">No tienes permiso para realizar esta tarea</h3>
+  <p style="font-size: 13.5px; color: var(--muted); margin: 0 auto 20px; line-height: 1.5;">Esta sección requiere autorización específica dentro del espacio. No se exponen datos protegidos. Puedes volver a tu resumen o contactar a la persona responsable del espacio.</p>
+  <button type="button" class="btn-secondary btn-sm" data-action="navigate-to" data-target="A02">Volver a mis espacios</button>
+</div>`;
+    case 'sesion-vencida':
+      return `<div class="card" role="alert" style="text-align: center; padding: 40px 24px; max-width: 540px; margin: 20px auto;">
+  <h3 style="font-size: 19px; font-weight: 800; color: var(--ink); margin-bottom: 8px;">Tu sesión ha vencido</h3>
+  <p style="font-size: 13.5px; color: var(--muted); margin: 0 auto 20px; line-height: 1.5;">Vuelve a iniciar sesión para continuar. Los borradores guardados en este dispositivo se conservan localmente sin prometer sincronización automática.</p>
+  <button type="button" class="btn-primary btn-sm" data-action="navigate-to" data-target="A01">Iniciar sesión de nuevo</button>
+</div>`;
+    default:
+      return '';
+  }
+}

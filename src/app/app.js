@@ -2,8 +2,10 @@ import { CooperaLote } from '../core/global.js';
 import { ICONS } from '../core/icons.js';
 import { escapeHtml } from '../core/html.js';
 import { getStore } from '../data/estado.js';
+import { beelyTour } from '../ui/tour.js';
 import * as registro from './registry.js';
 import { RENDERIZADORES as SCREEN_RENDERERS } from './renderizadores.js';
+import { avisoEstado } from '../ui/componentes.js';
 
 const icono = (clave) => ICONS[clave];
 const ROLE_NAV = registro.paraRoleNav((clave) => ICONS[clave] || '');
@@ -201,7 +203,25 @@ export function updateAppNavbar() {
   const roleConfig = ROLE_NAV[appState.currentRole] || ROLE_NAV.productor;
   const currentItem = roleConfig.items.find(i => i.id === appState.currentScreen);
 
-  if (topbarSpace) topbarSpace.textContent = roleConfig.roleTitle;
+  const appMainWrapper = document.getElementById('appMainWrapper');
+  if (appMainWrapper) {
+    appMainWrapper.dataset.role = appState.currentRole;
+  }
+
+  const spaceCardEl = document.querySelector('.sidebar-space-card');
+
+  if (topbarSpace) {
+    if (appState.currentRole === 'productor') {
+      topbarSpace.innerHTML = '<span style="background: rgba(15,61,48,0.1); color: #0F3D30; padding: 2px 8px; border-radius: 980px; font-size: 11px; font-weight: 800; margin-right: 6px;">🐝 APIARIO</span> Mi producción';
+    } else if (appState.currentRole === 'organizacion') {
+      topbarSpace.innerHTML = '<span style="background: rgba(16,76,61,0.18); color: #07221A; padding: 2px 8px; border-radius: 980px; font-size: 11px; font-weight: 800; margin-right: 6px;">⚖️ BÁSCULA & ACOPIO</span> Centro de Acopio';
+    } else if (appState.currentRole === 'comercial') {
+      topbarSpace.innerHTML = '<span style="background: rgba(224,135,0,0.18); color: #8A5800; padding: 2px 8px; border-radius: 980px; font-size: 11px; font-weight: 800; margin-right: 6px;">💼 COMERCIAL</span> Área Comercial';
+    } else {
+      topbarSpace.textContent = roleConfig.roleTitle;
+    }
+  }
+
   if (topbarScreen) {
     topbarScreen.textContent = currentItem ? currentItem.title : '';
   }
@@ -229,16 +249,26 @@ export function updateAppNavbar() {
 
   const dropProdName = document.getElementById('navDropdownProdName');
   const dropOrgName = document.getElementById('navDropdownOrgName');
+  const dropComName = document.getElementById('navDropdownComName');
   if (dropProdName) dropProdName.textContent = prod.nombre || 'Productor Apícola';
   if (dropOrgName) dropOrgName.textContent = org.nombre || 'Cooperativa Apícola del Mayab';
+  if (dropComName) dropComName.textContent = `${org.nombre || 'Cooperativa'} · Comercial`;
 
   if (appState.currentRole === 'productor') {
     const pName = prod.nombre || 'Mateo Pech Chan';
     const shortName = pName.split(' ')[0] + (pName.split(' ')[1] ? ' ' + pName.split(' ')[1] : '');
     const initials = pName.split(' ').map(n => n[0]).slice(0, 2).join('');
     if (spaceLabel) spaceLabel.textContent = `Mi producción · ${shortName}`;
-    if (spaceRoleLabel) spaceRoleLabel.textContent = 'Espacio Productor';
-    if (spaceIcon) spaceIcon.innerHTML = icono('leaf');
+    if (spaceRoleLabel) spaceRoleLabel.textContent = 'Espacio Apicultor Familiar';
+    if (spaceIcon) {
+      spaceIcon.innerHTML = icono('leaf');
+      spaceIcon.style.background = '#FFFDF5';
+      spaceIcon.style.color = '#0F3D30';
+    }
+    if (spaceCardEl) {
+      spaceCardEl.style.borderColor = 'rgba(229, 195, 101, 0.8)';
+      spaceCardEl.style.background = 'linear-gradient(135deg, #FFFFFF 0%, #FFFDF5 100%)';
+    }
     if (userAvatar) userAvatar.textContent = initials || 'MP';
     if (userName) userName.textContent = shortName;
     if (userSub) userSub.textContent = 'Productor activo';
@@ -249,8 +279,16 @@ export function updateAppNavbar() {
     const orgName = org.nombre || 'Organización Cooperativa';
     const eqLead = org.equipoList?.[0] || { nombre: 'Don Donaciano Pech', correo: 'acopio@cooperalote.mx', rol: 'Jefe de Báscula' };
     if (spaceLabel) spaceLabel.textContent = orgName;
-    if (spaceRoleLabel) spaceRoleLabel.textContent = 'Centro de Acopio';
-    if (spaceIcon) spaceIcon.innerHTML = icono('building');
+    if (spaceRoleLabel) spaceRoleLabel.textContent = 'Nave de Acopio y Báscula';
+    if (spaceIcon) {
+      spaceIcon.innerHTML = icono('building');
+      spaceIcon.style.background = '#0F3D30';
+      spaceIcon.style.color = '#00E676';
+    }
+    if (spaceCardEl) {
+      spaceCardEl.style.borderColor = '#165343';
+      spaceCardEl.style.background = 'linear-gradient(135deg, #FFFFFF 0%, #F0F9F6 100%)';
+    }
     if (userAvatar) userAvatar.textContent = 'BA';
     if (userName) userName.textContent = 'Báscula y Rampa';
     if (userSub) userSub.textContent = 'Operación en turno';
@@ -260,14 +298,32 @@ export function updateAppNavbar() {
   } else if (appState.currentRole === 'comercial') {
     const eqSales = org.equipoList?.[1] || { nombre: 'Clara Canul', correo: 'ventas@cooperalote.mx', rol: 'Comercialización' };
     if (spaceLabel) spaceLabel.textContent = `Ventas · ${org.nombre || 'Cooperativa'}`;
-    if (spaceRoleLabel) spaceRoleLabel.textContent = 'Comercialización';
-    if (spaceIcon) spaceIcon.innerHTML = icono('briefcase');
+    if (spaceRoleLabel) spaceRoleLabel.textContent = 'Mesa Comercial y Ventas';
+    if (spaceIcon) {
+      spaceIcon.innerHTML = icono('briefcase');
+      spaceIcon.style.background = '#4A3510';
+      spaceIcon.style.color = '#E5C365';
+    }
+    if (spaceCardEl) {
+      spaceCardEl.style.borderColor = '#E08700';
+      spaceCardEl.style.background = 'linear-gradient(135deg, #FFFFFF 0%, #FFF9EE 100%)';
+    }
     if (userAvatar) userAvatar.textContent = 'VT';
     if (userName) userName.textContent = 'Comercialización';
     if (userSub) userSub.textContent = 'Contratos y clientes';
     if (userMenuName) userMenuName.textContent = eqSales.nombre;
     if (userMenuEmail) userMenuEmail.textContent = eqSales.correo;
     if (userMenuRole) userMenuRole.textContent = eqSales.rol;
+  } else if (appState.currentRole === 'revision') {
+    if (spaceLabel) spaceLabel.textContent = `Revisión · ${org.nombre || 'Cooperativa'}`;
+    if (spaceRoleLabel) spaceRoleLabel.textContent = 'Revisión y Trazabilidad';
+    if (spaceIcon) spaceIcon.innerHTML = icono('paperclip');
+    if (userAvatar) userAvatar.textContent = 'RV';
+    if (userName) userName.textContent = 'Revisión';
+    if (userSub) userSub.textContent = 'Diferencias y evidencias';
+    if (userMenuName) userMenuName.textContent = 'Responsable de Revisión';
+    if (userMenuEmail) userMenuEmail.textContent = 'revision@cooperalote.mx';
+    if (userMenuRole) userMenuRole.textContent = 'Revisión documental y trazabilidad';
   } else if (appState.currentRole === 'gestion') {
     if (spaceLabel) spaceLabel.textContent = `Gestión · ${org.nombre || 'Cooperativa'}`;
     if (spaceRoleLabel) spaceRoleLabel.textContent = 'Administración';
@@ -407,7 +463,13 @@ export function renderCurrentScreen() {
   if (screenPurpose && currentItem) screenPurpose.textContent = currentItem.desc;
 
   if (stage && renderer) {
-    stage.innerHTML = renderer(appState.currentVariant);
+    const bloqueantes = ['cargando', 'sin-coincidencias', 'sin-conexion-sin-copia', 'falta-permiso', 'sesion-vencida'];
+    if (bloqueantes.includes(appState.currentVariant)) {
+      stage.innerHTML = avisoEstado(appState.currentVariant);
+    } else {
+      const franja = appState.currentVariant === 'error-carga' ? avisoEstado('error-carga') : '';
+      stage.innerHTML = franja + renderer(appState.currentVariant);
+    }
   } else if (stage) {
     stage.innerHTML = `
       <div class="card" style="padding: 40px; text-align: center;">
@@ -420,25 +482,36 @@ export function renderCurrentScreen() {
   renderSidebar();
   renderMobileNav();
 
-  // Actualizar contexto y pasos guiados de BeeLin para la pantalla activa
+  // Actualizar contexto y pasos guiados de Beely para la pantalla activa
   if (typeof CooperaLote.updateBeelinContext === 'function') {
     CooperaLote.updateBeelinContext(appState.currentScreen);
+  }
+
+  // Activar tour automático con Beely si es la primera vez que ingresa a P01, O01 o V01
+  if (['P01', 'O01', 'V01'].includes(appState.currentScreen)) {
+    setTimeout(() => {
+      beelyTour.iniciar(appState.currentScreen, false);
+    }, 600);
   }
 }
 
 export function navigateTo(screenId) {
   appState.currentScreen = screenId;
   
-  // Cambiar al rol correspondiente si no está en el rol actual
-  let targetRole = null;
-  for (const roleKey in ROLE_NAV) {
-    if (ROLE_NAV[roleKey].items.some(i => i.id === screenId)) {
-      targetRole = roleKey;
-      break;
+  // Cambiar al rol correspondiente si la pantalla no está permitida en el rol actual
+  const actualConfig = ROLE_NAV[appState.currentRole];
+  const permitidaEnActual = actualConfig && actualConfig.items.some(i => i.id === screenId);
+  if (!permitidaEnActual) {
+    let targetRole = null;
+    for (const roleKey in ROLE_NAV) {
+      if (ROLE_NAV[roleKey].items.some(i => i.id === screenId)) {
+        targetRole = roleKey;
+        break;
+      }
     }
-  }
-  if (targetRole && targetRole !== appState.currentRole) {
-    appState.currentRole = targetRole;
+    if (targetRole && targetRole !== appState.currentRole) {
+      appState.currentRole = targetRole;
+    }
   }
 
   renderCurrentScreen();
@@ -449,7 +522,7 @@ export function navigateTo(screenId) {
 
 export function init() {
   /**
-   * La burbuja de BeeLin es fija en la esquina inferior derecha y se superpone
+   * La burbuja de Beely es fija en la esquina inferior derecha y se superpone
    * a los botones de accion de los formularios. Cuando el usuario empieza a
    * trabajar en la pantalla, la burbuja se retira para no interceptar el clic.
    * Vuelve a aparecer en el siguiente cambio de pantalla.

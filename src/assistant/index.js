@@ -10,8 +10,25 @@ export { normalizeText, tokenize, significantTokens, stripAccents } from './norm
 export { normalizeCompact, extractWeight, extractDay } from './normalize.js';
 export { INTENTS, SPACES, getIntentDefinition } from './lexicon.js';
 export { matchIntent, availableIntents } from './intents.js';
-export { findViolations, hasForbiddenClaim, sanitize, FORBIDDEN_PATTERNS } from './blacklist.js';
-export { GUIDES, CONCEPTS, SCREEN_CHIPS, OPENING_CHIPS } from './corpus.js';
+export {
+  findViolations,
+  hasForbiddenClaim,
+  sanitize,
+  FORBIDDEN_PATTERNS
+} from './blacklist.js';
+export { GUIDES, CONCEPTS, SCREEN_CHIPS, OPENING_CHIPS, BIENVENIDA } from './corpus.js';
 export { buildContext, computeJourney, formatWeight } from './context.js';
 export { respond, buildOpening } from './responder.js';
 export { resolve, opening } from './resolve.js';
+export {
+  CUERPO,
+  ROSTRO,
+  POSES_POR_ENCUADRE,
+  POSE_POR_TONO,
+  TONO_POR_DEFECTO,
+  poseDe,
+  encuadreDe,
+  esPoseConocida,
+  escenasDeGuia,
+  escenasDeRespuesta
+} from './escenas.js';

@@ -15,7 +15,7 @@ Por eso la aplicación se trabaja **sin conexión primero** y sincroniza despué
 | `index.html` + `css/app.css` + 11 módulos de `js/` | 415 KB sin comprimir | Núcleo que ya funciona en el dispositivo |
 | `css/assistant.css` + `js/assistant-ui.js` | ≈ 19 KB sin comprimir | Panel de conversación del asistente |
 | `src/assistant/` (núcleo puro) | ≈ 48 KB sin comprimir | Se carga como módulo, sin coste de red repetido |
-| Sprites de BeeLin | 191 KB | Copia única; hoy existen dos carpetas idénticas |
+| Sprites de Beely | 191 KB | Copia única; hoy existen dos carpetas idénticas |
 | Tipografías | Externas | Se piden a un servidor externo en cada carga |
 
 ## Presupuestos propuestos

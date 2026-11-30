@@ -1,0 +1,1739 @@
+/* Componentes: interfaz, navegación lateral, guía y BeeLin
+   Parte de css/app.css. El orden de carga de los archivos conserva la
+   cascada del archivo original. */
+
+/* Botones */
+.btn-primary {
+  background: var(--primary);
+  color: var(--primary-ink);
+  font-weight: 700;
+  padding: 10px 18px;
+  border-radius: var(--radius);
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: var(--shadow-sm);
+}
+
+.btn-primary:hover {
+  background: var(--primary-hover);
+}
+
+.btn-secondary {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--border-control);
+  font-weight: 600;
+  padding: 10px 18px;
+  border-radius: var(--radius);
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-secondary:hover {
+  background: var(--surface-hover);
+}
+
+.btn-danger {
+  background: var(--error-bg);
+  color: var(--error-ink);
+  border: 1px solid var(--error-border);
+  font-weight: 700;
+  padding: 10px 18px;
+  border-radius: var(--radius);
+  font-size: 14px;
+}
+
+.btn-sm {
+  padding: 6px 12px;
+  font-size: 12.5px;
+}
+
+/* Tarjetas (Cards) */
+.card {
+  /* Se usa background-color y no el atajo background: el atajo borraria la
+     imagen de fondo que algunas tarjetas anaden despues (la filigrana de glifos). */
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 24px 26px;
+  box-shadow: var(--shadow);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.card:hover {
+  border-color: #CBD5E1;
+  box-shadow: var(--shadow-lg);
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line-light);
+}
+
+.card-title {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin: 0;
+}
+
+/* Grids de Estadísticas y Métricas */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 18px;
+  margin-bottom: 24px;
+  width: 100%;
+}
+
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 22px 24px;
+  box-shadow: var(--shadow);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.stat-card:hover {
+  border-color: #CBD5E1;
+  box-shadow: var(--shadow-lg);
+  transform: translateY(-2px);
+}
+
+.stat-label {
+  font-size: 11.5px;
+  font-weight: 750;
+  color: var(--muted-light);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  margin-bottom: 8px;
+}
+
+.stat-value {
+  font-family: var(--font-display);
+  font-size: 34px;
+  font-weight: 850;
+  color: var(--ink);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-value .unit {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--muted-light);
+  margin-left: 4px;
+}
+
+.stat-sub {
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-top: 8px;
+  line-height: 1.4;
+}
+
+/* Alertas y Avisos */
+.notice-box {
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  margin-bottom: 20px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 13.5px;
+}
+
+.notice-warning {
+  background: var(--warning-bg);
+  color: var(--warning-ink);
+  border: 1px solid var(--warning-border);
+}
+
+.notice-error {
+  background: var(--error-bg);
+  color: var(--error-ink);
+  border: 1px solid var(--error-border);
+}
+
+.notice-info {
+  background: var(--info-bg);
+  color: var(--info-ink);
+  border: 1px solid var(--info-border);
+}
+
+/* Tablas con diseño limpio */
+.table-container {
+  overflow-x: auto;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 13.5px;
+}
+
+.data-table th {
+  background: var(--surface-alt);
+  padding: 12px 16px;
+  font-size: 11.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--muted);
+  letter-spacing: 0.06em;
+  border-bottom: 1px solid var(--line);
+}
+
+.data-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line-light);
+  color: var(--ink);
+  vertical-align: middle;
+}
+
+.data-table tr:last-child td {
+  border-bottom: none;
+}
+
+.data-table tr:hover td {
+  background: var(--surface-hover);
+}
+
+/* Badges de Estado */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: var(--radius-full);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.badge-success {
+  background: var(--success-bg);
+  color: var(--success-ink);
+  border: 1px solid var(--success-border);
+}
+
+.badge-warning {
+  background: var(--warning-bg);
+  color: var(--warning-ink);
+  border: 1px solid var(--warning-border);
+}
+
+.badge-neutral {
+  background: var(--surface-alt);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.badge-primary {
+  background: var(--primary);
+  color: var(--primary-ink);
+}
+
+/* Formularios */
+.form-group {
+  margin-bottom: 18px;
+}
+
+.form-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+
+.form-label span.req {
+  color: var(--error-ink);
+  margin-left: 2px;
+}
+
+.form-control {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 14px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.form-control:focus {
+  border-color: var(--primary);
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 3px rgba(22, 60, 53, 0.15);
+}
+
+.form-hint {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 5px;
+}
+
+/* Toast de Notificación */
+.toast-notice {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  padding: 12px 20px;
+  background: var(--primary);
+  color: var(--primary-ink);
+  border-radius: var(--radius);
+  font-size: 13.5px;
+  font-weight: 700;
+  box-shadow: var(--shadow-lg);
+  z-index: 400;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transform: translateY(100px);
+  opacity: 0;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.toast-notice.show,
+.toast-notice.visible {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+/* Responsividad general */
+.sidebar-toggle-btn {
+  display: none;
+  font-size: 20px;
+  padding: 6px;
+}
+
+@media (max-width: 992px) {
+  .app-sidebar {
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+  }
+  .app-sidebar.mobile-open {
+    transform: translateX(0);
+  }
+  .main-stage {
+    margin-left: 0;
+    padding: 20px 16px;
+  }
+  .sidebar-toggle-btn {
+    display: block;
+  }
+}
+
+/* ===================================================
+   SISTEMA DE NAVEGACIÓN LATERAL & DROPDOWNS ("LATERAL Y DROP")
+   Y CUADRÍCULA DE CONTENEDORES APÍCOLAS BALANCEADOS
+   =================================================== */
+
+/* Cabecera del Sidebar */
+.sidebar-header-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 6px 18px;
+  border-bottom: 1.5px solid var(--cera-border);
+  margin-bottom: 16px;
+}
+
+.sidebar-brand-icon {
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: var(--jade-selva);
+  color: #FFFFFF;
+}
+
+.sidebar-brand-title {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--jade-selva);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.sidebar-brand-sub {
+  font-size: 11.5px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+/* Selector de Espacio en Sidebar con Dropdown */
+.sidebar-space-card {
+  background: #FFFFFF;
+  border: 1.5px solid var(--cera-border);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  margin-bottom: 18px;
+  position: relative;
+  box-shadow: 0 2px 6px rgba(15, 61, 48, 0.03);
+}
+
+.sidebar-space-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left;
+  background: transparent;
+  cursor: pointer;
+}
+
+.sidebar-space-icon-box {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--cera);
+  color: var(--jade-selva);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.sidebar-space-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.sidebar-space-title {
+  font-size: 13px;
+  font-weight: 750;
+  color: var(--jade-selva);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sidebar-space-role {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* Grupos Desplegables del Menú Lateral (Acordeones Drop) */
+.sidebar-nav-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.sidebar-nav-group {
+  border: 1px solid var(--cera-border);
+  border-radius: var(--radius);
+  background: #FFFFFF;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(15, 61, 48, 0.02);
+  transition: all 0.2s ease;
+}
+
+.sidebar-nav-group.is-open {
+  border-color: #D3C9B6;
+  box-shadow: 0 3px 8px rgba(15, 61, 48, 0.04);
+}
+
+.sidebar-group-header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 14px;
+  background: #FAF8F4;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.15s ease;
+}
+
+.sidebar-group-header:hover {
+  background: #F4EFE6;
+}
+
+.sidebar-group-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sidebar-group-icon {
+  width: 20px;
+  height: 20px;
+  color: var(--jade-selva);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sidebar-group-title {
+  font-size: 13px;
+  font-weight: 750;
+  color: var(--jade-selva);
+}
+
+.sidebar-group-chevron {
+  width: 14px;
+  height: 14px;
+  color: var(--muted-light);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.sidebar-nav-group.is-open .sidebar-group-chevron {
+  transform: rotate(180deg);
+  color: var(--jade-selva);
+}
+
+.sidebar-group-items {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  background: #FFFFFF;
+}
+
+.sidebar-nav-group.is-open .sidebar-group-items {
+  max-height: 380px;
+  border-top: 1px solid var(--cera-border);
+}
+
+.sidebar-item-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 14px 9px 24px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  text-decoration: none;
+  transition: all 0.15s ease;
+  position: relative;
+  cursor: pointer;
+}
+
+.sidebar-item-link:hover {
+  background: #F7F4EC;
+  color: var(--jade-selva);
+}
+
+.sidebar-item-link.active {
+  background: var(--cera);
+  color: var(--jade-selva);
+  font-weight: 800;
+}
+
+.sidebar-item-link.active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 4px;
+  bottom: 4px;
+  width: 3.5px;
+  border-radius: 0 3px 3px 0;
+  background: var(--miel-viva);
+}
+
+.sidebar-item-link.active .sidebar-item-code {
+  background: #FFFFFF;
+  color: var(--jade-selva);
+  font-weight: 800;
+  border: 1px solid var(--cera-border);
+}
+
+/* Pie del Sidebar: Estado de Red y Perfil */
+.sidebar-footer-widget {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1.5px solid var(--cera-border);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sync-status-badge {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: #FFFFFF;
+  border: 1px solid var(--cera-border);
+  font-size: 12px;
+  color: var(--jade-selva);
+  font-weight: 700;
+}
+
+.sync-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #10B981;
+}
+
+.sync-status-badge.offline .sync-status-dot {
+  background: var(--miel-viva);
+}
+
+/* Componentes Dropdown Genéricos Reutilizables */
+.drop-container {
+  position: relative;
+  display: inline-block;
+}
+
+.drop-trigger-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background: var(--jade-selva);
+  color: #FFFFFF;
+  font-size: 13.5px;
+  font-weight: 750;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  box-shadow: 0 2px 6px rgba(15, 61, 48, 0.15);
+}
+
+.drop-trigger-btn:hover {
+  background: var(--jade-hover);
+  transform: translateY(-1px);
+}
+
+.drop-trigger-btn.btn-outline {
+  background: #FFFFFF;
+  color: var(--jade-selva);
+  border: 1.5px solid var(--cera-border);
+  box-shadow: 0 1px 3px rgba(15, 61, 48, 0.04);
+}
+
+.drop-trigger-btn.btn-outline:hover {
+  background: #FAF8F4;
+  border-color: var(--jade-selva);
+}
+
+.drop-chevron {
+  width: 12px;
+  height: 12px;
+  transition: transform 0.2s ease;
+}
+
+.drop-container.is-open .drop-chevron {
+  transform: rotate(180deg);
+}
+
+.drop-menu-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 250px;
+  background: #FFFFFF;
+  border: 1.5px solid var(--cera-border);
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(15, 61, 48, 0.12), 0 2px 8px rgba(0,0,0,0.04);
+  padding: 8px;
+  display: none;
+  flex-direction: column;
+  gap: 3px;
+  z-index: 150;
+}
+
+.drop-menu-panel.drop-left {
+  right: auto;
+  left: 0;
+}
+
+.drop-container.is-open .drop-menu-panel {
+  display: flex;
+  animation: drop-appear 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes drop-appear {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Pulso de atencion: lo usan el paso activo de la linea de tiempo y el led de
+   estado de la bascula. Antes se invocaba sin estar definido, con lo que la
+   animacion no se ejecutaba. */
+@keyframes pulse-attention {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.09); opacity: 0.82; }
+}
+
+.drop-menu-header {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--muted-light);
+  padding: 6px 10px;
+  letter-spacing: 0.06em;
+}
+
+.drop-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 13.5px;
+  font-weight: 650;
+  color: var(--ink-secondary);
+  background: transparent;
+  border: none;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.12s ease;
+}
+
+.drop-menu-item:hover {
+  background: #F4EFE6;
+  color: var(--jade-selva);
+}
+
+.drop-menu-item.danger {
+  color: #DC2626;
+}
+
+.drop-menu-item.danger:hover {
+  background: #FEE2E2;
+}
+
+/* CUADRÍCULA APÍCOLA ORDENADA (DASHBOARD SIN VACÍOS DESIERTOS) */
+.apicola-dashboard-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(320px, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.apicola-col-main {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-width: 0;
+}
+
+.apicola-col-side {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+/* Ficha del Apiario de procedencia */
+.apiario-card-widget {
+  background: #FFFFFF;
+  border: 1.5px solid var(--cera-border);
+  border-radius: var(--radius-lg);
+  padding: 22px;
+  box-shadow: 0 4px 14px rgba(15, 61, 48, 0.04);
+}
+
+.apiario-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px dashed var(--cera-border);
+}
+
+.apiario-name {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--jade-selva);
+  margin: 0 0 2px 0;
+}
+
+.apiario-location {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.apiario-specs-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.apiario-spec-box {
+  background: #FAF8F4;
+  border: 1px solid var(--cera-border);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+.apiario-spec-label {
+  font-size: 11px;
+  font-weight: 750;
+  text-transform: uppercase;
+  color: var(--muted-light);
+  letter-spacing: 0.05em;
+  margin-bottom: 2px;
+}
+
+.apiario-spec-val {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--jade-selva);
+}
+
+@media (max-width: 1024px) {
+  .apicola-dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ===================================================
+   GUÍA DEL APICULTOR Y PASOS GUIADOS (DISEÑO ACCESIBLE PARA ADULTOS MAYORES)
+   Colores cálidos, tipografía grande, botones táctiles y orientación clara
+   =================================================== */
+
+/* Botón de Acceso Rápido a la Guía en Barra Superior */
+.btn-guide-trigger {
+  background: #FEF3C7;
+  border: 1.5px solid #F59E0B;
+  color: #92400E;
+  font-size: 13px;
+  font-weight: 750;
+  border-radius: 8px;
+  padding: 0 14px;
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: inherit;
+  box-shadow: 0 2px 6px rgba(245, 158, 11, 0.15);
+  white-space: nowrap;
+}
+
+.btn-guide-trigger:hover {
+  background: #FDE68A;
+  color: #78350F;
+  border-color: #D97706;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+}
+
+.btn-guide-trigger svg {
+  color: #D97706;
+  flex-shrink: 0;
+}
+
+/* Barra de Pasos Guiados (Wizard Superior para Formularios de Campo) */
+.wizard-steps-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #FFFFFF;
+  border: 1.5px solid #E2DCCF;
+  border-radius: var(--radius);
+  padding: 12px 18px;
+  margin-bottom: 22px;
+  gap: 10px;
+  box-shadow: 0 2px 8px rgba(15, 61, 48, 0.04);
+}
+
+.wizard-step-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  opacity: 0.6;
+  transition: all 0.2s ease;
+}
+
+.wizard-step-item.active {
+  opacity: 1;
+}
+
+.wizard-step-item.completed {
+  opacity: 0.9;
+}
+
+.wizard-step-num {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #F1F5F9;
+  border: 1.5px solid #CBD5E1;
+  color: #64748B;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.wizard-step-item.active .wizard-step-num {
+  background: #0F3D30;
+  border-color: #0F3D30;
+  color: #FFFFFF;
+  box-shadow: 0 2px 8px rgba(15, 61, 48, 0.25);
+}
+
+.wizard-step-item.completed .wizard-step-num {
+  background: #E08700;
+  border-color: #E08700;
+  color: #FFFFFF;
+}
+
+.wizard-step-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.wizard-step-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 750;
+  color: var(--muted);
+}
+
+.wizard-step-title {
+  font-size: 13.5px;
+  font-weight: 750;
+  color: var(--ink);
+  line-height: 1.25;
+}
+
+.wizard-step-arrow {
+  color: #CBD5E1;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+}
+
+@media (max-width: 640px) {
+  .wizard-steps-bar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .wizard-step-arrow {
+    display: none;
+  }
+}
+
+/* Baraja de 3 Acciones Guiadas Claras en P01 (Dashboard Productor) */
+.guided-actions-deck {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+@media (max-width: 900px) {
+  .guided-actions-deck {
+    grid-template-columns: 1fr;
+  }
+}
+
+.guided-action-card {
+  background: #FFFFFF;
+  border: 1.5px solid #E2DCCF;
+  border-radius: 14px;
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: 0 4px 14px rgba(15, 61, 48, 0.04);
+  transition: all 0.2s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.guided-action-card:hover {
+  transform: translateY(-2px);
+  border-color: #0F3D30;
+  box-shadow: 0 8px 24px rgba(15, 61, 48, 0.09);
+}
+
+.guided-card-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+  align-self: flex-start;
+}
+
+.badge-step-1 {
+  background: #ECFDF5;
+  color: #065F46;
+  border: 1px solid #A7F3D0;
+}
+
+.badge-step-2 {
+  background: #FEF3C7;
+  color: #92400E;
+  border: 1px solid #FDE68A;
+}
+
+.badge-step-3 {
+  background: #F4EFE6;
+  color: #52635D;
+  border: 1px solid #E2DCCF;
+}
+
+.guided-card-title {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 800;
+  color: #0F3D30;
+  margin: 0 0 6px 0;
+  line-height: 1.3;
+}
+
+.guided-card-desc {
+  font-size: 13.5px;
+  color: #52635D;
+  line-height: 1.45;
+  margin: 0 0 16px 0;
+  flex: 1;
+}
+
+.guided-card-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 18px;
+  border-radius: 8px;
+  font-size: 13.5px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  text-decoration: none;
+  border: none;
+  font-family: inherit;
+}
+
+.guided-btn-primary {
+  background: #0F3D30;
+  color: #FFFFFF;
+  box-shadow: 0 2px 8px rgba(15, 61, 48, 0.2);
+}
+
+.guided-btn-primary:hover {
+  background: #09261E;
+  transform: translateY(-1px);
+}
+
+.guided-btn-amber {
+  background: linear-gradient(135deg, #E08700 0%, #C97200 100%);
+  color: #FFFFFF;
+  box-shadow: 0 2px 8px rgba(224, 135, 0, 0.25);
+}
+
+.guided-btn-amber:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.guided-btn-secondary {
+  background: #F4EFE6;
+  border: 1.5px solid #D9DED8;
+  color: #163C35;
+}
+
+.guided-btn-secondary:hover {
+  background: #EAE5D9;
+}
+
+/* Modal de la Guía del Apicultor */
+.guide-modal-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.guide-tabs-bar {
+  display: flex;
+  gap: 8px;
+  background: #F1F5F9;
+  padding: 4px;
+  border-radius: 12px;
+  border: 1px solid #E2E8F0;
+  overflow-x: auto;
+}
+
+.guide-tab-btn {
+  background: transparent;
+  border: 0;
+  border-radius: 9px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #64748B;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.15s ease;
+  font-family: inherit;
+  white-space: nowrap;
+}
+
+.guide-tab-btn:hover {
+  color: #0F3D30;
+}
+
+.guide-tab-btn.active {
+  background: #FFFFFF;
+  color: #0F3D30;
+  font-weight: 700;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+.guide-timeline-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 14px;
+}
+
+.guide-step-card {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 14px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: 0 1px 3px rgba(15, 61, 48, 0.03);
+  position: relative;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.guide-step-card:hover {
+  border-color: #CBD5E1;
+  box-shadow: 0 4px 12px rgba(15, 61, 48, 0.06);
+}
+
+.guide-step-card-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.guide-step-circle {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #0F3D30;
+  color: #FEF3C7;
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.guide-step-title {
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', sans-serif;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #0F3D30;
+  margin: 0;
+  line-height: 1.3;
+  letter-spacing: -0.15px;
+}
+
+.guide-step-desc {
+  font-size: 13px;
+  color: #334155;
+  line-height: 1.5;
+  margin: 0 0 12px 0;
+}
+
+.guide-step-tips {
+  background: #F8FAFC;
+  border-left: 3px solid #E08700;
+  border-radius: 0 8px 8px 0;
+  padding: 8px 12px;
+  font-size: 12px;
+  color: #475569;
+  line-height: 1.45;
+  margin-bottom: 14px;
+}
+
+.guide-offline-banner {
+  background: linear-gradient(135deg, #ECFDF5 0%, #E6F7F0 100%);
+  border: 1.5px solid #A7F3D0;
+  border-radius: 10px;
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: #065F46;
+}
+
+.guide-offline-banner svg {
+  color: #059669;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   BEELIN: MASCOTA 2D ESTILO ANIME Y ASISTENTE VIRTUAL GUIADO
+   ========================================================================== */
+
+.beelin-widget {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.beelin-avatar-btn {
+  pointer-events: auto;
+  position: relative;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #FFFDF5 0%, #FEF3C7 60%, #FDE68A 100%);
+  border: 2.5px solid rgba(229, 195, 101, 0.85);
+  box-shadow: 0 4px 14px rgba(15, 61, 48, 0.12), 0 1px 3px rgba(0, 0, 0, 0.05);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
+}
+
+.beelin-avatar-btn:hover {
+  transform: scale(1.04);
+  box-shadow: 0 8px 20px rgba(15, 61, 48, 0.18), 0 2px 6px rgba(224, 135, 0, 0.2);
+}
+
+.beelin-avatar-btn:active {
+  transform: scale(0.97);
+}
+
+.beelin-avatar-container {
+  width: 100%;
+  height: 100%;
+  min-width: 64px;
+  min-height: 64px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 50%;
+  clip-path: circle(50% at 50% 50%);
+  -webkit-clip-path: circle(50% at 50% 50%);
+}
+
+.beelin-avatar-frame {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-width: 100%;
+  min-height: 100%;
+}
+
+.beelin-sprite-img {
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+  width: auto;
+  max-width: 90%;
+  max-height: 90%;
+  object-fit: contain;
+  object-position: bottom center;
+}
+
+.beelin-avatar-btn:hover .beelin-sprite-img {
+  transform: none;
+}
+
+.beelin-ping-badge {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  z-index: 2;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #10B981;
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 0 0 1.5px rgba(16, 185, 129, 0.25);
+}
+
+.beelin-speech-bubble {
+  pointer-events: auto;
+  position: relative;
+  max-width: 280px;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(24px) saturate(190%);
+  -webkit-backdrop-filter: blur(24px) saturate(190%);
+  border: 1px solid rgba(226, 232, 240, 0.85);
+  border-radius: 18px;
+  padding: 13px 16px;
+  box-shadow: 0 10px 28px rgba(15, 61, 48, 0.09), 0 2px 6px rgba(0, 0, 0, 0.03);
+  cursor: pointer;
+  animation: beelinBubbleFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: background 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.beelin-speech-bubble:hover {
+  background: #FFFFFF;
+  box-shadow: 0 14px 34px rgba(15, 61, 48, 0.13);
+  transform: translateY(-1px);
+}
+
+.beelin-speech-bubble::after {
+  content: '';
+  position: absolute;
+  bottom: -7px;
+  right: 26px;
+  width: 0;
+  height: 0;
+  border-left: 7px solid transparent;
+  border-right: 7px solid transparent;
+  border-top: 7px solid rgba(255, 255, 255, 0.96);
+}
+
+.beelin-bubble-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 22px;
+  height: 22px;
+  border: none;
+  background: rgba(241, 245, 249, 0.8);
+  color: #64748B;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+.beelin-bubble-close:hover {
+  color: #DC2626;
+  background: #FEE2E2;
+}
+
+.beelin-bubble-name {
+  font-size: 11px;
+  font-weight: 700;
+  color: #B45309;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.beelin-bubble-text {
+  font-size: 13.5px;
+  font-weight: 550;
+  color: #0F3D30;
+  line-height: 1.45;
+  letter-spacing: -0.15px;
+  margin: 0 0 6px 0;
+}
+
+.beelin-bubble-action {
+  font-size: 12px;
+  font-weight: 650;
+  color: #059669;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  letter-spacing: -0.1px;
+}
+
+/* ==========================================================================
+   DIÁLOGOS Y GUÍAS DE BEELY - DISEÑO APPLE / MACOS HIGHLIGHT
+   Contraste refinado, jerarquía tipográfica limpia y fácil lectura
+   ========================================================================== */
+
+.apple-help-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.apple-speech-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  border-radius: 16px;
+  padding: 14px 18px;
+  box-shadow: 0 1px 3px rgba(15, 61, 48, 0.04);
+}
+
+.apple-speech-avatar {
+  flex-shrink: 0;
+}
+
+.apple-speech-cameo {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 45% 35%, #FFFDF5 0%, #FEF3C7 60%, #FDE68A 100%);
+  border: 2px solid rgba(229, 195, 101, 0.7);
+  box-shadow: 0 4px 12px rgba(15, 61, 48, 0.08);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: hidden;
+  clip-path: circle(50% at 50% 50%);
+  -webkit-clip-path: circle(50% at 50% 50%);
+}
+
+.apple-speech-content {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.apple-speech-tag {
+  font-size: 11px;
+  font-weight: 700;
+  color: #B45309;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 4px;
+}
+
+.apple-speech-quote {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #0F3D30;
+  line-height: 1.45;
+  letter-spacing: -0.15px;
+}
+
+.apple-steps-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.apple-steps-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #475569;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding-left: 2px;
+}
+
+.apple-steps-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.apple-step-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 12px;
+  padding: 12px 16px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.apple-step-row:hover {
+  background: #F8FAFC;
+  border-color: #CBD5E1;
+}
+
+.apple-step-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #0F3D30;
+  color: #FEF3C7;
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.apple-step-text {
+  font-size: 13.5px;
+  color: #1E293B;
+  font-weight: 500;
+  line-height: 1.45;
+  letter-spacing: -0.1px;
+}
+
+.apple-dialog-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+  flex-wrap: wrap;
+}
+
+.apple-action-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 16px;
+  border-radius: 10px;
+  border: 0;
+  background: #0F3D30;
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(15, 61, 48, 0.15);
+  transition: all 0.15s ease;
+}
+
+.apple-action-primary:hover {
+  background: #174D3E;
+  box-shadow: 0 4px 10px rgba(15, 61, 48, 0.22);
+}
+
+.apple-action-secondary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid #CBD5E1;
+  background: #FFFFFF;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 550;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.apple-action-secondary:hover {
+  background: #F1F5F9;
+  border-color: #94A3B8;
+  color: #0F3D30;
+}
+
+/* Encabezado y nube de diálogo de BeeLin en Modales - Estilo macOS limpio */
+.beelin-guide-header {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  background: rgba(254, 249, 195, 0.45);
+  border: 1px solid rgba(253, 224, 71, 0.5);
+  border-radius: 14px;
+  padding: 14px 18px;
+  margin-bottom: 20px;
+}
+
+.beelin-modal-avatar {
+  flex-shrink: 0;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 45% 35%, #FFFDF5 0%, #FEF3C7 60%, #FDE68A 100%);
+  border: 2px solid rgba(229, 195, 101, 0.6);
+  box-shadow: 0 2px 8px rgba(15, 61, 48, 0.08);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.beelin-speech-cloud {
+  flex: 1;
+  min-width: 0;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(226, 232, 240, 0.8);
+  border-radius: 14px;
+  padding: 12px 16px;
+  position: relative;
+  box-shadow: 0 2px 10px rgba(15, 61, 48, 0.04);
+}
+
+.beelin-speech-cloud::before {
+  content: '';
+  position: absolute;
+  top: 18px;
+  left: -6px;
+  width: 0;
+  height: 0;
+  border-top: 6px solid transparent;
+  border-bottom: 6px solid transparent;
+  border-right: 6px solid rgba(226, 232, 240, 0.9);
+}
+
+.beelin-cloud-name {
+  font-size: 11px;
+  font-weight: 700;
+  color: #B45309;
+  letter-spacing: 0.4px;
+  margin-bottom: 4px;
+}
+
+.beelin-cloud-text {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #1E293B;
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* Keyframe animations suaves y estables */
+@keyframes beelinBubbleFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes beelinBob {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes beelinBubblePop {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes beelinPing {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.15);
+    opacity: 0.8;
+  }
+}
+
+.beelin-pose-waving .beelin-sprite-img,
+.beelin-pose-flying .beelin-sprite-img {
+  animation: none !important;
+  transform: none !important;
+}
+
+@keyframes beelinWaveGentle {
+  0%, 100% {
+    transform: none;
+  }
+}
+
+@keyframes beelinFloatHover {
+  0%, 100% {
+    transform: none;
+  }
+}
+
+/* En pantallas móviles, ajustar posición de BeeLin para no tapar navegación inferior */
+@media (max-width: 768px) {
+  .beelin-widget {
+    bottom: 74px;
+    right: 16px;
+  }
+}
+
+
+.cockpit-box {
+  background: #0F3D30;
+  background: linear-gradient(135deg, #0F3D30 0%, #163C35 100%);
+  border-radius: 14px;
+  padding: 20px 24px;
+  color: #FFFFFF;
+  margin-bottom: 20px;
+  box-shadow: 0 8px 24px -4px rgba(15, 61, 48, 0.25);
+}
+
+.cockpit-title {
+  font-size: 17px;
+  font-weight: 800;
+  color: #FFFFFF;
+  margin: 0 0 6px 0;
+}
+
+.cockpit-subtitle {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.78);
+  margin: 0;
+}
+
+.diff-alert-box {
+  background: #FEF3C7;
+  border: 1.5px solid #F59E0B;
+  border-radius: 12px;
+  padding: 16px 20px;
+  display: flex;
+  gap: 14px;
+  margin-bottom: 20px;
+  color: #92400E;
+}

@@ -1,0 +1,644 @@
+/* Pantallas de acceso: A02 selector de espacios y A01 inicio de sesión
+   Parte de css/app.css. El orden de carga de los archivos conserva la
+   cascada del archivo original. */
+
+/* ===================================================
+   Selector de Espacios (A02): Diseño Ejecutivo Peninsular (Fiel a Imagen 3 Aprobada)
+   Fondo calizo maya sutil, tarjeta maestra blanca con sombra suave,
+   tarjetas de espacio en Verde Jade profundo con acentos en Ámbar y Oro
+   =================================================== */
+
+/* Envoltorio de Pantalla Completa para A02 - Lienzo Peninsular Unificado */
+.space-selector-screen-wrapper {
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  background: transparent;
+  box-sizing: border-box;
+}
+
+/* Contenedor Maestro con Borde Cera (#E2DCCF) y Superficie Blanca Impecable */
+.space-selector-master-card {
+  width: 100%;
+  max-width: 840px;
+  background-color: #FFFFFF;
+  border: 1.5px solid #E2DCCF;
+  border-radius: 16px;
+  padding: 38px 44px;
+  box-shadow: 0 10px 32px rgba(22, 60, 53, 0.07);
+  position: relative;
+  color: #163C35;
+  box-sizing: border-box;
+}
+
+/* Barra Superior del Panel */
+.space-master-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #EAE5D9;
+  padding-bottom: 16px;
+  margin-bottom: 24px;
+}
+
+.space-master-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.space-master-logo-icon {
+  width: 24px;
+  height: 24px;
+  color: #C59B27;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.space-master-logo-icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.space-master-brand-name {
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.4px;
+  color: #163C35;
+}
+
+.space-master-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.space-change-account-btn {
+  background: transparent;
+  border: 1.5px solid #D9DED8;
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #163C35;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  font-family: inherit;
+}
+
+.space-change-account-btn:hover {
+  background: #F4EFE6;
+  border-color: #163C35;
+}
+
+/* Encabezado */
+.space-master-header {
+  margin-bottom: 22px;
+}
+
+.space-master-title {
+  font-size: 28px;
+  font-weight: 800;
+  color: #163C35;
+  letter-spacing: -0.5px;
+  line-height: 1.2;
+  margin: 0 0 8px 0;
+  font-family: var(--font-display);
+}
+
+.space-master-subtitle {
+  font-size: 14.5px;
+  color: #52635D;
+  margin: 0;
+  max-width: 680px;
+  line-height: 1.5;
+}
+
+/* Indicador de Sección: ESPACIOS ACTIVOS */
+.space-section-indicator {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #B47C24;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+
+.space-section-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #B47C24;
+  display: inline-block;
+}
+
+/* Tarjetas de Espacio: Verde Jade Peninsular Profundo con Acentos en Oro y Miel (Fiel a Referencia Aprobada) */
+.space-row-card {
+  background: linear-gradient(135deg, #0F3D30 0%, #154537 100%);
+  border: 1.5px solid rgba(229, 195, 101, 0.22);
+  border-radius: 14px;
+  padding: 22px 26px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 14px;
+  box-shadow: 0 4px 16px rgba(15, 61, 48, 0.18);
+  transition: all 0.2s ease;
+  color: #FFFFFF;
+}
+
+.space-row-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(229, 195, 101, 0.45);
+  box-shadow: 0 8px 24px rgba(15, 61, 48, 0.28);
+}
+
+/* Diferenciación visual de los 3 espacios en A02 */
+.space-row-card.card-space-productor {
+  background: linear-gradient(135deg, #0F3D30 0%, #174839 100%);
+  border: 1.5px solid rgba(229, 195, 101, 0.35);
+}
+
+.space-row-card.card-space-organizacion {
+  background: linear-gradient(135deg, #06231C 0%, #0E392E 100%);
+  border: 1.5px solid rgba(16, 185, 129, 0.35);
+}
+
+.space-row-card.card-space-comercial {
+  background: linear-gradient(135deg, #3D2206 0%, #5E390A 100%);
+  border: 1.5px solid rgba(224, 135, 0, 0.5);
+  box-shadow: 0 4px 18px rgba(61, 34, 6, 0.25);
+}
+
+.space-row-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex: 1;
+}
+
+.space-row-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: rgba(229, 195, 101, 0.14);
+  border: 1px solid rgba(229, 195, 101, 0.32);
+  color: #E5C365;
+}
+
+.space-row-icon svg {
+  width: 22px;
+  height: 22px;
+  stroke: currentColor;
+  stroke-width: 2;
+  fill: none;
+}
+
+.space-row-details h3 {
+  font-size: 17px;
+  font-weight: 750;
+  color: #FFFFFF;
+  letter-spacing: -0.2px;
+  margin: 0 0 4px 0;
+}
+
+.space-row-details p {
+  font-size: 13px;
+  color: #A3B8B0;
+  margin: 0 0 10px 0;
+  line-height: 1.45;
+}
+
+.space-row-tags {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* Etiqueta Ámbar (Kilogramos disponibles / Estado en bodega) */
+.space-row-tag-amber {
+  background: rgba(224, 135, 0, 0.22);
+  border: 1px solid rgba(224, 135, 0, 0.45);
+  color: #F59E0B;
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  line-height: 1.25;
+}
+
+.space-row-tag-amber .tag-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #F59E0B;
+  display: inline-block;
+}
+
+/* Etiqueta Neutra Translúcida (Cuenta personal / Apicultores) */
+.space-row-tag-translucent {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #E2E8F0;
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  line-height: 1.25;
+}
+
+/* Botón "Abrir espacio": Ámbar Miel (#E08700) con Texto Blanco (Fiel a Referencia) */
+.space-open-btn {
+  padding: 10px 22px;
+  height: 42px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #E08700 0%, #C97200 100%);
+  color: #FFFFFF;
+  border: none;
+  font-size: 13.5px;
+  font-weight: 750;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  flex-shrink: 0;
+  font-family: inherit;
+  box-shadow: 0 4px 14px rgba(224, 135, 0, 0.35);
+}
+
+.space-open-btn:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(224, 135, 0, 0.45);
+}
+
+.space-open-btn svg {
+  width: 15px;
+  height: 15px;
+  stroke: #FFFFFF;
+  stroke-width: 2.4;
+}
+
+/* Enlaces Inferiores de Acción (A02 Footer - Fiel a Referencia) */
+.space-footer-actions {
+  display: flex;
+  gap: 20px;
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid #EAE5D9;
+  flex-wrap: wrap;
+}
+
+.space-secondary-btn {
+  padding: 6px 10px;
+  background: transparent;
+  border: none;
+  color: #163C35;
+  font-size: 13.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  font-family: inherit;
+}
+
+.space-secondary-btn:hover {
+  color: #E08700;
+}
+
+@media (max-width: 768px) {
+  .space-selector-master-card {
+    padding: 24px 20px;
+  }
+  .space-row-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .space-open-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* ===================================================
+   A01: ACCESO AL SISTEMA (LOGIN DIVIDIDO PREMIUM · PANAL 3D Y GLIFOS MAYAS)
+   =================================================== */
+.login-split-wrapper {
+  width: 100%;
+  max-width: 1020px;
+  margin: 15px auto 35px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: 0 16px 45px rgba(13, 59, 50, 0.1), 0 2px 6px rgba(13, 59, 50, 0.04);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 580px;
+  transition: all 0.3s ease;
+}
+
+/* Columna Izquierda: Panel Institucional Verde Jade y Oro (Fiel a la Identidad Peninsular) */
+.login-brand-pane {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(165deg, #0F3D30 0%, #0A2B22 65%, #061F18 100%);
+  padding: 44px 38px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: #FFFFFF;
+}
+
+/* Marca de agua sutil de panal de miel en la esquina del panel izquierdo */
+.login-brand-pane::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url('../imgs/honeycomb-corner-left.svg');
+  background-size: 280px auto;
+  background-position: left bottom;
+  background-repeat: no-repeat;
+  opacity: 0.16;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.login-brand-pane-inner {
+  position: relative;
+  z-index: 1;
+}
+
+.login-brand-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(229, 195, 101, 0.35);
+  border-radius: 999px;
+  padding: 5px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #E5C365;
+  letter-spacing: 0.02em;
+  margin-bottom: 20px;
+}
+
+.login-hex-svg {
+  width: 14px;
+  height: 14px;
+}
+
+.login-brand-title {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 700;
+  color: #FFFFFF;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  margin-bottom: 12px;
+}
+
+.login-brand-desc {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: rgba(248, 245, 238, 0.82);
+  margin-bottom: 26px;
+}
+
+.login-brand-footer {
+  position: relative;
+  z-index: 1;
+  margin-top: 26px;
+}
+
+.login-location-pill {
+  display: inline-block;
+  background: rgba(6, 31, 24, 0.7);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(229, 195, 101, 0.28);
+  border-radius: 999px;
+  padding: 6px 14px;
+  color: rgba(248, 245, 238, 0.85);
+  font-size: 11px;
+  font-family: var(--font-mono);
+  letter-spacing: 0.02em;
+}
+
+/* Columna Derecha: Formulario Limpio, Elegante y con Textura de Glifos Mayas */
+.login-form-pane {
+  padding: 48px 42px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: var(--surface);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Marca de agua sutil de panal de miel en la esquina del fondo del formulario */
+.login-form-pane::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url('../imgs/honeycomb-corner-right.svg');
+  background-size: 280px auto;
+  background-position: right bottom;
+  background-repeat: no-repeat;
+  opacity: 0.12;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.login-form-pane > * {
+  position: relative;
+  z-index: 1;
+}
+
+.login-form-header {
+  margin-bottom: 24px;
+}
+
+.login-brand-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.login-brand-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--primary);
+  color: #E5C365;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(13, 59, 50, 0.2);
+  border: 1px solid var(--accent);
+}
+
+.login-brand-icon svg {
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+}
+
+.login-brand-text {
+  font-size: 21px;
+  font-weight: 850;
+  color: var(--ink);
+  letter-spacing: -0.5px;
+  line-height: 1.1;
+}
+
+.login-form-title {
+  font-size: 25px;
+  font-weight: 800;
+  color: var(--ink);
+  letter-spacing: -0.4px;
+  margin-bottom: 4px;
+}
+
+.login-form-subtitle {
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+.login-input-field {
+  position: relative;
+  margin-bottom: 16px;
+}
+
+.login-input-field .form-label {
+  font-size: 12.5px;
+  font-weight: 750;
+  color: var(--ink);
+  margin-bottom: 6px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.login-input-field .form-control {
+  height: 48px;
+  padding: 10px 16px;
+  font-size: 14.5px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border-control);
+  background: var(--surface);
+  transition: all 0.2s ease;
+}
+
+.login-input-field .form-control:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3.5px rgba(13, 59, 50, 0.12);
+}
+
+.password-toggle-btn {
+  position: absolute;
+  right: 12px;
+  top: 35px;
+  background: transparent;
+  border: none;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.password-toggle-btn:hover {
+  color: var(--primary);
+  background: var(--surface-alt);
+}
+
+.login-submit-btn {
+  width: 100%;
+  height: 48px;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
+  color: var(--primary-ink);
+  border: 1px solid rgba(197, 155, 39, 0.35);
+  border-radius: var(--radius);
+  font-size: 14.5px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-shadow: 0 4px 14px rgba(13, 59, 50, 0.25);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin-top: 10px;
+}
+
+.login-submit-btn:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(13, 59, 50, 0.32);
+}
+
+.login-submit-btn svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 2.5;
+}
+
+.login-form-footer {
+  margin-top: 24px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.login-form-footer svg {
+  width: 14px;
+  height: 14px;
+  stroke: currentColor;
+}
+
+@media (max-width: 860px) {
+  .login-split-wrapper {
+    grid-template-columns: 1fr;
+    max-width: 440px;
+  }
+  .login-brand-pane {
+    padding: 30px 24px;
+  }
+  .login-form-pane {
+    padding: 28px 22px;
+  }
+}

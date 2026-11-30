@@ -79,6 +79,14 @@ try {
     errores.push(`fallo: ${solicitud.url()} (${solicitud.failure()?.errorText})`);
   });
 
+  await pagina.addInitScript(() => {
+    try {
+      localStorage.setItem('cooperalote_bienvenida_v1', '1');
+    } catch {
+      // Nada que hacer.
+    }
+  });
+
   await pagina.goto(BASE, { waitUntil: 'networkidle' });
 
   registrar(

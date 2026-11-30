@@ -320,8 +320,8 @@ export const renderA02 = function (variant) {
             </p>
 
             <div style="display: flex; justify-content: center; gap: 14px; flex-wrap: wrap;">
-              <button type="button" class="btn-primary" data-action="open-create-space" style="min-height: 48px; padding: 0 24px; font-size: 15px;">
-                + Crear espacio independiente
+              <button type="button" class="btn-primary" data-action="open-create-space" data-tab="${orientacion === 'recepcion' ? 'organizacion' : orientacion === 'ventas' ? 'comercial' : 'productor'}" style="min-height: 48px; padding: 0 24px; font-size: 15px;">
+                + ${orientacion === 'recepcion' ? 'Crear Centro de Acopio' : orientacion === 'ventas' ? 'Activar Área Comercial' : 'Crear espacio de producción'}
               </button>
               <button type="button" class="btn-secondary" data-action="open-check-invite" style="min-height: 48px; padding: 0 24px; font-size: 15px;">
                 ✉ Revisar invitación
@@ -342,7 +342,7 @@ export const renderA02 = function (variant) {
 
           ${sesion.tieneEspacioPropio ? `
             <!-- Tarjeta 1: Mi producción (Espacio propio del productor) -->
-            <div class="space-row-card">
+            <div class="space-row-card card-space-productor">
               <div class="space-row-left">
                 <div class="space-row-icon">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -374,7 +374,7 @@ export const renderA02 = function (variant) {
 
           ${sesion.tieneOrganizacionVinculada ? `
             <!-- Tarjeta 2: Operación de Organización -->
-            <div class="space-row-card">
+            <div class="space-row-card card-space-organizacion">
               <div class="space-row-left">
                 <div class="space-row-icon">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -403,8 +403,9 @@ export const renderA02 = function (variant) {
               </button>
             </div>
 
+          ${sesion.tieneEspacioComercial ? `
             <!-- Tarjeta 3: Recorrido Comercial de la Organización -->
-            <div class="space-row-card">
+            <div class="space-row-card card-space-comercial">
               <div class="space-row-left">
                 <div class="space-row-icon">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -432,6 +433,7 @@ export const renderA02 = function (variant) {
                 </svg>
               </button>
             </div>
+          ` : ''}
           ` : ''}
 
           ${extras.map((sp) => `

@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="280" height="240" viewBox="0 0 280 240">
+  <defs>
+    <style>
+      .hc-solid {
+        fill: #F6E7C8;
+        stroke: #E5CCA0;
+        stroke-width: 2.2;
+        stroke-linejoin: round;
+        opacity: 0.65;
+      }
+      .hc-warm {
+        fill: #FDF4DF;
+        stroke: #EDD8B1;
+        stroke-width: 2;
+        stroke-linejoin: round;
+        opacity: 0.55;
+      }
+      .hc-outline {
+        fill: rgba(254, 247, 235, 0.4);
+        stroke: #E8D4AC;
+        stroke-width: 1.8;
+        stroke-linejoin: round;
+        opacity: 0.45;
+      }
+      .hc-faint {
+        fill: none;
+        stroke: #EFE0C2;
+        stroke-width: 1.5;
+        stroke-linejoin: round;
+        opacity: 0.3;
+      }
+    </style>
+  </defs>
+
+  <!-- Cluster de Panal de Miel Fiel a la Referencia del Usuario -->
+  <!-- Hexágonos de radio R=22 (ancho: 44, alto: 38) con lados horizontales -->
+  
+  <!-- Fila 1 -->
+  <polygon class="hc-faint" points="220,10 242,10 253,29 242,48 220,48 209,29" />
+  
+  <!-- Fila 2 (desplazada) -->
+  <polygon class="hc-outline" points="187,29 209,29 220,48 209,67 187,67 176,48" />
+  <polygon class="hc-solid" points="253,29 275,29 286,48 275,67 253,67 242,48" />
+
+  <!-- Fila 3 -->
+  <polygon class="hc-warm" points="154,48 176,48 187,67 176,86 154,86 143,67" />
+  <polygon class="hc-solid" points="220,48 242,48 253,67 242,86 220,86 209,67" />
+
+  <!-- Fila 4 -->
+  <polygon class="hc-solid" points="187,67 209,67 220,86 209,105 187,105 176,86" />
+  <polygon class="hc-warm" points="253,67 275,67 286,86 275,105 253,105 242,86" />
+
+  <!-- Fila 5 -->
+  <polygon class="hc-warm" points="154,86 176,86 187,105 176,124 154,124 143,105" />
+  <polygon class="hc-solid" points="220,86 242,86 253,105 242,124 220,124 209,105" />
+
+  <!-- Fila 6 -->
+  <polygon class="hc-outline" points="121,105 143,105 154,124 143,143 121,143 110,124" />
+  <polygon class="hc-warm" points="187,105 209,105 220,124 209,143 187,143 176,124" />
+
+  <!-- Celda decorativa aislada en el cuadrante opuesto -->
+  <polygon class="hc-outline" points="25,160 47,160 58,179 47,198 25,198 14,179" />
+  <polygon class="hc-faint" points="58,179 80,179 91,198 80,217 58,217 47,198" />
+  <polygon class="hc-faint" points="25,198 47,198 58,217 47,236 25,236 14,217" />
+</svg>

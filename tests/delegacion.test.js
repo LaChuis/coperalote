@@ -9,7 +9,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -20,6 +20,7 @@ const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
 function archivosConMarkup() {
   const encontrados = [];
   const visitar = (carpeta) => {
+    if (!existsSync(carpeta)) return;
     for (const entrada of readdirSync(carpeta)) {
       if (entrada === 'node_modules' || entrada === '.git') continue;
       const ruta = join(carpeta, entrada);

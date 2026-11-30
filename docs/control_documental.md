@@ -58,7 +58,7 @@ Los tres problemas que este aviso recogía están resueltos:
 | `Failed to load resource: 404` en consola | El navegador pedía `/favicon.ico` y no existía | Se añadió `imgs/favicon.svg` con la marca hexagonal y su enlace en `index.html` |
 | `Error: <path> attribute d: Expected number` en `js/screens/trazabilidad.js:129` | Un icono con una ruta mal formada. El QR dibujado a mano con `<rect>` no es la causa | Se corrigió el icono de engranaje de `settings` (le faltaba el parámetro `y` del arco). El QR ya usa `<rect>` y es válido |
 
-### Aviso de contenido en BeeLin
+### Aviso de contenido en Beely
 
 `BEELIN_CONTEXT_HELP` y la guía de `src/ui/interfaz.js` seguían afirmando cosas que la documentación prohíbe. Ya no: hay un auditor (`npm run auditar-texto`) que aplica las mismas reglas de la lista negra del asistente al texto de la interfaz, y una prueba (`tests/texto.test.js`) que lo vigila.
 

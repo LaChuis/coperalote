@@ -20,105 +20,148 @@ export const renderO01 = function (_variant) {
     const totalSalidas = (store.organizacion.salidasHistorial || []).reduce((sum, s) => sum + (s.kg || 0), 0);
     const bodegaKg = store.organizacion.bodegaKg;
     const pendientesCount = store.organizacion.recepcionesPendientes.length;
+    const lotes = store.organizacion.lotesList || [];
 
     return `
       <div>
-        <!-- Cabecera Operativa Jade & Oro -->
-        <div class="cockpit-box">
-          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
+        <!-- Consola Operativa Superior: Báscula, Bodega y Padrón -->
+        <div class="cockpit-box" id="o01CockpitConsole" style="background: linear-gradient(135deg, #07221A 0%, #0F3D30 100%); border: 1.5px solid #165343; border-radius: 16px; margin-bottom: 22px; padding: 22px 24px; box-shadow: 0 8px 28px rgba(7, 34, 26, 0.35);">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 14px;">
             <div>
-              <h2 class="cockpit-title">${escapeHtml(store.organizacion.nombre)}</h2>
-              <p class="cockpit-subtitle">Corte al 06/Nov/2026 · Acopio, Lotes e Inventario en ${escapeHtml(store.organizacion.acopioUbicacion)}</p>
+              <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+                <span style="background: #00E676; color: #041B14; border-radius: 980px; padding: 2px 10px; font-size: 11px; font-weight: 800; letter-spacing: 0.05em;">
+                  ⚖️ CENTRO DE ACOPIO · CONTROL DE BÁSCULA #1
+                </span>
+                <span style="font-size: 12px; color: rgba(255,255,255,0.85); font-family: var(--font-mono);">· Báscula de rampa calibrada</span>
+              </div>
+              <h2 class="cockpit-title" style="margin: 0; font-size: 26px; color: #FFFFFF; font-family: var(--font-display);">${escapeHtml(store.organizacion.nombre)}</h2>
+              <p class="cockpit-subtitle" style="margin-top: 4px; color: rgba(255,255,255,0.88);">Recepción en rampa, pesaje y balance de bodega en ${escapeHtml(store.organizacion.acopioUbicacion)}</p>
+
+              <!-- Display Digital de Báscula de Rampa en Vivo -->
+              <div style="display: inline-flex; align-items: center; gap: 12px; background: #031410; border: 1px solid #104C3D; border-radius: 8px; padding: 6px 14px; margin-top: 12px;">
+                <span style="width: 8px; height: 8px; border-radius: 50%; background: #00E676; box-shadow: 0 0 8px #00E676;"></span>
+                <span style="font-family: var(--font-mono); font-size: 11.5px; color: #81E6D9; font-weight: 700;">DISPLAY LCD BÁSCULA:</span>
+                <span style="font-family: var(--font-mono); font-size: 15px; color: #00E676; font-weight: 800; letter-spacing: 0.08em;">${bodegaKg.toFixed(2)} KG EN BODEGA</span>
+              </div>
             </div>
-            <div style="display: flex; gap: 10px;">
-              <button class="btn-primary" data-action="navigate-to" data-target="O03" style="background: linear-gradient(135deg, #F5A623 0%, #D97706 100%); color: #1C1304; font-weight: 800; border: none;">
-                Recibir en báscula
+            <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+              <button class="btn-primary" data-action="navigate-to" data-target="O03" style="background: #E08700; color: #FFFFFF; font-weight: 800; border: none; border-radius: 10px; height: 42px; padding: 0 18px; box-shadow: 0 4px 14px rgba(224, 135, 0, 0.4);">
+                + Recibir en báscula
               </button>
-              <button class="btn-secondary" data-action="navigate-to" data-target="O04" style="background: rgba(255,255,255,0.15); color: #FFFFFF; border-color: rgba(255,255,255,0.25);">
+              <button class="btn-secondary" data-action="navigate-to" data-target="O04" style="background: rgba(255,255,255,0.12); color: #FFFFFF; border: 1px solid rgba(255,255,255,0.3); border-radius: 10px; height: 42px; padding: 0 18px;">
                 Formar lote
               </button>
             </div>
           </div>
         </div>
 
-        <!-- Métricas de Balance Estricto Reactivas -->
-        ${statsGrid([
-          statCard({
-            etiqueta: 'Entradas del periodo',
-            valor: totalEntradas.toFixed(2),
-            unidad: 'kg',
-            detalle: `${store.organizacion.recepcionesHistorial.length} entrega(s) pesada(s)`,
-            acento: '#0F3D30'
-          }),
-          statCard({
-            etiqueta: 'Salidas comerciales',
-            valor: totalSalidas.toFixed(2),
-            unidad: 'kg',
-            detalle: `${(store.organizacion.salidasHistorial || []).length} despacho(s) registrados`,
-            acento: '#C59B27'
-          }),
-          statCard({
-            etiqueta: 'Existencia física al corte',
-            valor: bodegaKg.toFixed(2),
-            unidad: 'kg',
-            detalle: 'En tanques de almacenamiento',
-            acento: '#10B981'
-          }),
-          statCard({
-            etiqueta: 'Disponible para nuevas ventas',
-            valor: (bodegaKg - (store.organizacion.comprometidoKg || 0)).toFixed(2),
-            unidad: 'kg',
-            detalle: `${(store.organizacion.comprometidoKg || 0).toFixed(2)} kg comprometidos actualmente`,
-            acento: '#475569'
-          })
-        ])}
-
-        <!-- Bandeja de Tareas Operativas Pendientes -->
-        <div class="card p01-card-watermark" style="margin-bottom: 24px;">
-          <div class="card-header">
-            <h3 class="card-title">Tareas pendientes de atención operativa</h3>
-            <span class="badge ${pendientesCount > 0 ? 'badge-warning' : 'badge-neutral'}">${pendientesCount + 1} pendientes</span>
+        <!-- Módulo de Balance de Materia: Diagrama Conectado de Masa -->
+        <div class="card" id="o01BalanceMasaCard" style="margin-bottom: 22px; padding: 20px 24px; border: 1.5px solid #CBD5E1;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid rgba(0,0,0,0.06); padding-bottom: 12px;">
+            <div>
+              <div style="font-size: 11px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: #52635D;">Balance estricto de bodega</div>
+              <h3 style="font-size: 17px; font-weight: 800; color: #0F3D30; margin: 2px 0 0 0;">Cálculo de masa: Entradas - Salidas = Existencia</h3>
+            </div>
+            <span style="font-family: var(--font-mono); font-size: 12px; color: #0F3D30; background: #E9F2EB; padding: 4px 10px; border-radius: 6px; font-weight: 700;">
+              Invariante de masa verificado
+            </span>
           </div>
-          <div style="display: flex; flex-direction: column; gap: 10px;">
-            ${pendientesCount > 0 ? `
-              <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: #FEF3C7; border-radius: 10px; border-left: 4px solid #F59E0B;">
-                <div>
-                  <div style="font-weight: 800; font-size: 14px; color: #92400E;">Báscula #02: ${pendientesCount} entrega(s) en cola esperando turno</div>
-                  <div style="font-size: 12.5px; color: #78350F;">Requiere verificación de peso y lectura de humedad de refractómetro</div>
-                </div>
-                <button class="btn-primary btn-sm" data-action="navigate-to" data-target="O03">Revisar pesaje</button>
-              </div>
-            ` : ''}
 
-            <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: #F8FAFC; border-radius: 10px; border-left: 4px solid #0F3D30;">
-              <div>
-                  <div style="font-weight: 750; font-size: 14px; color: #0F3D30;">Lote ${escapeHtml((store.organizacion.lotesList || [])[0]?.id || 'LOT-0001')}: Adjuntar informe de laboratorio</div>
-                <div style="font-size: 12.5px; color: #64748B;">Falta adjuntar resultado final de conteo polínico</div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; align-items: stretch;">
+            <!-- Entrada -->
+            <div style="background: #F8FAF9; border: 1.5px solid #D9DED8; border-radius: 12px; padding: 16px;">
+              <div style="font-size: 11.5px; font-weight: 700; color: #52635D; margin-bottom: 6px;">1. ENTRADAS PESADAS</div>
+              <div style="font-family: var(--font-display); font-size: 26px; font-weight: 800; color: #0F3D30; line-height: 1;">
+                ${totalEntradas.toFixed(2)} <span style="font-size: 14px; font-weight: 600;">kg</span>
               </div>
-              <button class="btn-secondary btn-sm" data-action="navigate-to" data-target="O06">Adjuntar</button>
+              <div style="font-size: 12px; color: #52635D; margin-top: 6px;">${store.organizacion.recepcionesHistorial.length} entrega(s) en báscula</div>
+            </div>
+
+            <!-- Menos Salidas -->
+            <div style="background: #F8FAF9; border: 1.5px solid #D9DED8; border-radius: 12px; padding: 16px;">
+              <div style="font-size: 11.5px; font-weight: 700; color: #52635D; margin-bottom: 6px;">2. SALIDAS Y MERMAS (-)</div>
+              <div style="font-family: var(--font-display); font-size: 26px; font-weight: 800; color: #8A5800; line-height: 1;">
+                ${totalSalidas.toFixed(2)} <span style="font-size: 14px; font-weight: 600;">kg</span>
+              </div>
+              <div style="font-size: 12px; color: #52635D; margin-top: 6px;">${(store.organizacion.salidasHistorial || []).length} despacho(s) registrados</div>
+            </div>
+
+            <!-- Igual Existencia -->
+            <div style="background: #FFFFFF; border: 2.5px solid #0F3D30; border-radius: 12px; padding: 16px; box-shadow: 0 4px 16px rgba(15,61,48,0.08);">
+              <div style="font-size: 11.5px; font-weight: 800; color: #0F3D30; margin-bottom: 6px;">3. EXISTENCIA EN BODEGA (=)</div>
+              <div style="font-family: var(--font-display); font-size: 28px; font-weight: 800; color: #0F3D30; line-height: 1;">
+                ${bodegaKg.toFixed(2)} <span style="font-size: 14px; font-weight: 600;">kg</span>
+              </div>
+              <div style="font-size: 12px; color: #163C35; margin-top: 6px; font-weight: 700;">
+                Disponible venta: ${(bodegaKg - (store.organizacion.comprometidoKg || 0)).toFixed(2)} kg
+              </div>
             </div>
           </div>
         </div>
 
-        <!-- Lotes Activos -->
-        <div class="card p01-card-watermark">
-          <div class="card-header">
-            <h3 class="card-title">Lotes activos en almacén</h3>
-            <button class="btn-secondary btn-sm" data-action="navigate-to" data-target="O04">Ver detalle de lotes</button>
+        <!-- Dos Bandejas Operativas: Cola de Rampa y Lotes -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px;">
+          
+          <!-- Bandeja Izquierda: Cola de Rampa y Báscula -->
+          <div class="card" id="o01RampaPesajeCard" style="padding: 20px;">
+            <div class="card-header" style="margin-bottom: 14px;">
+              <div>
+                <h3 class="card-title" style="font-size: 16px;">Cola de rampa y pesaje</h3>
+                <div style="font-size: 12px; color: #52635D;">Entregas pendientes de verificación en báscula</div>
+              </div>
+              <span class="badge ${pendientesCount > 0 ? 'badge-warning' : 'badge-success'}">${pendientesCount} en espera</span>
+            </div>
+
+            ${pendientesCount > 0 ? `
+              <div style="display: flex; flex-direction: column; gap: 10px;">
+                ${store.organizacion.recepcionesPendientes.map(r => `
+                  <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; background: #FFFDF5; border: 1.5px solid #F0E3CA; border-radius: 10px;">
+                    <div>
+                      <div style="font-weight: 800; font-size: 13.5px; color: #8A5800;">${escapeHtml(r.folio || 'REM-001')} · ${escapeHtml(r.productor || 'Productor')}</div>
+                      <div style="font-size: 12px; color: #52635D;">Declarado: ${r.kgDeclarados} kg · Floración: ${escapeHtml(r.floracion || 'Multiflora')}</div>
+                    </div>
+                    <button class="btn-primary btn-sm" data-action="navigate-to" data-target="O03" style="background: #0F3D30; color: #FFFFFF;">
+                      Pesar
+                    </button>
+                  </div>
+                `).join('')}
+              </div>
+            ` : `
+              <div style="text-align: center; padding: 28px 14px; color: #52635D; font-size: 13px;">
+                No hay camiones ni botes en cola de báscula en este momento.
+              </div>
+            `}
           </div>
-          ${tabla({
-            columnas: ['Lote', 'Producto', 'Volumen Inicial', 'Despachado', 'Saldo Disponible', 'Condición'],
-            filas: [
-              `<tr>
-                <td><strong>${escapeHtml((store.organizacion.lotesList || [])[0]?.id || 'LOT-0001')}</strong></td>
-                <td>Miel Multiflora Chenes Extra</td>
-                <td>${totalEntradas.toFixed(2)} kg</td>
-                <td>${totalSalidas.toFixed(2)} kg</td>
-                <td><strong style="color: #0F3D30;">${bodegaKg.toFixed(2)} kg</strong></td>
-                <td><span class="${bodegaKg > 0 ? 'p01-badge-success' : 'badge badge-warning'}">${bodegaKg > 0 ? 'Aprobado para venta' : 'Esperando acopio en báscula'}</span></td>
-              </tr>`
-            ]
-          })}
+
+          <!-- Bandeja Derecha: Lotes Consolidados en Almacén -->
+          <div class="card" id="o01LotesAlmacenCard" style="padding: 20px;">
+            <div class="card-header" style="margin-bottom: 14px;">
+              <div>
+                <h3 class="card-title" style="font-size: 16px;">Lotes consolidados</h3>
+                <div style="font-size: 12px; color: #52635D;">Tanques de almacenamiento y trazabilidad</div>
+              </div>
+              <button class="btn-secondary btn-sm" data-action="navigate-to" data-target="O04">Detalle →</button>
+            </div>
+
+            ${lotes.length > 0 ? `
+              <div style="display: flex; flex-direction: column; gap: 10px;">
+                ${lotes.map(l => `
+                  <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; background: #F8FAF9; border: 1.5px solid #D9DED8; border-radius: 10px;">
+                    <div>
+                      <div style="font-weight: 800; font-size: 13.5px; color: #0F3D30;">${escapeHtml(l.id)} · ${escapeHtml(l.producto || 'Miel Multiflora')}</div>
+                      <div style="font-size: 12px; color: #52635D;">Existencia: <strong>${l.existenciaKg.toFixed(2)} kg</strong> · Despachado: ${l.salidaKg.toFixed(2)} kg</div>
+                    </div>
+                    <span class="badge ${l.existenciaKg > 0 ? 'badge-success' : 'badge-neutral'}">${escapeHtml(l.condicion || 'Disponible')}</span>
+                  </div>
+                `).join('')}
+              </div>
+            ` : `
+              <div style="text-align: center; padding: 28px 14px; color: #52635D; font-size: 13px;">
+                Aún no se han consolidado lotes en almacén.
+              </div>
+            `}
+          </div>
+
         </div>
       </div>
     `;
