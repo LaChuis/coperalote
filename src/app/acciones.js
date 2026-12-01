@@ -10,7 +10,7 @@
 
 import { CooperaLote } from '../core/global.js';
 import { beelyTour } from '../ui/tour.js';
-import { navigateTo, setRole } from './app.js';
+import { navigateTo } from './app.js';
 import {
   showToast,
   closeModal,
@@ -97,9 +97,8 @@ export function cerrarCapa(capa) {
 
 export const ACCIONES = {
   'navigate-to': (d) => {
-    if (d.role) setRole(d.role);
     if (d.authTab) switchAuthTab(d.authTab);
-    navigateTo(d.target);
+    navigateTo(d.target, { explicitRole: d.role || null });
   },
   'navigate-back': () => CooperaLote.volverAtras?.(),
   'switch-workspace': (d) => CooperaLote.switchWorkspace?.(d.role),

@@ -758,13 +758,17 @@
   pointer-events: auto;
 }
 
-/* Elemento resaltado en el DOM con aura dorada sutil sin alterar sus colores internos */
+/* Elemento resaltado en el DOM con aura dorada sutil sin alterar su geometría ni posición */
 .beely-spotlight-target {
-  position: relative !important;
   z-index: 10502 !important;
   box-shadow: 0 0 0 3.5px #E08700, 0 10px 32px rgba(224, 135, 0, 0.4) !important;
-  border-radius: 14px !important;
+  border-radius: 14px;
   transition: box-shadow 0.25s ease !important;
+}
+
+.beely-spotlight-target.beelin-avatar-btn,
+.beely-spotlight-target#beelinAvatarBtn {
+  border-radius: 50% !important;
 }
 
 /* Tarjeta flotante estilo Apple con fondo traslúcido y cera sutil */

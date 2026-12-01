@@ -21,7 +21,7 @@ import { fileURLToPath } from 'node:url';
 // resolve() quita la barra final, de modo que la comparacion con ROOT + sep sea exacta.
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const PORT = Number(process.env.PORT || 4173);
-const HOST = process.env.HOST || '127.0.0.1';
+const HOST = process.env.HOST || '0.0.0.0';
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -172,6 +172,6 @@ const server = createServer(async (req, res) => {
 });
 
 server.listen(PORT, HOST, () => {
-  console.log(`CooperaLote dev server -> http://${HOST}:${PORT}/`);
+  console.log(`CooperaLote dev server -> http://localhost:${PORT}/ y http://127.0.0.1:${PORT}/`);
   console.log('Prototipo local con datos sinteticos. Ctrl+C para detener.');
 });

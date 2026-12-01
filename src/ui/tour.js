@@ -79,7 +79,7 @@ export const TOUR_SCRIPTS = {
         titulo: 'Aquí estoy para cualquier duda',
         mensaje: 'En cualquier momento puedes tocar mi burbuja para hacerme preguntas o abrir la guía paso a paso. ¡Mucho éxito en tu cosecha!',
         pose: 'waving',
-        targetSelector: '#beelinWidget',
+        targetSelector: '#beelinAvatarBtn',
         duracionMs: 5500
       }
     ]
@@ -403,26 +403,29 @@ class TourEngine {
     }
 
     const rect = target.getBoundingClientRect();
-    const pad = 10;
-    const navH = 60; // Altura del topbar superior
-    const cardEl = document.getElementById('beelyTourCard');
-    const cardTop = cardEl ? cardEl.getBoundingClientRect().top : (window.innerHeight - 150);
+    if (rect.width <= 0 || rect.height <= 0) {
+      hole.setAttribute('width', '0');
+      hole.setAttribute('height', '0');
+      return;
+    }
 
-    const x = Math.max(4, rect.left - pad);
-    const rawY = rect.top - pad;
-    // Si el elemento se solapa con el navbar fijo, no recortar por encima del navbar
-    const y = Math.max(navH, rawY);
-    const w = Math.min(window.innerWidth - x - 8, rect.width + pad * 2);
+    const pad = 8;
+    const x = Math.max(2, rect.left - pad);
+    const y = Math.max(2, rect.top - pad);
+    const w = Math.max(0, Math.min((window.innerWidth || 1920) - x - 4, rect.width + pad * 2));
+    const h = Math.max(0, Math.min((window.innerHeight || 1080) - y - 4, rect.height + pad * 2));
 
-    // Acotar la altura para que no invada la tarjeta de Beely si el elemento es largo
-    const maxBottom = Math.min(window.innerHeight - 8, cardTop - 10);
-    const h = Math.max(0, Math.min(maxBottom - y, rect.height + pad * 2 - (y - rawY)));
+    const compStyle = typeof window !== 'undefined' && window.getComputedStyle ? window.getComputedStyle(target) : null;
+    const isRound = target.classList.contains('beelin-avatar-btn') ||
+                    target.id === 'beelinAvatarBtn' ||
+                    (compStyle && (compStyle.borderRadius.includes('%') || parseFloat(compStyle.borderRadius) >= 30));
 
-    svg.setAttribute('viewBox', `0 0 ${window.innerWidth} ${window.innerHeight}`);
+    svg.setAttribute('viewBox', `0 0 ${window.innerWidth || 1920} ${window.innerHeight || 1080}`);
     hole.setAttribute('x', String(Math.round(x)));
     hole.setAttribute('y', String(Math.round(y)));
     hole.setAttribute('width', String(Math.round(w)));
     hole.setAttribute('height', String(Math.round(h)));
+    hole.setAttribute('rx', isRound ? String(Math.round(Math.min(w, h) / 2)) : '14');
   }
 
   actualizarSpotlight(selector) {
@@ -430,6 +433,11 @@ class TourEngine {
 
     document.querySelectorAll('.beely-spotlight-target').forEach(el => {
       el.classList.remove('beely-spotlight-target');
+      if (el.dataset?.tourPrevPosition === 'static' || el.getAttribute?.('data-tour-prev-pos') === 'static') {
+        el.style.position = '';
+        if (el.dataset) delete el.dataset.tourPrevPosition;
+        el.removeAttribute?.('data-tour-prev-pos');
+      }
     });
 
     if (!selector) {
@@ -439,21 +447,30 @@ class TourEngine {
 
     const target = document.querySelector(selector);
     if (target) {
+      const compPos = typeof window !== 'undefined' && window.getComputedStyle ? window.getComputedStyle(target).position : '';
+      if (compPos === 'static' || !compPos) {
+        if (target.dataset) target.dataset.tourPrevPosition = 'static';
+        target.setAttribute?.('data-tour-prev-pos', 'static');
+        target.style.position = 'relative';
+      }
+
       target.classList.add('beely-spotlight-target');
 
-      // Scroll inteligente centrado entre el navbar y la tarjeta de Beely
-      try {
-        const navH = 65;
-        const footerH = 160;
-        const availableH = window.innerHeight - navH - footerH;
-        const rect = target.getBoundingClientRect();
-        const elDocY = rect.top + window.scrollY;
-        const offset = (availableH > rect.height) ? (availableH - rect.height) / 2 : 16;
-        const targetY = Math.max(0, elDocY - navH - offset);
+      // Scroll inteligente centrado (solo si el elemento no es fixed)
+      if (compPos !== 'fixed') {
+        try {
+          const navH = 65;
+          const footerH = 160;
+          const availableH = window.innerHeight - navH - footerH;
+          const rect = target.getBoundingClientRect();
+          const elDocY = rect.top + window.scrollY;
+          const offset = (availableH > rect.height) ? (availableH - rect.height) / 2 : 16;
+          const targetY = Math.max(0, elDocY - navH - offset);
 
-        window.scrollTo({ top: targetY, behavior: 'smooth' });
-      } catch {
-        // En navegadores antiguos
+          window.scrollTo({ top: targetY, behavior: 'smooth' });
+        } catch {
+          // En navegadores antiguos
+        }
       }
 
       this.ajustarMascaraSvg(selector);
@@ -518,6 +535,11 @@ class TourEngine {
     this.removerListeners();
     document.querySelectorAll('.beely-spotlight-target').forEach(el => {
       el.classList.remove('beely-spotlight-target');
+      if (el.dataset?.tourPrevPosition === 'static' || el.getAttribute?.('data-tour-prev-pos') === 'static') {
+        el.style.position = '';
+        if (el.dataset) delete el.dataset.tourPrevPosition;
+        el.removeAttribute?.('data-tour-prev-pos');
+      }
     });
     if (this.overlayEl) {
       this.overlayEl.remove();
