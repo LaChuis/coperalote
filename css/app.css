@@ -3746,10 +3746,6 @@ body.view-workspace .stage-view-wrapper {
   position: absolute;
   top: 50%;
   left: 50%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
   transform: translate(-50%, -50%) scale(0);
   opacity: 0;
   z-index: 10;
@@ -3778,43 +3774,6 @@ body.view-workspace .stage-view-wrapper {
   display: flex;
   align-items: center;
   justify-content: center;
-}
-
-.ht-loading-label {
-  font-family: var(--font-display, serif);
-  font-weight: 700;
-  font-size: 15px;
-  color: #0F3D30;
-  text-align: center;
-  opacity: 0;
-  transition: opacity 0.2s ease;
-}
-
-/* Modo carga inicial: el panal queda cubriendo la pantalla de forma
-   indefinida (sin "is-leaving" automatico) mientras se espera una
-   respuesta de red cuya duracion no se puede predecir, con un pulso suave
-   para comunicar que sigue trabajando y no que se congelo. */
-.honeycomb-transition.is-loading .ht-loading-label {
-  opacity: 1;
-}
-
-.honeycomb-transition.is-loading .ht-badge-hex {
-  animation: htBadgePulso 1.6s ease-in-out infinite;
-}
-
-.honeycomb-transition.is-loading .ht-cell {
-  animation: htCellRespiro 2.8s ease-in-out infinite;
-  animation-delay: var(--delay);
-}
-
-@keyframes htBadgePulso {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.1); }
-}
-
-@keyframes htCellRespiro {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.6; }
 }
 
 @media (prefers-reduced-motion: reduce) {

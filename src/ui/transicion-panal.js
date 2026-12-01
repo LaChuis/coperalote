@@ -113,11 +113,12 @@ function crearOverlay() {
     </svg>
     <div class="ht-center-badge">
       <div class="ht-badge-hex">
-        <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round">
+        <svg class="ht-badge-icon" viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round">
           <!-- Hexágono flat-topped coherente con la geometría del panal -->
           <polygon points="6,4 18,4 23,12 18,20 6,20 1,12" fill="#0F3D30" stroke="#FFFFFF" stroke-width="1.8"/>
           <circle cx="12" cy="12" r="3" fill="#E5CCA0"/>
         </svg>
+        <img src="imgs/beelin/beelin-flying.png" alt="Beely volando" class="ht-badge-bee" draggable="false" />
       </div>
     </div>
   `;

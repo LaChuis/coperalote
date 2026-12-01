@@ -999,6 +999,10 @@ body.is-embedded .mobile-inner-screen > div {
   position: absolute;
   top: 50%;
   left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
   transform: translate(-50%, -50%) scale(0);
   opacity: 0;
   z-index: 10;
@@ -1027,6 +1031,58 @@ body.is-embedded .mobile-inner-screen > div {
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
+}
+
+.ht-badge-bee {
+  display: none;
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+}
+
+/* En carga inicial, Beely volando reemplaza el hexagono generico: la espera
+   es impredecible y una mascota en movimiento comunica mejor "sigo
+   trabajando" que un icono estatico. */
+.honeycomb-transition.is-loading .ht-badge-icon {
+  display: none;
+}
+
+.honeycomb-transition.is-loading .ht-badge-bee {
+  display: block;
+}
+
+.ht-loading-label {
+  font-family: var(--font-display, serif);
+  font-weight: 700;
+  font-size: 15px;
+  color: #0F3D30;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.honeycomb-transition.is-loading .ht-loading-label {
+  opacity: 1;
+}
+
+.honeycomb-transition.is-loading .ht-badge-hex {
+  animation: htBadgePulso 1.6s ease-in-out infinite;
+}
+
+.honeycomb-transition.is-loading .ht-cell {
+  animation: htCellRespiro 2.8s ease-in-out infinite;
+  animation-delay: var(--delay);
+}
+
+@keyframes htBadgePulso {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+}
+
+@keyframes htCellRespiro {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
 }
 
 @media (prefers-reduced-motion: reduce) {
