@@ -1,5 +1,6 @@
 import { CooperaLote } from '../core/global.js';
 import { getStore } from '../data/estado.js';
+import { conFolioReservado } from '../data/folioAtomico.js';
 import { escapeHtml } from '../core/html.js';
 import { ICONS } from '../core/icons.js';
 import { showToast } from '../ui/interfaz.js';
@@ -50,29 +51,36 @@ export function submitNuevoPedidoComercial() {
   const presText = presSelect?.options[presSelect.selectedIndex]?.text || 'Frasco de vidrio 500 g';
   const precioUnitario = document.getElementById('v04PrecioUnit')?.value || '0';
 
-  const resultado = crearPedido(CooperaLote.domain.repo, {
-    cliente,
-    fechaEntrega,
-    unidades,
-    factorPresentacionKg,
-    presentacion: presText,
-    precioUnitario,
-    concepto: 'Miel de abeja'
+  conFolioReservado('pedido', (folioReservado) => {
+    const resultado = crearPedido(CooperaLote.domain.repo, {
+      cliente,
+      fechaEntrega,
+      unidades,
+      factorPresentacionKg,
+      presentacion: presText,
+      precioUnitario,
+      concepto: 'Miel de abeja',
+      folioReservado
+    });
+
+    if (!resultado.ok) {
+      showToast(resultado.error.mensaje);
+      return;
+    }
+
+    showToast(
+      `¡Pedido ${resultado.valor.folio} creado! ${resultado.valor.kgTotales.toFixed(2)} kg reservados para ${cliente}.`
+    );
+    navigateTo('V03');
   });
-
-  if (!resultado.ok) {
-    showToast(resultado.error.mensaje);
-    return;
-  }
-
-  showToast(
-    `¡Pedido ${resultado.valor.folio} creado! ${resultado.valor.kgTotales.toFixed(2)} kg reservados para ${cliente}.`
-  );
-  navigateTo('V03');
 }
 
 export function confirmarDespachoComercial(pedidoId) {
-  const resultado = despacharPedido(CooperaLote.domain.repo, { pedidoId });
+  conFolioReservado('salida', (folioReservado) => continuarDespachoComercial(pedidoId, folioReservado));
+}
+
+function continuarDespachoComercial(pedidoId, folioReservado) {
+  const resultado = despacharPedido(CooperaLote.domain.repo, { pedidoId, folioReservado });
 
   if (!resultado.ok) {
     showToast(resultado.error.mensaje);

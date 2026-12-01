@@ -97,10 +97,18 @@ export function createRepository(adapter) {
       return resultado.ok ? ok(resultado.valor) : resultado;
     },
 
-    /** Descarta el estado persistido y siembra un escenario conocido. */
+    /**
+     * Descarta el estado persistido y siembra un escenario conocido.
+     *
+     * No llama a adapter.remove(): escribir(sembrado) ya reemplaza todo el
+     * documento, así que borrar antes es redundante -y con un adaptador
+     * compartido en vivo (Firebase) es activamente peligroso: remove() y el
+     * write() posterior son dos escrituras separadas a la misma ruta, y si
+     * la notificacion del remove() llega despues que la del write(), el
+     * listener en vivo sobreescribe lo recien sembrado con el vacio.
+     */
     reset(scenario) {
       estadoEnMemoria = null;
-      adapter.remove();
       const sembrado = normalizeState(scenario());
       escribir(sembrado);
       return sembrado;

@@ -9,13 +9,14 @@
  */
 
 import { createRepository } from './repository.js';
-import { createLocalStorageAdapter } from './localStorageAdapter.js';
+import { createFirebaseStateAdapter, sincronizarEstadoRemoto } from './firebaseStateAdapter.js';
 import { escenarioDemoInicial, escenarioCasoBase, escenarioPrimerIngreso } from './seed.js';
 import { siguienteFolio } from '../domain/folio.js';
 
 const CLAVE = 'cooperalote_v2_store';
 
-export const repo = createRepository(createLocalStorageAdapter());
+export const repo = createRepository(createFirebaseStateAdapter());
+export { sincronizarEstadoRemoto };
 
 export const ESCENARIOS = {
   demoInicial: escenarioDemoInicial,

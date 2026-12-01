@@ -11,7 +11,16 @@
 import { CooperaLote } from './core/global.js';
 import { ICONS } from './core/icons.js';
 import { escapeHtml } from './core/html.js';
-import { getStore, saveStore, generateFolio, startFirstTimeFlow, resetSimulation, repo, ESCENARIOS } from './data/estado.js';
+import {
+  getStore,
+  saveStore,
+  generateFolio,
+  startFirstTimeFlow,
+  resetSimulation,
+  repo,
+  ESCENARIOS,
+  sincronizarEstadoRemoto
+} from './data/estado.js';
 import * as dominio from './domain/index.js';
 import * as registro from './app/registry.js';
 import { RENDERIZADORES } from './screens/index.js';
@@ -43,6 +52,16 @@ const resolverIcono = (clave) => ICONS[clave] || '';
 
 CooperaLote.ROLE_NAV = registro.paraRoleNav(resolverIcono);
 CooperaLote.ROLE_SIDEBAR_GROUPS = registro.paraSidebarGrupos(resolverIcono);
+
+// Arranque: el inventario de la organizacion ya no vive solo en este
+// navegador (ver firebaseStateAdapter.js) -se espera la primera foto real
+// antes de dibujar, para no mostrar un escenario local vacio por un
+// instante y luego "saltar" al estado de verdad. Fuera del navegador (sin
+// config de Firebase, como en las pruebas) esto resuelve de inmediato.
+const stage = document.getElementById('viewContainer');
+if (stage) stage.innerHTML = '<div class="card" style="padding:40px;text-align:center;color:var(--muted);">Cargando tu espacio…</div>';
+
+await sincronizarEstadoRemoto();
 
 // Arranque: la API ya esta publicada, de modo que la interfaz puede leerla.
 init();

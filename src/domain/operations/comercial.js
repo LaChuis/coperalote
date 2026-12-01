@@ -53,7 +53,7 @@ export function crearPedido(repo, datos) {
       );
     }
 
-    const folio = siguienteFolio(estado, 'pedido');
+    const folio = siguienteFolio(estado, 'pedido', datos?.folioReservado);
     const cliente = String(datos?.cliente || '').trim();
 
     organizacion.pedidosList.unshift({
@@ -130,7 +130,7 @@ export function despacharPedido(repo, datos) {
     pedido.loteAsignado = lote.id;
     pedido.estadoEntrega = 'Entregado';
 
-    const folioSalida = siguienteFolio(estado, 'salida');
+    const folioSalida = siguienteFolio(estado, 'salida', datos?.folioReservado);
     organizacion.salidasHistorial.unshift({
       id: folioSalida,
       pedidoId: pedido.id,

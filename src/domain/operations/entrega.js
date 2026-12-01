@@ -34,7 +34,7 @@ export function prepararEntrega(repo, datos) {
     }
 
     const fechaIso = normalizarIso(datos?.fechaIso || datos?.fecha, isoActual());
-    const folio = siguienteFolio(estado, 'entrega');
+    const folio = siguienteFolio(estado, 'entrega', datos?.folioReservado);
     const destino = String(datos?.destino || organizacion.nombre).trim();
     const procedencia = String(datos?.procedencia || productor.procedencia).trim();
     const notas = String(datos?.notas || '').trim();

@@ -18,13 +18,21 @@ export const PREFIJOS = {
 /**
  * Reserva el siguiente folio de un tipo. Muta el contador del estado recibido,
  * por lo que debe invocarse dentro de una transaccion del repositorio.
+ *
+ * Si se recibe `numeroReservado` (ver data/folioAtomico.js), se usa ese
+ * numero -ya reservado de forma atomica contra el backend compartido- en vez
+ * de leerlo de la copia local, que con varias cuentas conectadas en vivo
+ * puede estar desfasada. El contador local solo se usa como respaldo cuando
+ * no hay backend (pruebas, prototipo sin Firebase).
  */
-export function siguienteFolio(estado, tipo) {
+export function siguienteFolio(estado, tipo, numeroReservado) {
   const prefijo = PREFIJOS[tipo];
   if (!prefijo) throw new Error(`Tipo de folio desconocido: ${tipo}`);
   if (!estado.counters) estado.counters = {};
-  const numero = Math.max(1, Math.floor(Number(estado.counters[tipo]) || 1));
-  estado.counters[tipo] = numero + 1;
+  const numero = numeroReservado !== null && numeroReservado !== undefined
+    ? Math.max(1, Math.floor(Number(numeroReservado) || 1))
+    : Math.max(1, Math.floor(Number(estado.counters[tipo]) || 1));
+  estado.counters[tipo] = Math.max(Math.floor(Number(estado.counters[tipo]) || 1), numero + 1);
   return `${prefijo}-${String(numero).padStart(4, '0')}`;
 }
 

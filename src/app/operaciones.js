@@ -1,5 +1,6 @@
 import { CooperaLote } from '../core/global.js';
 import { getStore, saveStore, generateFolio } from '../data/estado.js';
+import { conFolioReservado } from '../data/folioAtomico.js';
 import { escapeHtml } from '../core/html.js';
 import { navigateTo, renderCurrentScreen } from '../app/app.js';
 import { showToast, openModal, closeModal } from '../ui/interfaz.js';
@@ -86,12 +87,17 @@ export function syncAllOfflineQueue() {
 
 export function submitNuevaCosecha(form) {
   const formData = new FormData(form);
+  conFolioReservado('produccion', (folioReservado) => continuarNuevaCosecha(formData, folioReservado));
+}
+
+function continuarNuevaCosecha(formData, folioReservado) {
   const resultado = registrarCosecha(CooperaLote.domain.repo, {
     kg: formData.get('kg'),
     fecha: formData.get('fecha'),
     tipo: formData.get('tipo'),
     apiario: formData.get('apiario'),
-    notas: formData.get('notas')
+    notas: formData.get('notas'),
+    folioReservado
   });
 
   if (!resultado.ok) {
@@ -139,12 +145,17 @@ export function submitNuevaCosecha(form) {
 
 export function submitNuevaEntrega(form) {
   const formData = new FormData(form);
+  conFolioReservado('entrega', (folioReservado) => continuarNuevaEntrega(formData, folioReservado));
+}
+
+function continuarNuevaEntrega(formData, folioReservado) {
   const resultado = prepararEntrega(CooperaLote.domain.repo, {
     kg: formData.get('kg'),
     destino: formData.get('destino'),
     procedencia: formData.get('procedencia'),
     notas: formData.get('notas'),
-    fecha: formData.get('fecha')
+    fecha: formData.get('fecha'),
+    folioReservado
   });
 
   if (!resultado.ok) {

@@ -24,7 +24,7 @@ export function registrarCosecha(repo, datos) {
 
   return repo.transact((estado) => {
     const productor = estado.productor;
-    const folio = siguienteFolio(estado, 'produccion');
+    const folio = siguienteFolio(estado, 'produccion', datos?.folioReservado);
 
     const cosecha = {
       id: folio,
