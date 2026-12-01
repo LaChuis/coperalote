@@ -26,6 +26,7 @@ import * as registro from './app/registry.js';
 import { RENDERIZADORES } from './screens/index.js';
 import { registrarRenderizadores } from './app/renderizadores.js';
 import { init } from './app/app.js';
+import { mostrarCargaInicial, ocultarCargaInicial } from './ui/transicion-panal.js';
 import * as interfaz from './ui/interfaz.js';
 import * as operaciones from './app/operaciones.js';
 import './app/delegation.js';
@@ -60,8 +61,11 @@ CooperaLote.ROLE_SIDEBAR_GROUPS = registro.paraSidebarGrupos(resolverIcono);
 // config de Firebase, como en las pruebas) esto resuelve de inmediato.
 const stage = document.getElementById('viewContainer');
 if (stage) stage.innerHTML = '<div class="card" style="padding:40px;text-align:center;color:var(--muted);">Cargando tu espacio…</div>';
+const panalDeCargaActivo = mostrarCargaInicial();
 
 await sincronizarEstadoRemoto();
 
 // Arranque: la API ya esta publicada, de modo que la interfaz puede leerla.
 init();
+
+if (panalDeCargaActivo) ocultarCargaInicial();

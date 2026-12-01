@@ -122,6 +122,11 @@ function crearOverlay() {
     </div>
   `;
 
+  const etiqueta = document.createElement('div');
+  etiqueta.className = 'ht-loading-label';
+  etiqueta.textContent = 'Cargando tu espacio…';
+  cont.querySelector('.ht-center-badge').appendChild(etiqueta);
+
   document.body.appendChild(cont);
   overlayElement = cont;
   return cont;
@@ -174,4 +179,39 @@ export function transicionarEspacio(alCubrir, alTerminar) {
       });
     });
   }, 210);
+}
+
+/**
+ * Cubre la pantalla con el panal y lo deja ahi, pulsando, mientras se
+ * espera algo de duracion impredecible (la primera foto real de Firebase,
+ * ver main.js) -a diferencia de transicionarEspacio(), que se retira solo
+ * a los ~450ms, esta cobertura se queda activa hasta que se llame a
+ * ocultarCargaInicial().
+ *
+ * Devuelve false (y no hace nada) si no hay DOM o el usuario pidio menos
+ * movimiento: en ese caso el llamador debe seguir mostrando su propio
+ * indicador de texto, que es lo unico que se ve entonces.
+ */
+export function mostrarCargaInicial() {
+  if (!esEntornoNavegador() || reduceMovimiento()) return false;
+
+  animando = true;
+  const overlay = crearOverlay();
+  overlay.classList.remove('is-leaving');
+  overlay.classList.add('is-active', 'is-entering', 'is-loading');
+  return true;
+}
+
+/** Retira el panal de carga inicial mostrado por mostrarCargaInicial(). */
+export function ocultarCargaInicial() {
+  if (!overlayElement) return;
+
+  const overlay = overlayElement;
+  overlay.classList.remove('is-loading', 'is-entering');
+  overlay.classList.add('is-leaving');
+
+  setTimeout(() => {
+    overlay.classList.remove('is-active', 'is-leaving');
+    animando = false;
+  }, 220);
 }
